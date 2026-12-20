@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { FEEDS, FB, getJSON, fetchPosts } from './hn.js';
-import { Icon, OUT, SUN, MOON, ROWS, CARDS } from './components/ui.jsx';
+import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
+import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
@@ -23,6 +23,8 @@ const ThemeToggle = () => {
   );
 };
 
+const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
+
 // /item/<id> is the discussion page; anything else is the feed.
 const itemFromPath = () => Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
 
@@ -43,13 +45,6 @@ export default function App() {
     addEventListener('popstate', sync);
     return () => removeEventListener('popstate', sync);
   }, []);
-  // Esc leaves the discussion page.
-  useEffect(() => {
-    if (!openId) return;
-    const onKey = (e) => { if (e.key === 'Escape') closeThread(); };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [openId]);
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
 
@@ -65,6 +60,35 @@ export default function App() {
     setOpenId(null);
   };
   const token = useRef(0); // drops results from a feed the user already left
+
+  // Keyboard: j/k move the selection, o opens the link, c the comments, Esc goes back, ? shows the list.
+  const [sel, setSel] = useState(-1);
+  const [help, setHelp] = useState(false);
+  useEffect(() => setSel(-1), [feed]);
+  const onKey = useRef();
+  onKey.current = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'Escape') return help ? setHelp(false) : openId !== null ? closeThread() : setSel(-1);
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) return setHelp(!help);
+    if (openId !== null || feed === 'dissected') return;
+    const go = (i) => { setSel(i); document.querySelectorAll('main:not([hidden]) article')[i]?.scrollIntoView({ block: 'start' }); };
+    if (e.key === 'j') {
+      if (sel + 1 < posts.length) go(sel + 1);
+      else if (!loading && shown < ids.length) loadPage(ids, shown, token.current);
+    } else if (e.key === 'k') go(Math.max(sel - 1, 0));
+    else if ((e.key === 'o' || e.key === 'c') && posts[sel]) {
+      const { s } = posts[sel];
+      const url = httpUrl(s.url);
+      if (e.key === 'o' && url) window.open(url, '_blank', 'noopener');
+      else openThread(s.id);
+    } else return;
+    e.preventDefault();
+  };
+  useEffect(() => {
+    const h = (e) => onKey.current(e);
+    addEventListener('keydown', h);
+    return () => removeEventListener('keydown', h);
+  }, []);
 
   const loadPage = async (all, from, t) => {
     setLoading(true);
@@ -123,19 +147,29 @@ export default function App() {
         {feed !== 'dissected' && (
           <div className="feed-head">
             <h1>{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
-            <div className="seg" role="group" aria-label="Layout">
-              <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
-              <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
+            <div className="feed-tools">
+              <button type="button" className="x kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
+              <div className="seg" role="group" aria-label="Layout">
+                <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
+                <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
+              </div>
             </div>
           </div>
         )}
-        {posts.map(({ s, top }) => compact
-          ? <CompactPost key={s.id} s={s} onOpen={() => openThread(s.id)} />
-          : <Post key={s.id} s={s} top={top} onOpen={() => openThread(s.id)} />)}
+        {posts.map(({ s, top }, i) => compact
+          ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} />
+          : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
         {error && <ApiError />}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>
+
+      {help && (
+        <aside className="keys" aria-label="Keyboard shortcuts">
+          <div className="keys-head"><b>Keyboard shortcuts</b><button type="button" className="x" aria-label="Close" onClick={() => setHelp(false)}><Icon d={CLOSE} /></button></div>
+          <ul>{KEYS.map(([k, l]) => <li key={k}><kbd>{k}</kbd>{l}</li>)}</ul>
+        </aside>
+      )}
 
       {openId !== null && (
         <main className="panel wide">

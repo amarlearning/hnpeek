@@ -192,6 +192,23 @@ button.title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 .seg button[aria-pressed='true'] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 .seg .ico { width: 16px; height: 16px; }
 
+.feed-tools { display: flex; align-items: center; gap: 6px; }
+.kbd-btn { color: var(--mute); }
+.kbd-btn:hover, .kbd-btn[aria-expanded='true'] { color: var(--ink); }
+@media (hover: none) { .kbd-btn { display: none; } } /* no keyboard shortcuts hint on touch screens */
+
+/* Keyboard selection (j/k) */
+.post, .crow { scroll-margin-top: 72px; }
+.sel { background: color-mix(in srgb, var(--orange) 7%, var(--panel)); }
+
+/* Shortcuts reference (? key) */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.keys { position: fixed; left: 20px; bottom: 20px; z-index: 6; width: 250px; padding: 6px 8px 12px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 8px 30px rgb(0 0 0 / .14); animation: rise .25s var(--ease); }
+.keys-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.keys ul { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.keys li { display: flex; align-items: center; gap: 10px; }
+.keys kbd { min-width: 30px; padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--soft); font: 12px var(--mono); text-align: center; color: var(--ink); }
+
 /* Compact view: one row per story, cover shrunk to a square thumbnail */
 .crow { display: flex; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); }
 .crow-body { flex: 1; min-width: 0; }

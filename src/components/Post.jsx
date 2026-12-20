@@ -53,11 +53,11 @@ const Share = ({ id, title }) => {
 };
 
 // Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
-export function CompactPost({ s, onOpen }) {
+export function CompactPost({ s, onOpen, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
-    <article className="crow">
+    <article className={sel ? 'crow sel' : 'crow'}>
       <div className="crow-body">
         {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
         <Title s={s} onOpen={onOpen} />
@@ -74,11 +74,11 @@ export function CompactPost({ s, onOpen }) {
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
-export default function Post({ s, top, onOpen }) {
+export default function Post({ s, top, onOpen, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
-    <article className="post row">
+    <article className={sel ? 'post row sel' : 'post row'}>
       <div className="rail"><Avatar name={s.by} /></div>
       <div>
         <Title s={s} onOpen={onOpen} />
