@@ -188,7 +188,7 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool glow" href="/time-machine" aria-label="Time Machine" data-tip="Time Machine: HN since 2007" aria-current={openId === 'time-machine' ? 'page' : undefined} onClick={toPage('time-machine')}><span className="comet" aria-hidden="true"><i /><i /></span></a>
+            <a className="tool rewind" href="/time-machine" aria-label="Time Machine" data-tip="Time Machine: rewind to 2007" aria-current={openId === 'time-machine' ? 'page' : undefined} onClick={toPage('time-machine')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11l-8-5.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
