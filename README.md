@@ -15,7 +15,7 @@ npm run deploy    # build and deploy to Cloudflare (run `npx wrangler login` onc
 
 - Feed tabs: Home, Best, New, Show HN, Ask HN
 - "View all N comments" opens the thread, with Top, Most discussed and Newest sorts
-- The Dissected tab (marked AI) holds teardowns of threads with 500+ points (sample data for now)
+- The Dissected tab (marked AI) holds teardowns of HN's top 10 best threads (sample data for now)
 
 ## Data sources
 

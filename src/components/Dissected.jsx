@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DISSECTED, MIN_POINTS, DAILY_CAP } from '../dissected.js';
+import { DISSECTED, BEST_TOP } from '../dissected.js';
 import { item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT } from './ui.jsx';
 
@@ -24,7 +24,7 @@ const Carousel = ({ d }) => {
     <div className="carousel">
       <div className="track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}
         role="region" aria-roledescription="carousel" aria-label={`Dissected: ${d.title}`}>
-        <section className="cs cover" aria-label={`Slide 1 of ${total}`}>
+        <section className="cs first" aria-label={`Slide 1 of ${total}`}>
           <span className="cs-top">Dissected <AiBadge /></span>
           <h3>{d.title}</h3>
         </section>
@@ -61,10 +61,10 @@ export default function Dissected({ onOpen }) {
     <>
       <div className="dx-intro">
         <h1>Dissected <AiBadge /></h1>
-        <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. AI is spent only on threads worth it, and every teardown links back to the real comments.</p>
+        <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. HN’s own best list picks the threads, each one is written once and kept, and every teardown links back to the real comments.</p>
         <div className="dx-rule">
-          <span><b>{MIN_POINTS}+</b>points to qualify</span>
-          <span><b>{DAILY_CAP}</b>threads a day, most argued first</span>
+          <span>HN’s top <b>{BEST_TOP}</b>best threads</span>
+          <span>Redone only when the thread grows</span>
           <span>Sample data for now</span>
         </div>
       </div>

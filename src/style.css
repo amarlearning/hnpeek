@@ -87,7 +87,7 @@ h1, h2, h3, p { margin: 0; }
 .dx-intro p { margin-top: 8px; color: var(--ink-2); max-width: 60ch; }
 .dx-rule { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .dx-rule span { height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--mute); }
-.dx-rule b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.dx-rule b { color: var(--ink); font-weight: 600; margin: 0 4px; }
 /* Dissected post: Instagram-style carousel */
 .dpost { margin: 16px 20px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; } /* each teardown is its own rounded card */
 .dpost + .dpost { margin-top: 20px; } /* each teardown is its own rounded card */
@@ -105,9 +105,9 @@ h1, h2, h3, p { margin: 0; }
 .cs > :last-child { margin: auto 0; }
 .cs h3 { font-weight: 620; letter-spacing: -.03em; text-wrap: balance; }
 .cs-top { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-.cs.cover { background: var(--orange); color: #121211; } /* dark ink on orange in both themes */
-.cs.cover h3 { font-size: clamp(30px, 7.2cqi, 46px); line-height: 1.04; }
-.cs.cover .ai { background: #121211; color: var(--orange); }
+.cs.first { background: var(--orange); color: #121211; } /* dark ink on orange in both themes */
+.cs.first h3 { font-size: clamp(30px, 7.2cqi, 46px); line-height: 1.04; }
+.cs.first .ai { background: #121211; color: var(--orange); }
 .cs.part { background: #17130F; color: #F6F6EF; }
 .cs.part .cs-top { color: #FF9A55; }
 .cs.part h3 { font-size: clamp(26px, 5.6cqi, 36px); line-height: 1.08; }
