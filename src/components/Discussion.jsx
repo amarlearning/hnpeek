@@ -80,7 +80,7 @@ export default function Discussion({ id, known, onBack }) {
       <div className="sorts" role="group" aria-label="Sort comments">
         {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => setSort(k)}>{l}</button>)}
       </div>
-      <div ref={list}>
+      <div className="threads" ref={list}>
         {t === null && <p className="loading">Loading the thread…</p>}
         {t === false && <p className="loading">Couldn’t load comments from Algolia. Go back and try again.</p>}
         {t && (kids.length

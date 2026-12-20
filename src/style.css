@@ -251,21 +251,23 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .loading { padding: 20px; color: var(--mute); font-size: 14px; }
 
 /* Nested replies: indent plus a line per level; indentation stops at d6 (d3 on phones) */
-.thread { padding: 14px 20px 4px; border-bottom: 1px solid var(--line); scroll-margin-top: 120px; }
+/* Each top-level comment and its replies sit in their own grey box, like the feed's comment box */
+.threads { padding: 4px 16px 16px; }
+.thread { margin-top: 12px; padding: 12px 14px 4px; border-radius: 16px; background: var(--soft); scroll-margin-top: 130px; }
 .c { padding-bottom: 6px; }
 .c-head { display: flex; align-items: center; gap: 8px; }
 .c-head .who { font-size: 14px; }
 .fold { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: background .15s, color .15s; }
-.fold:hover { background: var(--soft); color: var(--ink); }
+.fold:hover { background: var(--line); color: var(--ink); }
 .c .text { margin: 2px 0 0 30px; color: var(--ink-2); overflow-wrap: anywhere; max-width: 80ch; }
 .c .text p { margin-top: 8px; }
-.c .text pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); background: var(--soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
+.c .text pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); background: var(--panel); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
 .c .text code { font-family: var(--mono); font-size: 13px; }
 .c .text a { color: var(--orange-ink); }
 .meta { display: flex; gap: 14px; margin: 4px 0 0 30px; font-size: 13px; color: var(--mute); }
 .meta a { text-decoration: none; }
 .meta a:hover { color: var(--ink); text-decoration: underline; }
-.kids { margin: 6px 0 0 10px; padding-left: 12px; border-left: 2px solid var(--line); }
+.kids { margin: 6px 0 0 10px; padding-left: 12px; border-left: 2px solid var(--dot); }
 .kids.d6 { margin-left: 0; padding-left: 0; border-left: 0; }
 .jump { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 150px)); bottom: 24px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); transition: transform .15s; }
 .jump:hover { transform: translateY(-1px); }
@@ -282,6 +284,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .dpost { margin: 12px; border-radius: 16px; }
   .cnav { display: none; }
   .kids.d3 { margin-left: 0; padding-left: 8px; }
-  .thread { padding: 12px 14px 4px; }
+  .threads { padding: 2px 10px 12px; }
+  .thread { padding: 12px 12px 4px; }
   .jump { right: 16px; bottom: 16px; }
 }
