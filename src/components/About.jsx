@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { Icon, BACK } from './ui.jsx';
 
-// /about: what HNgram is and what it does with your data. Keep the privacy lines true to the code.
+// /about: what HNPeek is and what it does with your data. Keep the privacy lines true to the code.
 export default function About({ onBack }) {
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'About · HNgram';
-    return () => { document.title = 'HNgram'; };
+    document.title = 'About · HNPeek';
+    return () => { document.title = 'HNPeek'; };
   }, []);
   return (
     <section className="about">
@@ -16,7 +16,7 @@ export default function About({ onBack }) {
       </div>
       <div className="about-body">
         <h2>Hacker News, comments first</h2>
-        <p>HNgram shows Hacker News stories the way Instagram shows posts. The point is the discussion: each story carries its top comments, and every thread opens as a page you can actually read.</p>
+        <p>HNPeek shows Hacker News stories the way Instagram shows posts. The point is the discussion: each story carries its top comments, and every thread opens as a page you can actually read.</p>
         <h3>What's different</h3>
         <ul>
           <li>Top comments under each story, in HN's own order. HN publishes no comment scores, so none are invented.</li>
@@ -26,9 +26,9 @@ export default function About({ onBack }) {
         </ul>
         <h3>Privacy</h3>
         <ul>
-          <li>No accounts and no sign-in. HNgram is read-only: to vote or reply, follow the links to HN.</li>
+          <li>No accounts and no sign-in. HNPeek is read-only: to vote or reply, follow the links to HN.</li>
           <li>Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia's HN search</a>.</li>
-          <li>Your theme and layout choices are saved in your browser. HNgram sets no cookies and runs no analytics.</li>
+          <li>Your theme and layout choices are saved in your browser. HNPeek sets no cookies and runs no analytics.</li>
         </ul>
         <p className="fine">Unofficial. Not affiliated with Hacker News or Y Combinator.</p>
       </div>

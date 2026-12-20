@@ -142,9 +142,9 @@ export default function App() {
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
-          <a className="mark" href="/"><i aria-hidden="true" /><span>HNgram</span></a>
+          <a className="mark" href="/"><i aria-hidden="true" /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool" href="/about" aria-label="About HNgram" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}><Icon d={INFO} /></a>
+            <a className="tool" href="/about" aria-label="About HNPeek" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}><Icon d={INFO} /></a>
             <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
             <ThemeToggle />
             <a className="tool" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="Open Hacker News" title="Hacker News"><Icon d={OUT} /></a>
@@ -187,7 +187,7 @@ export default function App() {
         {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
-          : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNgram tries again when you’re back online.</span></State>)}
+          : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
         {feed !== 'dissected' && !loading && !error && !ids.length && <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>

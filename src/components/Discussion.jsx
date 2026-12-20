@@ -67,8 +67,8 @@ export default function Discussion({ id, known, onBack }) {
   }, [id, attempt]);
 
   useEffect(() => {
-    if (story?.title) document.title = `${story.title} · HNgram`;
-    return () => { document.title = 'HNgram'; };
+    if (story?.title) document.title = `${story.title} · HNPeek`;
+    return () => { document.title = 'HNPeek'; };
   }, [story?.title]);
 
   const kids = t ? sortComments(t, story || {}, sort) : [];

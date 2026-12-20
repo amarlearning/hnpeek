@@ -1,4 +1,4 @@
-# HNgram
+# HNPeek
 
 Hacker News, laid out like Instagram. Posts become cards, points become likes, and the best comments sit right under each post.
 
@@ -12,7 +12,7 @@ npm run dev       # UI with hot reload
 npm run preview   # production build + Worker on http://localhost:8787
 ```
 
-Live at https://hngram.amarpandey.workers.dev. Every push to `main` deploys it through GitHub Actions (`.github/workflows/deploy.yml`): test, build, `wrangler deploy`. The repo needs one secret, `CLOUDFLARE_API_TOKEN`.
+Live at https://hnpeek.amarpandey.workers.dev. Every push to `main` deploys it through GitHub Actions (`.github/workflows/deploy.yml`): test, build, `wrangler deploy`. The repo needs one secret, `CLOUDFLARE_API_TOKEN`.
 
 ```bash
 npm run deploy    # manual fallback only (needs `npx wrangler login`)
