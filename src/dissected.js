@@ -1,4 +1,8 @@
 // Dissected: precomputed AI output, stored as static JSON in the real build.
+// Only threads past MIN_POINTS qualify (~10 HN stories/day, measured Nov-Dec 2026); the daily cap
+// then keeps the most argued ones (comments per point). AI is spent only on threads worth it.
+export const MIN_POINTS = 500;
+export const DAILY_CAP = 8;
 export const DISSECTED = [
   { id: 50957123, label: 'Cockroach closed', title: 'New versions of CockroachDB are going to be closed source', slides: [
     ['What it is', 'CockroachDB goes closed source', 'Future versions ship without public code. The company says open code became a security risk once AI made bug hunting cheap.'],

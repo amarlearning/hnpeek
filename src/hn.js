@@ -10,7 +10,8 @@ export const FEEDS = [
   { key: 'askstories', label: 'Ask HN', icon: 'M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4M12 18h.01' },
 ];
 
-const PALETTE = ['#E4572E', '#2E86AB', '#1B998B', '#7B2D8E', '#C2185B', '#3D5A80', '#D1495B', '#00798C', '#5C6F2B', '#8F4A12', '#30638E', '#A23B72'];
+// Deep fields that keep white text above 4.5:1.
+const PALETTE = ['#3A44A6', '#1F1F1D', '#1F6B47', '#9A3B22', '#5E3A78', '#1C5A69', '#7A5A12', '#2D4F8E', '#8A2F4F', '#3F5A2A'];
 
 export const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
 export const item = (id) => getJSON(`${FB}/item/${id}.json`);
@@ -69,8 +70,3 @@ export const sortComments = (t, story, how) => {
   const rank = new Map((story.kids || []).map((id, i) => [id, i]));
   return [...kids].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
 };
-
-// Dissected candidates: >= 40 comments, ranked by comments per point.
-export const candidates = (stories) => stories.filter((s) => (s.descendants || 0) >= 40)
-  .map((s) => ({ s, heat: (s.descendants || 0) / Math.max(1, s.score || 1) }))
-  .sort((a, b) => b.heat - a.heat).slice(0, 5);

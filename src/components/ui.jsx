@@ -1,34 +1,28 @@
 import { useEffect, useRef } from 'react';
-import { color, domainOf, kindOf, cleanTitle, plain } from '../hn.js';
+import { color, domainOf } from '../hn.js';
 
-export const UP = 'M12 4l8 10h-5v6H9v-6H4z';
-export const BUBBLE = 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z';
-export const OUT = 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5';
+export const UP = 'M12 5l7 9h-4.5v5h-5v-5H5z';
+export const BUBBLE = 'M20 12a7.5 7.5 0 0 1-10.9 6.7L4.5 20l1.3-4.3A7.5 7.5 0 1 1 20 12z';
+export const OUT = 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4';
 export const CLOSE = 'M6 6l12 12M18 6L6 18';
 
 export const Icon = ({ d }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 
-export const Avatar = ({ name, bg }) => (
-  <span className="av" style={{ background: bg || color(name) }} aria-hidden="true">{(name || '?')[0].toUpperCase()}</span>
+export const Avatar = ({ name, small }) => (
+  <span className={small ? 'av sm' : 'av'} style={{ background: color(name) }} aria-hidden="true">{(name || '?')[0].toUpperCase()}</span>
 );
 
-// The title card: the default post image until og:image is wired up.
-export const Media = ({ s, onOpen }) => {
-  const dom = domainOf(s.url) || 'news.ycombinator.com';
-  const k = kindOf(s);
-  const Tag = onOpen ? 'button' : 'div';
-  const props = onOpen ? { type: 'button', onClick: onOpen, 'aria-label': `Open comments: ${s.title}` } : {};
+// Link card. Until og:image is wired up, the tile is the domain's initial on its hashed color.
+export const LinkPreview = ({ url }) => {
+  const dom = domainOf(url);
+  const path = url.replace(/^https?:\/\/[^/]+/, '') || '/';
   return (
-    <Tag className="media" style={{ '--c': color(dom) }} {...props}>
-      <span>
-        {k && <span className="kind">{k}</span>}
-        <b>{cleanTitle(s.title)}</b>
-        {!s.url && s.text && <p>{plain(s.text)}</p>}
-      </span>
-      <small><span>{dom}</span><span>{s.score ?? 0} points</span></small>
-    </Tag>
+    <a className="preview" href={url} target="_blank" rel="noopener">
+      <span className="tile" style={{ '--c': color(dom) }} aria-hidden="true">{dom[0]?.toUpperCase()}</span>
+      <span><b>{dom}</b><span>{path}</span></span>
+    </a>
   );
 };
 

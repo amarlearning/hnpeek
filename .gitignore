@@ -4,3 +4,7 @@ dist/
 .env
 .env.*
 .wrangler/
+.impeccable/hook.cache.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
