@@ -48,7 +48,6 @@ export function CompactPost({ s, onOpen }) {
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
           <span>{ago(s.time)}</span>
-          <a href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
         </div>
       </div>
       <Thumb s={s} url={url} onOpen={onOpen} />

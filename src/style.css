@@ -201,9 +201,12 @@ button.title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 .crow-meta .pts { color: var(--orange-ink); }
 .crow-meta button, .crow-meta a { color: inherit; text-decoration: none; }
 .crow-meta button:hover, .crow-meta a:hover { color: var(--ink); text-decoration: underline; }
-.thumb { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; font-size: 24px; font-weight: 650; text-decoration: none; }
-.thumb.cv-repo { font-family: var(--mono); font-weight: 500; }
-.thumb.cv-question { font-size: 34px; color: var(--orange); padding-top: 12px; }
+.thumb { flex: none; display: flex; flex-direction: column; justify-content: flex-end; width: 68px; height: 68px; padding: 7px; border-radius: 12px; overflow: hidden; text-align: left; text-decoration: none; }
+.th-glyph { align-self: center; margin: auto 0; font-size: 28px; font-weight: 650; line-height: 1; }
+.cv-question .th-glyph { font-size: 40px; color: var(--orange); margin-bottom: 4px; }
+.th-name { font-size: 12px; font-weight: 650; line-height: 1.15; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.th-owner { display: block; font: 9px var(--mono); opacity: .6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-repo { display: block; font: 500 11px/1.15 var(--mono); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Actions */
 .actions { display: flex; gap: 4px; margin: 6px 0 0 -8px; }
