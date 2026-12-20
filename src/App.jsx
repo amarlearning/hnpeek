@@ -3,6 +3,7 @@ import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
 import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
+import About from './components/About.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
@@ -25,8 +26,8 @@ const ThemeToggle = () => {
 
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
 
-// /item/<id> is the discussion page; anything else is the feed.
-const itemFromPath = () => Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+// /item/<id> is the discussion page, /about the about page; anything else is the feed.
+const itemFromPath = () => location.pathname === '/about' ? 'about' : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
 
 export default function App() {
   const [feed, setFeed] = useState('topstories');
@@ -49,11 +50,13 @@ export default function App() {
   useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
 
   const pickFeed = (k) => { setFeed(k); if (openId !== null) closeThread(); };
-  const openThread = (id) => {
-    feedScroll.current = window.scrollY;
-    history.pushState({ fromFeed: true }, '', `/item/${id}`);
-    setOpenId(id);
+  const openPage = (path, page) => {
+    if (openId === null) feedScroll.current = window.scrollY;
+    history.pushState({ fromFeed: true }, '', path);
+    setOpenId(page);
   };
+  const openThread = (id) => openPage(`/item/${id}`, id);
+  const toAbout = (e) => { e.preventDefault(); if (openId !== 'about') openPage('/about', 'about'); };
   const closeThread = () => {
     if (history.state?.fromFeed) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
@@ -138,6 +141,7 @@ export default function App() {
         </nav>
         <div className="bar-end">
           <button type="button" className="theme kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
+          <a className="bar-link about-link" href="/about" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}>About</a>
           <ThemeToggle />
           <a className="bar-link" href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News<Icon d={OUT} /></a>
         </div>
@@ -160,6 +164,7 @@ export default function App() {
         {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
         {error && <ApiError />}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
+        <a className="feed-foot" href="/about" onClick={toAbout}>About HNgram</a>
       </main>
 
       {help && (
@@ -169,7 +174,9 @@ export default function App() {
         </aside>
       )}
 
-      {openId !== null && (
+      {openId === 'about' && <main className="panel"><About onBack={closeThread} /></main>}
+
+      {typeof openId === 'number' && (
         <main className="panel wide">
           <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
         </main>
