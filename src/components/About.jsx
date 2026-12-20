@@ -21,13 +21,13 @@ export default function About({ onBack }) {
         <ul>
           <li>Top comments under each story, in HN's own order. HN publishes no comment scores, so none are invented.</li>
           <li>Threads with nested replies you can fold, a Next comment jump, and three sorts: Top, Most discussed, Newest.</li>
-          <li>Dissected: short teardowns of HN's biggest threads. It is the only place AI is used: Claude writes each teardown once, every quote is checked word for word, and every slide links back to the comments it quotes.</li>
+          <li>Dissected: short teardowns of HN's biggest threads. It is the only place AI is used: an open model (Google's Gemma, run on Cloudflare) writes each teardown once, every quote is checked word for word, and every slide links back to the comments it quotes.</li>
           <li>Cards or a compact list, dark mode, and keyboard shortcuts (press ? on the feed).</li>
         </ul>
         <h3>Privacy</h3>
         <ul>
           <li>No accounts and no sign-in. HNPeek is read-only: to vote or reply, follow the links to HN.</li>
-          <li>Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia's HN search</a>. Dissected teardowns come from HNPeek's own server, which sends public HN threads (never anything about you) to Anthropic's Claude to write them.</li>
+          <li>Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia's HN search</a>. Dissected teardowns come from HNPeek's own server, which sends public HN threads (never anything about you) to Cloudflare's AI service to write them.</li>
           <li>Your theme and layout choices are saved in your browser. HNPeek sets no cookies and runs no analytics.</li>
         </ul>
         <p className="fine">Unofficial. Not affiliated with Hacker News or Y Combinator.</p>

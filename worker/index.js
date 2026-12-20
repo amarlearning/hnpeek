@@ -1,9 +1,8 @@
 // Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the hourly cron. Everything else is static assets.
-import Anthropic from '@anthropic-ai/sdk';
 import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
 import { KINDS, readThread, toText, verify } from './dissect.js';
 
-const MODEL = 'claude-opus-5-5';
+const MODEL = '@cf/google/gemma-4-26b-a4b-it'; // Workers AI: ~1,050 neurons per big thread, ~9 a day inside the free 10k
 const PAGE = 10;
 const FB = 'https://hacker-news.firebaseio.com/v0';
 const getJSON = async (url) => {
@@ -71,36 +70,29 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-// Ask Claude for the slides. Returns [] when the model declines or its reply doesn't parse;
-// the caller stores that as "tried", so a thread is paid for at most once.
-const teardown = async (env, story, thread) => {
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-  const res = await client.beta.messages.create({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default', // a safety decline re-runs on Anthropic's recommended fallback model
-    output_config: { effort: 'high', format: { type: 'json_schema', schema: SCHEMA } },
-    system: SYSTEM,
-    messages: [{
-      role: 'user',
-      content: `Title: ${story.title}\nURL: ${story.url || '(text post)'}\nPoints: ${story.score}\n${story.text ? `Post text: ${toText(story.text)}\n` : ''}\n<thread>\n${thread}\n</thread>`,
-    }],
+// Ask the model for the slides. About 1 run in 4 degenerates (blank or endless output), so a
+// reply that is cut off or doesn't parse gets one retry; after that [] (stored as "tried").
+const teardown = async (env, story, thread, tries = 2) => {
+  const res = await env.AI.run(MODEL, {
+    messages: [
+      { role: 'system', content: SYSTEM },
+      { role: 'user', content: `Title: ${story.title}\nURL: ${story.url || '(text post)'}\nPoints: ${story.score}\n${story.text ? `Post text: ${toText(story.text)}\n` : ''}\n<thread>\n${thread}\n</thread>` },
+    ],
+    response_format: { type: 'json_schema', json_schema: { name: 'teardown', strict: true, schema: SCHEMA } },
+    chat_template_kwargs: { enable_thinking: false }, // with thinking, a 100k-token thread timed out
+    max_completion_tokens: 3000, // a full reply is ~1,000–1,300
   });
-  console.log(JSON.stringify({ id: story.id, model: res.model, stop: res.stop_reason, usage: res.usage }));
-  if (res.stop_reason !== 'end_turn') return { slides: [], model: res.model };
-  const text = res.content.find((b) => b.type === 'text')?.text;
+  const choice = res.choices?.[0];
+  console.log(JSON.stringify({ id: story.id, finish: choice?.finish_reason, usage: res.usage }));
   try {
-    return { slides: JSON.parse(text).slides, model: res.model };
-  } catch {
-    return { slides: [], model: res.model };
-  }
+    if (choice?.finish_reason === 'stop') return JSON.parse(choice.message.content).slides ?? [];
+  } catch {}
+  return tries > 1 ? teardown(env, story, thread, tries - 1) : [];
 };
 
 // Hourly: dissect the first story in HN's top BEST_TOP best that isn't in D1 yet and has
 // MIN_COMMENTS+ comments. One per run keeps each run short; ~4 new stories enter a day.
 const cron = async (env) => {
-  if (!env.ANTHROPIC_API_KEY) return console.log('ANTHROPIC_API_KEY not set; skipping');
   const best = (await getJSON(`${FB}/beststories.json`)).slice(0, BEST_TOP);
   const { results } = await env.DB.prepare(`SELECT id FROM dissected WHERE id IN (${best.map(() => '?').join(',')})`).bind(...best).all();
   const done = new Set(results.map((r) => r.id));
@@ -108,16 +100,12 @@ const cron = async (env) => {
     const story = await getJSON(`${FB}/item/${id}.json`);
     if (!story || story.dead || story.deleted || story.type !== 'story' || (story.descendants ?? 0) < MIN_COMMENTS) continue;
     const { comments, text } = readThread(await getJSON(`https://hn.algolia.com/api/v1/items/${id}`));
-    // A request Claude rejects outright (a 400 such as a thread too long) is stored as tried, so
-    // it can't block the queue; other errors (network, 5xx, 429) throw and the next run retries.
-    const { slides, model } = await teardown(env, story, text).catch((e) => {
-      if (e instanceof Anthropic.BadRequestError) return console.log(`400 for ${id}: ${e.message}`) ?? { slides: [], model: MODEL };
-      throw e;
-    });
+    // A thrown error (out of free neurons, network, model busy) writes nothing: the next run retries.
+    const slides = await teardown(env, story, text);
     const kept = verify(slides, comments);
     console.log(JSON.stringify({ id, asked: slides.length, kept: kept.length }));
     await env.DB.prepare('INSERT OR IGNORE INTO dissected (id, title, url, points, comments, slides, model, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, story.title, story.url ?? null, story.score ?? 0, story.descendants ?? 0, JSON.stringify(kept), model, Math.floor(Date.now() / 1000)).run();
+      .bind(id, story.title, story.url ?? null, story.score ?? 0, story.descendants ?? 0, JSON.stringify(kept), MODEL, Math.floor(Date.now() / 1000)).run();
     return;
   }
 };

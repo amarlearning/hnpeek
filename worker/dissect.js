@@ -34,16 +34,29 @@ export const readThread = (story) => {
   return { comments, text: lines.join('\n') };
 };
 
-// Keep a slide only if every quote is word for word in the comment it names (and, for
-// "Nobody answered", that comment got no replies). Returns the slides as stored in D1.
-export const verify = (slides, comments) => slides.flatMap((s) => {
+// The comment a quote really comes from: the one it names if the quote is there, else the
+// first comment that contains it word for word (models often cite the wrong id). null if none.
+const source = (q, comments, all) => {
+  const t = norm(q.text ?? '');
+  if (t.length < 12) return null;
+  const named = comments.get(q.comment_id);
+  if (named && norm(named.text).includes(t)) return q.comment_id;
+  return all.find(([, text]) => text.includes(t))?.[0] ?? null;
+};
+
+// Keep only quotes that are word for word in a real comment (for "Nobody answered", one with no
+// replies), and only slides left with at least one. Sources link the comment holding each quote.
+export const verify = (slides, comments) => {
+  const all = [...comments].map(([id, c]) => [id, norm(c.text)]);
+  return slides.flatMap((s) => {
   if (!KINDS.includes(s.kind) || !s.title?.trim() || !s.body?.trim() || !s.quotes?.length) return [];
-  const ok = s.quotes.every((q) => {
-    const c = comments.get(q.comment_id);
-    return c && norm(q.text).length >= 12 && norm(c.text).includes(norm(q.text)) && (s.kind !== 'Nobody answered' || c.replies === 0);
+  const sources = s.quotes.flatMap((q) => {
+    const id = source(q, comments, all);
+    if (id === null || (s.kind === 'Nobody answered' && comments.get(id).replies > 0)) return [];
+    return [{ id, by: comments.get(id).by, quote: q.text }];
   });
-  if (!ok) return [];
-  const sources = s.quotes.map((q) => ({ id: q.comment_id, by: comments.get(q.comment_id).by, quote: q.text }));
+  if (!sources.length) return [];
   const by = NAMED.has(s.kind) ? [...new Set(sources.map((x) => x.by))].join(' · ') : undefined;
   return [{ kind: s.kind, title: s.title.trim(), body: s.body.trim(), by, sources }];
-}).sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
+  }).sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
+};
