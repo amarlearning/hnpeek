@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
-import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX } from './components/ui.jsx';
+import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
-const ApiError = () => <div className="err"><b>Couldn’t reach the Hacker News API.</b>Check your connection, then reload the page.</div>;
 
 // index.html sets the starting theme; this flips it and remembers the choice.
 const ThemeToggle = () => {
@@ -38,6 +37,8 @@ export default function App() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0); // bumping it reloads the feed
+  const [online, setOnline] = useState(navigator.onLine);
   const [openId, setOpenId] = useState(itemFromPath);
   const feedScroll = useRef(0);
 
@@ -115,12 +116,25 @@ export default function App() {
     getJSON(`${FB}/${feed}.json`)
       .then((all) => {
         if (t !== token.current) return;
-        if (!all?.length) throw new Error('empty feed');
+        if (!all?.length) return setLoading(false); // shows the empty state
         setIds(all);
         return loadPage(all, 0, t);
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
-  }, [feed]);
+  }, [feed, retry]);
+
+  // A failed first load reloads the feed; a failed Load more retries just that page.
+  const tryAgain = () => {
+    if (!posts.length) return setRetry((r) => r + 1);
+    setError(false);
+    loadPage(ids, shown, token.current);
+  };
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false);
+    addEventListener('online', on); addEventListener('offline', off);
+    return () => { removeEventListener('online', on); removeEventListener('offline', off); };
+  }, []);
+  useEffect(() => { if (online && error) tryAgain(); }, [online]);
 
   const stories = posts.map((p) => p.s);
   return (
@@ -170,8 +184,11 @@ export default function App() {
         {posts.map(({ s, top }, i) => compact
           ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} />
           : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} />)}
-        {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
-        {error && <ApiError />}
+        {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
+        {error && (online
+          ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
+          : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNgram tries again when you’re back online.</span></State>)}
+        {feed !== 'dissected' && !loading && !error && !ids.length && <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>
 

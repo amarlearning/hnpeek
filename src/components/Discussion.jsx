@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clean, item, size, sortComments, tree, valid, SORTS } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, BACK } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, BACK, State, Skel } from './ui.jsx';
 import { Byline, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
@@ -43,16 +43,28 @@ const nextThread = (list) => {
 
 // The discussion page at /item/<id>: the post, then the full comment tree from Algolia.
 export default function Discussion({ id, known, onBack }) {
-  const [story, setStory] = useState(known);
-  const [t, setT] = useState(null); // null: loading, false: failed
+  const [story, setStory] = useState(known); // undefined: loading, null: missing
+  const [t, setT] = useState(null); // comment tree. null: loading, false: failed
+  const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumping it refetches the tree
   const [sort, setSort] = useState('top');
   const list = useRef(null);
+  const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
   useEffect(() => {
-    if (!known) item(id).then(setStory, () => setStory(null));
-    tree(id).then(setT, () => setT(false));
+    if (!known) item(id).then((s) => setStory(s && !s.deleted && !s.dead ? s : null), () => {});
     window.scrollTo(0, 0);
   }, [id]);
+
+  // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
+  useEffect(() => {
+    let live = true;
+    setT(null); setSlow(false);
+    const s1 = setTimeout(() => live && setSlow(true), 8000);
+    const s2 = setTimeout(() => live && setT((v) => (v === null ? false : v)), 20000);
+    tree(id).then((r) => live && setT(r), () => live && setT(false));
+    return () => { live = false; clearTimeout(s1); clearTimeout(s2); };
+  }, [id, attempt]);
 
   useEffect(() => {
     if (story?.title) document.title = `${story.title} · HNgram`;
@@ -66,29 +78,53 @@ export default function Discussion({ id, known, onBack }) {
         <button type="button" className="x" aria-label="Back to the feed" onClick={onBack}><Icon d={BACK} /></button>
         <h1>Thread</h1>
       </div>
-      {story && (
-        <div className="op">
-          <Title s={story} />
-          <Byline s={story} />
-          {story.text && <div className="body-text" dangerouslySetInnerHTML={{ __html: clean(story.text) }} />}
-          <div className="actions">
-            <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
-            <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
+      {story === null ? (
+        <State title="This story isn’t here">
+          <span>It was deleted, flagged, or never existed.</span>
+          <button type="button" className="btn" onClick={onBack}>Back to the feed</button>
+        </State>
+      ) : (
+        <>
+          {story ? (
+            <div className="op">
+              <Title s={story} />
+              <Byline s={story} />
+              {story.text && <div className="body-text" dangerouslySetInnerHTML={{ __html: clean(story.text) }} />}
+              <div className="actions">
+                <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
+                <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
+              </div>
+            </div>
+          ) : t === null && <div className="op"><Skel kind="op" /></div>}
+          {kids.length > 0 && (
+            <div className="sorts" role="group" aria-label="Sort comments">
+              {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => setSort(k)}>{l}</button>)}
+            </div>
+          )}
+          <div className="threads" ref={list}>
+            {t === null && (
+              <>
+                {slow && <p className="loading">Algolia is slow today. Still trying… <a href={onHN} target="_blank" rel="noopener">Read on HN ↗</a></p>}
+                {[0, 1, 2].map((i) => <Skel key={i} kind="thread" />)}
+              </>
+            )}
+            {t === false && (
+              <State title="Couldn’t load the comments">
+                <span>Algolia’s HN search didn’t answer. The thread is still on HN.</span>
+                <div className="state-btns">
+                  <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>Try again</button>
+                  <a className="btn" href={onHN} target="_blank" rel="noopener">Read on HN ↗</a>
+                </div>
+              </State>
+            )}
+            {t && (kids.length
+              ? kids.map((n) => <div className="thread" key={n.id}><Node n={n} op={story?.by} /></div>)
+              : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
           </div>
-        </div>
-      )}
-      <div className="sorts" role="group" aria-label="Sort comments">
-        {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => setSort(k)}>{l}</button>)}
-      </div>
-      <div className="threads" ref={list}>
-        {t === null && <p className="loading">Loading the thread…</p>}
-        {t === false && <p className="loading">Couldn’t load comments from Algolia. Go back and try again.</p>}
-        {t && (kids.length
-          ? kids.map((n) => <div className="thread" key={n.id}><Node n={n} op={story?.by} /></div>)
-          : <p className="loading">No comments yet.</p>)}
-      </div>
-      {kids.length > 1 && (
-        <button type="button" className="jump" onClick={() => nextThread(list.current)}>Next comment ↓</button>
+          {kids.length > 1 && (
+            <button type="button" className="jump" onClick={() => nextThread(list.current)}>Next comment ↓</button>
+          )}
+        </>
       )}
     </section>
   );
