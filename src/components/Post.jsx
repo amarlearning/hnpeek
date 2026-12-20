@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain } from '../hn.js';
+import { useEffect, useState } from 'react';
+import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
@@ -93,8 +93,14 @@ export function CompactPost({ s, m, onOpen, onHide, sel }) {
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
-export default function Post({ s, top, m, onOpen, onHide, sel }) {
+export default function Post({ s, m, onOpen, onHide, sel }) {
   const n = s.descendants ?? 0;
+  const [top, setTop] = useState([]);
+  useEffect(() => {
+    let live = true;
+    topComments(s).then((t) => live && setTop(t));
+    return () => { live = false; };
+  }, [s.id]);
   const url = httpUrl(s.url);
   return (
     <article className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}>

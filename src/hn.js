@@ -45,15 +45,13 @@ export const kindOf = (s) => s.type === 'job' ? 'Job' : /^Show HN/i.test(s.title
 export const cleanTitle = (t) => String(t).replace(/^(Show|Ask|Launch) HN:\s*/i, '');
 
 // Top 2 comments in HN's own order (kids), skipping deleted and dead ones.
-const topComments = (s) => Promise.all((s.kids || []).slice(0, 4).map(item))
+// Cards fetch their own top comments after they appear, so a page waits on the stories only.
+export const topComments = (s) => Promise.all((s.kids || []).slice(0, 4).map(item))
   .then((cs) => cs.filter((c) => c && !c.deleted && !c.dead && c.text).slice(0, 2))
   .catch(() => []);
 
-export const fetchPosts = async (ids) => {
-  const stories = (await Promise.all(ids.map(item))).filter((s) => s && !s.deleted && !s.dead);
-  const tops = await Promise.all(stories.map(topComments));
-  return stories.map((s, i) => ({ s, top: tops[i] }));
-};
+export const fetchPosts = async (ids) =>
+  (await Promise.all(ids.map(item))).filter((s) => s && !s.deleted && !s.dead).map((s) => ({ s }));
 
 // Algolia tree helpers
 export const size = (n) => (n.children || []).reduce((a, c) => a + 1 + size(c), 0);

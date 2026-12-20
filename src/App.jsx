@@ -9,7 +9,9 @@ import Search from './components/Search.jsx';
 import Rewind from './components/Rewind.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
-const PAGE = 12;
+// Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
+// whenever the reader is within 10 stories of the end.
+const FIRST = 15, NEXT = 20, AHEAD = 10;
 
 // index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
 const ThemeToggle = ({ dark, onFlip }) => (
@@ -124,7 +126,7 @@ export default function App() {
     const go = (i) => { setSel(i); document.querySelectorAll('main:not([hidden]) article')[i]?.scrollIntoView({ block: 'start' }); };
     if (e.key === 'j') {
       if (sel + 1 < visible.length) go(sel + 1);
-      else if (!loading && shown < ids.length) loadPage(ids, shown, token.current);
+      else if (!loading && shown < ids.length) loadPage(ids, shown, token.current, NEXT);
     } else if (e.key === 'k') go(Math.max(sel - 1, 0));
     else if ((e.key === 'o' || e.key === 'c') && visible[sel]) {
       const { s } = visible[sel];
@@ -141,17 +143,20 @@ export default function App() {
     return () => removeEventListener('keydown', h);
   }, []);
 
-  const loadPage = async (all, from, t) => {
+  const busy = useRef(false); // one page at a time, even when scroll and keys race
+  const loadPage = async (all, from, t, n) => {
+    if (busy.current && from > 0) return;
+    busy.current = true;
     setLoading(true);
     try {
-      const page = await fetchPosts(all.slice(from, from + PAGE));
+      const page = await fetchPosts(all.slice(from, from + n));
       if (t !== token.current) return;
       setPosts((p) => [...p, ...page]);
-      setShown(from + PAGE);
+      setShown(from + n);
     } catch {
       if (t === token.current) setError(true);
     } finally {
-      if (t === token.current) setLoading(false);
+      if (t === token.current) { busy.current = false; setLoading(false); }
     }
   };
 
@@ -164,7 +169,8 @@ export default function App() {
         if (t !== token.current) return;
         if (!all?.length) return setLoading(false); // shows the empty state
         setIds(all);
-        return loadPage(all, 0, t);
+        busy.current = false;
+        return loadPage(all, 0, t, FIRST);
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
@@ -173,8 +179,20 @@ export default function App() {
   const tryAgain = () => {
     if (!posts.length) return setRetry((r) => r + 1);
     setError(false);
-    loadPage(ids, shown, token.current);
+    loadPage(ids, shown, token.current, NEXT);
   };
+
+  // Load the next batch once the story AHEAD from the end comes into view. Right after the
+  // first 15 land, that story is already on screen, so the next 20 load in the background.
+  useEffect(() => {
+    if (loading || error || openId !== null || shown >= ids.length) return;
+    const all = document.querySelectorAll('main:not([hidden]) article');
+    const el = all[Math.max(0, all.length - AHEAD)];
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, NEXT), { rootMargin: '0px 0px 400px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible.length, shown, loading, error, ids, openId]);
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
     addEventListener('online', on); addEventListener('offline', off);
@@ -244,9 +262,9 @@ export default function App() {
 
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && <Dissected onOpen={openThread} />}
-        {visible.map(({ s, top }, i) => compact
+        {visible.map(({ s }, i) => compact
           ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
-          : <Post key={s.id} s={s} top={top} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
+          : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
@@ -256,7 +274,6 @@ export default function App() {
           : searching
           ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
-        {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>
 
       {help && (
