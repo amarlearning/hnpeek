@@ -64,13 +64,17 @@ export function CompactPost({ s, onOpen, onHide, sel }) {
   return (
     <article className={sel ? 'crow sel' : 'crow'}>
       <div className="crow-body">
-        {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
+        {url && (
+          <div className="crow-top">
+            <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>
+            <Hide dom={domainOf(url)} onHide={onHide} className="crow-hide" />
+          </div>
+        )}
         <Title s={s} onOpen={onOpen} />
         <div className="crow-meta">
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
           <span>{ago(s.time)}</span>
-          <Hide dom={url && domainOf(url)} onHide={onHide} className="crow-hide" />
         </div>
       </div>
       <Thumb s={s} url={url} onOpen={onOpen} />
