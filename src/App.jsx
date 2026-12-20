@@ -138,7 +138,7 @@ export default function App() {
       </main>
 
       {openId !== null && (
-        <main className="panel">
+        <main className="panel wide">
           <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
         </main>
       )}
