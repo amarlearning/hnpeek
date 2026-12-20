@@ -116,6 +116,7 @@ h1, h2, h3, p { margin: 0; }
 .cs.part h3 { font-size: clamp(26px, 5.6cqi, 36px); line-height: 1.08; }
 .cs.part p { margin-top: 14px; font-size: clamp(15px, 2.9cqi, 18px); line-height: 1.55; color: rgb(246 246 239 / .86); white-space: pre-line; }
 .cs.part .by { font-size: 14px; color: #FF9A55; font-weight: 500; }
+.cs.part .by a { color: inherit; text-underline-offset: 3px; }
 .cnav { position: absolute; top: 50%; translate: 0 -50%; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .92); color: #121211; box-shadow: 0 2px 8px rgb(0 0 0 / .18); transition: transform .15s var(--ease); }
 .cnav:hover { transform: scale(1.06); }
 .cnav.prev { left: 12px; } .cnav.next { right: 12px; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { DISSECTED, BEST_TOP } from '../dissected.js';
-import { item } from '../hn.js';
-import { Icon, UP, BUBBLE, OUT } from './ui.jsx';
+import { BEST_TOP } from '../dissected.js';
+import { getJSON, item } from '../hn.js';
+import { Icon, UP, BUBBLE, OUT, State, Skel } from './ui.jsx';
 
 export const AiBadge = () => <span className="ai" title="Written by AI">AI</span>;
 
@@ -28,13 +28,16 @@ const Carousel = ({ d }) => {
           <span className="cs-top">Dissected <AiBadge /></span>
           <h3>{d.title}</h3>
         </section>
-        {d.slides.map(([k, title, body, by], i) => (
-          <section className="cs part" key={k} aria-label={`Slide ${i + 2} of ${total}: ${k}`}>
-            <span className="cs-top">{k}</span>
+        {d.slides.map((s, i) => (
+          <section className="cs part" key={s.kind} aria-label={`Slide ${i + 2} of ${total}: ${s.kind}`}>
+            <span className="cs-top">{s.kind}</span>
             <div>
-              <h3>{title}</h3>
-              <p>{body}</p>
-              {by && <p className="by">From {by}</p>}
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+              {/* Receipts: the comments this slide is drawn from, each linked on HN. */}
+              <p className="by">From {s.sources.map((c, j) => (
+                <span key={c.id}>{j > 0 && ' · '}<a href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" title={`“${c.quote}”`}>{c.by}</a></span>
+              ))}</p>
             </div>
           </section>
         ))}
@@ -51,33 +54,43 @@ const Carousel = ({ d }) => {
 };
 
 export default function Dissected({ onOpen }) {
+  const [list, setList] = useState([]);
+  const [next, setNext] = useState(null); // created_at cursor for Load more
+  const [state, setState] = useState('loading'); // loading | ready | error
   const [stats, setStats] = useState({}); // live points/comments per thread id
 
-  useEffect(() => {
-    DISSECTED.forEach((d) => item(d.id).then((s) => s && setStats((m) => ({ ...m, [d.id]: s })), () => {}));
-  }, []);
+  const load = (before) => {
+    setState('loading');
+    getJSON(`/api/dissected${before ? `?before=${before}` : ''}`).then(({ items, next: n }) => {
+      setList((l) => (before ? [...l, ...items] : items));
+      setNext(n);
+      setState('ready');
+      items.forEach((d) => item(d.id).then((s) => s && setStats((m) => ({ ...m, [d.id]: s })), () => {}));
+    }, () => setState('error'));
+  };
+  useEffect(() => load(), []);
 
   return (
     <>
       <div className="dx-intro">
         <h1>Dissected <AiBadge /></h1>
-        <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. HN’s own best list picks the threads, each one is written once and kept, and every teardown links back to the real comments.</p>
+        <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. HN’s own best list picks the threads, each one is written once and kept, and every slide links to the comments it quotes.</p>
         <div className="dx-rule">
           <span>HN’s top <b>{BEST_TOP}</b>best threads</span>
           <span>Newest first</span>
-          <span>Sample data for now</span>
+          <span>Quotes checked word for word</span>
         </div>
       </div>
 
-      {DISSECTED.map((d) => {
+      {list.map((d) => {
         const s = stats[d.id];
         return (
           <article className="dpost" key={d.id}>
             <Carousel d={d} />
             <div className="dpost-body">
               <div className="actions">
-                {s && <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score}</span></span>}
-                <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} />{s && <span className="num">{s.descendants ?? 0}</span>}</button>
+                <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>
+                <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{s?.descendants ?? d.comments}</span></button>
                 <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News"><Icon d={OUT} /></a>
               </div>
               <p className="cap"><b>{d.title}</b></p>
@@ -86,6 +99,20 @@ export default function Dissected({ onOpen }) {
           </article>
         );
       })}
+
+      {state === 'loading' && <Skel kind="card" />}
+      {state === 'error' && (
+        <State title="Couldn’t load the teardowns">
+          <span>The HNPeek server didn’t answer.</span>
+          <button type="button" className="btn" onClick={() => load(list.length ? next : undefined)}>Try again</button>
+        </State>
+      )}
+      {state === 'ready' && !list.length && (
+        <State title="The first teardowns are on their way">
+          <span>Every hour HNPeek checks HN’s best list and dissects the newest big thread. Check back soon.</span>
+        </State>
+      )}
+      {state === 'ready' && next && <div className="more"><button type="button" className="btn" onClick={() => load(next)}>Load more teardowns</button></div>}
     </>
   );
 }
