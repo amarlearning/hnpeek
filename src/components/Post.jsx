@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ago, cleanTitle, domainOf, httpUrl, kindOf, plain } from '../hn.js';
+import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
@@ -20,6 +20,22 @@ export const Who = ({ name, op, time }) => (
     <span className="t">{ago(time)}</span>
   </div>
 );
+
+// Byline under the title: a domain pill (opens the link), then author and age.
+const Byline = ({ s, url }) => {
+  const dom = url && domainOf(url);
+  return (
+    <div className="byline">
+      {dom && (
+        <a className="pill" href={url} target="_blank" rel="noopener">
+          <span className="pill-sq" style={{ background: color(dom) }} aria-hidden="true">{dom[0].toUpperCase()}</span>{dom}
+        </a>
+      )}
+      <a className="by" href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
+      <span className="t">{ago(s.time)}</span>
+    </div>
+  );
+};
 
 // Native share sheet where there is one, otherwise copy the HN link.
 const Share = ({ id, title }) => {
@@ -55,17 +71,17 @@ export function CompactPost({ s, onOpen }) {
   );
 }
 
-// Threads layout: avatar with a thread line on the left; post, actions and top comments on the right.
+// Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
 export default function Post({ s, top, onOpen }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
     <article className="post row">
-      <div className="rail"><Avatar name={s.by} />{top.length > 0 && <span className="line" />}</div>
+      <div className="rail"><Avatar name={s.by} /></div>
       <div>
-        <Who name={s.by} time={s.time} />
         <Title s={s} onOpen={onOpen} />
+        <Byline s={s} url={url} />
         <Cover s={s} url={url} onOpen={onOpen} />
         <div className="actions">
           <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score ?? 0}</span></span>
@@ -75,6 +91,8 @@ export default function Post({ s, top, onOpen }) {
           <Share id={s.id} title={s.title} />
         </div>
 
+        {top.length > 0 && (
+        <div className="tops">
         {top.map((c) => (
           <div className="tc" key={c.id}>
             <Avatar name={c.by} small />
@@ -88,7 +106,9 @@ export default function Post({ s, top, onOpen }) {
             </div>
           </div>
         ))}
-        {top.length > 0 && n > top.length && <button type="button" className="tops-more" onClick={onOpen}>View all {n} comments</button>}
+        {n > top.length && <button type="button" className="tops-more" onClick={onOpen}>View all {n} comments</button>}
+        </div>
+        )}
       </div>
     </article>
   );
