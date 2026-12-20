@@ -6,7 +6,7 @@ import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
 import Settings from './components/Settings.jsx';
 import Search from './components/Search.jsx';
-import TimeMachine from './components/TimeMachine.jsx';
+import Rewind from './components/Rewind.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
@@ -21,8 +21,11 @@ const ThemeToggle = ({ dark, onFlip }) => (
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
 
 // /item/<id> is the discussion page, /about and /settings their pages; anything else is the feed.
-const PAGES = ['/about', '/settings', '/time-machine'];
-const itemFromPath = () => PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+const PAGES = ['/about', '/settings', '/rewind'];
+const itemFromPath = () => {
+  if (location.pathname === '/time-machine') history.replaceState(history.state, '', '/rewind'); // the page's old name
+  return PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+};
 
 // Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites,
 // saved stories and read story ids. Nothing syncs between devices.
@@ -188,7 +191,7 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool rewind" href="/time-machine" aria-label="Time Machine" data-tip="Time Machine: rewind to 2007" aria-current={openId === 'time-machine' ? 'page' : undefined} onClick={toPage('time-machine')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11l-8-5.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg></a>
+            <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind: HN since 2007" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11l-8-5.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
@@ -271,7 +274,7 @@ export default function App() {
       )}
 
       {openId === 'about' && <main className="panel"><About onBack={closeThread} /></main>}
-      {openId === 'time-machine' && <main className="panel"><TimeMachine onBack={closeThread} onOpen={openThread} read={read} /></main>}
+      {openId === 'rewind' && <main className="panel"><Rewind onBack={closeThread} onOpen={openThread} read={read} /></main>}
       {openId === 'settings' && (
         <main className="panel">
           <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />

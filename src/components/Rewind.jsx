@@ -2,19 +2,19 @@ import { useEffect } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK } from './ui.jsx';
 import { Title } from './Post.jsx';
-import STORIES from '../timemachine.json';
+import STORIES from '../rewind.json';
 
-// /time-machine: hand-picked threads that defined HN, oldest first. The list is a static
-// snapshot in src/timemachine.json (points and comments as of 2026-12-21); edit it by hand.
+// /rewind (HN Rewind): hand-picked threads that defined HN, oldest first. The list is a static
+// snapshot in src/rewind.json (points and comments as of 2026-12-21); edit it by hand.
 const YEARS = [...new Set(STORIES.map((s) => new Date(s.time * 1000).getUTCFullYear()))];
 const byYear = YEARS.map((y) => [y, STORIES.filter((s) => new Date(s.time * 1000).getUTCFullYear() === y)]);
 const day = (t) => new Date(t * 1000).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 let lastY = 0; // where the reader was, so Back from a thread lands in the same year
 
-export default function TimeMachine({ onBack, onOpen, read }) {
+export default function Rewind({ onBack, onOpen, read }) {
   useEffect(() => {
     window.scrollTo(0, lastY);
-    document.title = 'Time Machine · HNPeek';
+    document.title = 'HN Rewind · HNPeek';
     return () => { document.title = 'HNPeek'; };
   }, []);
   const open = (id) => { lastY = window.scrollY; onOpen(id); };
@@ -23,7 +23,7 @@ export default function TimeMachine({ onBack, onOpen, read }) {
     <section className="tm">
       <div className="disc-top">
         <button type="button" className="x" aria-label="Back to the feed" onClick={() => { lastY = 0; onBack(); }}><Icon d={BACK} /></button>
-        <h1>Time Machine</h1>
+        <h1>HN Rewind</h1>
       </div>
       <div className="tm-head">
         <p>The threads that defined Hacker News, year by year since {YEARS[0]}. Picked by hand; open any one to read the original discussion.</p>
