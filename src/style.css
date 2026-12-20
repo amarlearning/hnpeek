@@ -192,10 +192,8 @@ button.title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 .seg button[aria-pressed='true'] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 .seg .ico { width: 16px; height: 16px; }
 
-.feed-tools { display: flex; align-items: center; gap: 6px; }
-.kbd-btn { color: var(--mute); }
-.kbd-btn:hover, .kbd-btn[aria-expanded='true'] { color: var(--ink); }
-@media (hover: none) { .kbd-btn { display: none; } } /* no keyboard shortcuts hint on touch screens */
+.kbd-btn[aria-expanded='true'] { color: var(--orange-ink); }
+@media (hover: none), (max-width: 700px) { .kbd-btn { display: none; } } /* no shortcuts button on phones and touch screens */
 
 /* Keyboard selection (j/k) */
 .post, .crow { scroll-margin-top: 72px; }

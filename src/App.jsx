@@ -137,6 +137,7 @@ export default function App() {
           ))}
         </nav>
         <div className="bar-end">
+          <button type="button" className="theme kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
           <ThemeToggle />
           <a className="bar-link" href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News<Icon d={OUT} /></a>
         </div>
@@ -147,12 +148,9 @@ export default function App() {
         {feed !== 'dissected' && (
           <div className="feed-head">
             <h1>{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
-            <div className="feed-tools">
-              <button type="button" className="x kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
-              <div className="seg" role="group" aria-label="Layout">
-                <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
-                <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
-              </div>
+            <div className="seg" role="group" aria-label="Layout">
+              <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
+              <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
           </div>
         )}
