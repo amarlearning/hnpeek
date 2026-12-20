@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
@@ -17,19 +17,20 @@ const ThemeToggle = ({ dark, onFlip }) => (
   </button>
 );
 
-const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
+const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
 
 // /item/<id> is the discussion page, /about and /settings their pages; anything else is the feed.
 const PAGES = ['/about', '/settings'];
 const itemFromPath = () => PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
 
-// Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites.
-const FEED_KEYS = ['dissected', ...FEEDS.map((f) => f.key)];
+// Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites,
+// saved stories and read story ids. Nothing syncs between devices.
+const FEED_KEYS = ['dissected', 'saved', ...FEEDS.map((f) => f.key)];
 const startFeed = () => {
   const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
   return FEED_KEYS.includes(k) ? k : 'topstories';
 };
-const readHidden = () => { try { return JSON.parse(localStorage.hidden || '[]'); } catch { return []; } };
+const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
 
 export default function App() {
   const [feed, setFeed] = useState(startFeed);
@@ -42,7 +43,16 @@ export default function App() {
     setThemePref(p);
   };
   const dark = document.documentElement.dataset.theme === 'dark';
-  const [hidden, setHiddenS] = useState(readHidden);
+  const [hidden, setHiddenS] = useState(() => readList('hidden'));
+  const [saved, setSavedS] = useState(() => readList('saved')); // newest first
+  const toggleSave = (id) => setSavedS((v) => {
+    const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v];
+    localStorage.saved = JSON.stringify(next);
+    return next;
+  });
+  const [read, setReadS] = useState(() => new Set(readList('read')));
+  // ponytail: keeps the last 2000 read ids; older stories just stop looking read.
+  const markRead = (more) => setReadS((r) => { const all = [...new Set([...r, ...more])].slice(-2000); localStorage.read = JSON.stringify(all); return new Set(all); });
   const setHidden = (h) => { localStorage.hidden = JSON.stringify(h); setHiddenS(h); };
   const [undo, setUndo] = useState(null); // the site just hidden, for the Undo note
   const hide = (d) => { setHidden([...hidden, d]); setUndo(d); };
@@ -53,7 +63,7 @@ export default function App() {
   useEffect(() => { const t = setTimeout(() => setQ(f), 300); return () => clearTimeout(t); }, [f]);
   const qKey = JSON.stringify(q);
   const searchRef = useRef(null);
-  const [compact, setCompact] = useState(localStorage.density === 'compact');
+  const [compact, setCompact] = useState(localStorage.density !== 'cards'); // Compact unless the reader picked Cards
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
   const [ids, setIds] = useState([]);
   const [shown, setShown] = useState(0); // ids consumed so far
@@ -79,7 +89,7 @@ export default function App() {
     history.pushState({ fromFeed: true }, '', path);
     setOpenId(page);
   };
-  const openThread = (id) => openPage(`/item/${id}`, id);
+  const openThread = (id) => { markRead([id]); openPage(`/item/${id}`, id); };
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
@@ -89,7 +99,12 @@ export default function App() {
   };
   const token = useRef(0); // drops results from a feed the user already left
 
-  const visible = posts.filter(({ s }) => !hidden.includes(domainOf(s.url || ''))); // hidden sites drop out
+  // Hidden sites drop out of feeds (not of Saved); on Saved, an unsaved story drops out without a reload.
+  const visible = feed === 'saved'
+    ? posts.filter(({ s }) => saved.includes(s.id))
+    : posts.filter(({ s }) => !hidden.includes(domainOf(s.url || '')));
+  const unread = saved.filter((id) => !read.has(id)).length;
+  const marks = (s) => ({ saved: saved.includes(s.id), onSave: () => toggleSave(s.id), read: read.has(s.id), dot: feed === 'saved' && !read.has(s.id), onRead: () => markRead([s.id]) });
 
   // Keyboard: j/k move the selection, o opens the link, c the comments, Esc goes back, ? shows the list.
   const [sel, setSel] = useState(-1);
@@ -110,9 +125,10 @@ export default function App() {
     else if ((e.key === 'o' || e.key === 'c') && visible[sel]) {
       const { s } = visible[sel];
       const url = httpUrl(s.url);
-      if (e.key === 'o' && url) window.open(url, '_blank', 'noopener');
+      if (e.key === 'o' && url) { markRead([s.id]); window.open(url, '_blank', 'noopener'); }
       else openThread(s.id);
-    } else return;
+    } else if (e.key === 's' && visible[sel]) toggleSave(visible[sel].s.id);
+    else return;
     e.preventDefault();
   };
   useEffect(() => {
@@ -139,7 +155,7 @@ export default function App() {
     const t = ++token.current;
     setIds([]); setPosts([]); setShown(0); setError(false); setLoading(feed !== 'dissected');
     if (feed === 'dissected') return;
-    (isSearch(q) ? searchIds(q, feed) : getJSON(`${FB}/${feed}.json`))
+    (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : getJSON(`${FB}/${feed}.json`))
       .then((all) => {
         if (t !== token.current) return;
         if (!all?.length) return setLoading(false); // shows the empty state
@@ -171,6 +187,7 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
+            <button type="button" className="tool" aria-label="Saved stories" title="Saved" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <a className="tool" href="/about" aria-label="About HNPeek" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}><Icon d={INFO} /></a>
             <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
             <a className="tool" href="/settings" aria-label="Settings" title="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
@@ -198,14 +215,24 @@ export default function App() {
         </div>
         {openId === null && feed !== 'dissected' && (
           <div className="feeds-row">
-            <h1 className="feed-name">{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
+            <h1 className="feed-name">{feed === 'topstories' ? 'Top stories' : feed === 'saved' ? 'Saved' : FEEDS.find((f) => f.key === feed)?.label}</h1>
             <div className="seg" role="group" aria-label="Layout">
               <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
           </div>
         )}
-        {openId === null && feed !== 'dissected' && (
+        {openId === null && feed === 'saved' && (
+          <div className="saved-head">
+            <div className="saved-top">
+              <b>Saved stories</b>
+              <span>{saved.length} saved · {unread} unread</span>
+              {unread > 0 && <button type="button" onClick={() => markRead(saved)}>Mark all read</button>}
+            </div>
+            <p>Kept in this browser only. They don’t sync to your other devices.</p>
+          </div>
+        )}
+        {openId === null && feed !== 'dissected' && feed !== 'saved' && (
           <Search f={f} setF={setF} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
         )}
       </nav>
@@ -213,13 +240,15 @@ export default function App() {
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && <Dissected onOpen={openThread} />}
         {visible.map(({ s, top }, i) => compact
-          ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
-          : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
+          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
+          : <Post key={s.id} s={s} top={top} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
-        {feed !== 'dissected' && !loading && !error && !ids.length && (searching
+        {feed !== 'dissected' && !loading && !error && !ids.length && (feed === 'saved'
+          ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
+          : searching
           ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}

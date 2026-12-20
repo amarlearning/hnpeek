@@ -42,8 +42,8 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
         </div>
         <div className="set-block">
           <b>Saved in this browser only</b>
-          <p className="fine">No account, nothing sent anywhere. Clearing your browser data resets these.</p>
-          <button type="button" className="btn" onClick={() => { localStorage.clear(); location.assign('/'); }}>Clear all preferences</button>
+          <p className="fine">Your settings, hidden sites, saved stories and what you’ve read stay in this browser. No account, nothing sent anywhere, and nothing syncs between devices. Clearing your browser data removes them too.</p>
+          <button type="button" className="btn" onClick={() => { localStorage.clear(); location.assign('/'); }}>Clear everything</button>
         </div>
       </div>
     </section>

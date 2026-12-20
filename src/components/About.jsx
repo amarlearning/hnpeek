@@ -28,7 +28,7 @@ export default function About({ onBack }) {
         <ul>
           <li>No accounts and no sign-in. HNPeek is read-only: to vote or reply, follow the links to HN.</li>
           <li>Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia's HN search</a>, and sends your searches only to Algolia. Dissected teardowns come from HNPeek's own server, which sends public HN threads (never anything about you) to Cloudflare's AI service to write them.</li>
-          <li>Your settings (theme, layout, start feed, hidden sites) are saved in your browser only. HNPeek sets no cookies and runs no analytics.</li>
+          <li>Your settings, hidden sites, saved stories and what you've read are kept in your browser only, so they don't sync between devices. HNPeek sets no cookies and runs no analytics.</li>
         </ul>
         <p className="fine">Unofficial. Not affiliated with Hacker News or Y Combinator.</p>
       </div>

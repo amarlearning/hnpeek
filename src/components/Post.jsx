@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
-export const Title = ({ s, onOpen }) => {
+// read: you opened it (greyed, like a visited link); dot: unread, shown on the Saved list.
+export const Title = ({ s, onOpen, read, dot }) => {
   const k = kindOf(s);
-  const text = <>{k && <span className="kind">{k}: </span>}{cleanTitle(s.title)}</>;
+  const text = <>{dot && <span className="unread" aria-label="Unread" />}{k && <span className="kind">{k}: </span>}{cleanTitle(s.title)}</>;
   return onOpen
-    ? <button type="button" className="title" onClick={onOpen}>{text}</button>
+    ? <button type="button" className={read ? 'title read' : 'title'} onClick={onOpen}>{text}</button>
     : <h2 className="title">{text}</h2>;
 };
 
@@ -58,19 +59,27 @@ const Hide = ({ dom, onHide, className }) => dom && (
   <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} data-tip={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
 );
 
-export function CompactPost({ s, onOpen, onHide, sel }) {
+// Save for later: a bookmark, filled when saved. Saved stories live in localStorage (App).
+const Save = ({ m, className }) => (
+  <button type="button" className={m.saved ? className + ' on' : className} onClick={m.onSave} aria-pressed={m.saved}
+    aria-label={m.saved ? 'Remove from saved' : 'Save for later'} data-tip={m.saved ? 'Saved · tap to remove' : 'Save for later'}><Icon d={BOOKMARK} /></button>
+);
+// Opening the story's link (title pill, cover, thumbnail) counts as reading it.
+const readOnLink = (url, onRead) => (e) => { const a = e.target.closest('a'); if (url && a && a.href === new URL(url).href) onRead(); };
+
+// m: { saved, onSave, read, dot, onRead } from App.
+export function CompactPost({ s, m, onOpen, onHide, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
-    <article className={sel ? 'crow sel' : 'crow'}>
+    <article className={sel ? 'crow sel' : 'crow'} onClickCapture={readOnLink(url, m.onRead)}>
       <div className="crow-body">
-        {url && (
-          <div className="crow-top">
-            <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>
-            <Hide dom={domainOf(url)} onHide={onHide} className="crow-hide" />
-          </div>
-        )}
-        <Title s={s} onOpen={onOpen} />
+        <div className="crow-top">
+          {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
+          {url && <Hide dom={domainOf(url)} onHide={onHide} className="crow-act" />}
+          <Save m={m} className="crow-act crow-save" />
+        </div>
+        <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <div className="crow-meta">
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
@@ -84,14 +93,14 @@ export function CompactPost({ s, onOpen, onHide, sel }) {
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
-export default function Post({ s, top, onOpen, onHide, sel }) {
+export default function Post({ s, top, m, onOpen, onHide, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
-    <article className={sel ? 'post row sel' : 'post row'}>
+    <article className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}>
       <div className="rail"><Avatar name={s.by} /></div>
       <div>
-        <Title s={s} onOpen={onOpen} />
+        <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <Byline s={s} />
         <Cover s={s} url={url} onOpen={onOpen} />
         <div className="actions">
@@ -101,6 +110,7 @@ export default function Post({ s, top, onOpen, onHide, sel }) {
           )}
           <Share id={s.id} title={s.title} />
           <Hide dom={url && domainOf(url)} onHide={onHide} className="act hide" />
+          <Save m={m} className={url ? 'act save' : 'act save hide'} />
         </div>
 
         {top.length > 0 && (

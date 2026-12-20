@@ -103,15 +103,30 @@ h1, h2, h3, p { margin: 0; }
 [data-tip] { position: relative; }
 [data-tip]::after { content: attr(data-tip); position: absolute; z-index: 4; top: calc(100% + 4px); padding: 5px 9px; border-radius: 8px; background: var(--ink); color: var(--panel); font: 500 12px/1.3 var(--sans); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: none; }
-.crow-hide[data-tip]::after { left: 0; }
-.act.hide[data-tip]::after { right: 0; }
+.crow-act[data-tip]::after { left: 0; }
+.act.hide[data-tip]::after, .act.save[data-tip]::after { right: 0; }
+
+/* Saved: a filled orange bookmark; unread dot and greyed read titles */
+.act.save { color: var(--mute); }
+.act.hide + .act.save { margin-left: 0; }
+.act.save.on, .crow-act.on { color: var(--orange); opacity: 1; }
+.on .ico path { fill: currentColor; }
+.title.read { color: var(--mute); }
+.unread { display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 4px; background: var(--orange); vertical-align: middle; }
+.saved-head { flex: 1 0 100%; display: grid; gap: 2px; }
+.saved-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.saved-top b { font-size: 15px; font-weight: 620; }
+.saved-top span { font: 12px var(--mono); color: var(--mute); }
+.saved-top button { margin-left: auto; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-weight: 600; background: var(--panel); }
+.saved-top button:hover { background: var(--soft); }
+.saved-head p { margin: 0; font-size: 13px; color: var(--mute); }
 .act.hide { margin-left: auto; color: var(--mute); }
 .act.hide:hover { color: var(--ink); }
 /* Compact rows: the hide button sits right after the domain it hides */
-.crow-top { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.crow-hide { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; color: var(--mute); opacity: .7; transition: opacity .15s, background .15s; }
-.crow-hide:hover, .crow-hide:focus-visible { opacity: 1; background: var(--soft); color: var(--ink); }
-.crow-hide .ico { width: 13px; height: 13px; }
+.crow-top { display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 24px; }
+.crow-act { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; color: var(--mute); opacity: .7; transition: opacity .15s, background .15s; }
+.crow-act:hover, .crow-act:focus-visible { opacity: 1; background: var(--soft); color: var(--ink); }
+.crow-act .ico { width: 13px; height: 13px; }
 .toast { position: fixed; z-index: 7; left: 0; right: 0; bottom: 24px; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--ink); color: var(--panel); font-size: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .18); animation: rise .25s var(--ease); }
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast button { height: 30px; padding: 0 12px; border-radius: 9px; font-weight: 650; color: inherit; background: color-mix(in srgb, var(--panel) 16%, transparent); }
@@ -403,6 +418,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .thread { padding: 12px 12px 4px; }
   .jump { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .saved-top b { display: none; } /* the feed row above already says Saved */
+  .saved-head { padding-top: 10px; }
   .search { padding-top: 2px; }
   .chips-k { width: 100%; }
   .settings { padding: 8px 16px 24px; }
