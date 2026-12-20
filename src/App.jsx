@@ -188,10 +188,10 @@ export default function App() {
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
-            <a className="tool" href="/about" aria-label="About HNPeek" data-tip="About HNPeek" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}><Icon d={INFO} /></a>
-            <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} data-tip="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
-            <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
+            <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
+            <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} data-tip="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
+            <a className="tool" href="/about" aria-label="About HNPeek" data-tip="About HNPeek" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}><Icon d={INFO} /></a>
             <a className="tool" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="Open Hacker News" data-tip="Open Hacker News"><Icon d={OUT} /></a>
           </div>
         </div>
