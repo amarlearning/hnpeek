@@ -105,3 +105,36 @@ export const coverOf = (s) => {
   if (REPO_HOSTS.includes(dom) && repo) return { kind: 'repo', host: dom, owner, repo };
   return { kind: 'domain', dom, path, color: color(dom) };
 };
+
+// Search: Algolia over every HN story, scoped to the feed's kind. Filters run in Algolia;
+// the site match and the Top / Most discussed sorts run here on the hits it returns.
+export const BLANK = { q: '', days: 0, points: 0, comments: 0, sort: 'best', site: '' };
+export const PERIODS = [[0, 'Any time'], [1, '24h'], [7, 'Week'], [30, 'Month'], [365, 'Year']];
+export const MIN_POINTS = [0, 100, 300, 500];
+export const MIN_COMMENTS = [0, 50, 100, 300];
+export const SEARCH_SORTS = [['best', 'Best match'], ['new', 'Newest'], ['top', 'Top'], ['discussed', 'Most discussed']];
+const TAGS = { showstories: 'show_hn', askstories: 'ask_hn' };
+export const isSearch = (f) => Boolean(f.q.trim() || f.site.trim() || f.days || f.points || f.comments || f.sort !== 'best');
+export const siteOf = (s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+
+export const searchUrl = (f, feed, now = Date.now()) => {
+  const site = siteOf(f.site);
+  const nf = [f.points && `points>=${f.points}`, f.comments && `num_comments>=${f.comments}`, f.days && `created_at_i>${Math.floor(now / 1000) - f.days * 86400}`].filter(Boolean);
+  // ponytail: one page of 100 hits; with a site set, the words only filter titles inside those 100.
+  const p = new URLSearchParams({ tags: TAGS[feed] || 'story', hitsPerPage: '100', query: site || f.q.trim(), attributesToRetrieve: 'title,url,points,num_comments' });
+  // Titles only, no typo matching: with Top / Most discussed, 'trust' hits for 'rust' would sort above real matches.
+  p.set('restrictSearchableAttributes', site ? 'url' : 'title');
+  p.set('typoTolerance', 'false');
+  if (nf.length) p.set('numericFilters', nf.join(','));
+  return `${AL}/${f.sort === 'new' ? 'search_by_date' : 'search'}?${p}`;
+};
+
+export const rankHits = (hits, f) => {
+  const site = siteOf(f.site), q = f.q.trim().toLowerCase();
+  let h = hits;
+  if (site) h = h.filter((x) => { const d = domainOf(x.url || ''); return (d === site || d.endsWith('.' + site)) && (!q || x.title.toLowerCase().includes(q)); });
+  if (f.sort === 'top') h = [...h].sort((a, b) => b.points - a.points);
+  if (f.sort === 'discussed') h = [...h].sort((a, b) => b.num_comments - a.num_comments);
+  return h.map((x) => Number(x.objectID));
+};
+export const searchIds = (f, feed) => getJSON(searchUrl(f, feed)).then((r) => rankHits(r.hits || [], f));

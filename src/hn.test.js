@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -22,3 +22,27 @@ test('coverOf picks a template', () => {
   assert.equal(coverOf({ title: 'x', url: 'https://www.example.com/a/b?q=1' }).path, '/a/b');
 });
 
+
+test('searchUrl sends filters to Algolia', () => {
+  const u = new URL(searchUrl({ ...BLANK, q: 'rust', days: 7, points: 100, sort: 'new' }, 'askstories', 1e12));
+  assert.equal(u.pathname, '/api/v1/search_by_date');
+  assert.equal(u.searchParams.get('tags'), 'ask_hn');
+  assert.equal(u.searchParams.get('restrictSearchableAttributes'), 'title');
+  assert.equal(u.searchParams.get('numericFilters'), `points>=100,created_at_i>${1e9 - 7 * 86400}`);
+  const s = new URL(searchUrl({ ...BLANK, q: 'rust', site: 'https://www.GitHub.com/x' }, 'topstories'));
+  assert.equal(s.searchParams.get('query'), 'github.com');
+  assert.equal(s.searchParams.get('restrictSearchableAttributes'), 'url');
+});
+
+test('rankHits matches the site and sorts', () => {
+  const hits = [
+    { objectID: '1', title: 'Rust thing', url: 'https://github.com/a/b', points: 5, num_comments: 90 },
+    { objectID: '2', title: 'Go thing', url: 'https://gist.github.com/x', points: 50, num_comments: 1 },
+    { objectID: '3', title: 'Rust mention', url: 'https://example.com/github.com', points: 99, num_comments: 9 },
+  ];
+  assert.deepEqual(rankHits(hits, { ...BLANK, site: 'github.com', q: 'rust' }), [1]);
+  assert.deepEqual(rankHits(hits, { ...BLANK, site: 'github.com', sort: 'top' }), [2, 1]);
+  assert.deepEqual(rankHits(hits, { ...BLANK, sort: 'discussed' }), [1, 3, 2]);
+  assert.equal(isSearch(BLANK), false);
+  assert.equal(isSearch({ ...BLANK, points: 100 }), true);
+});

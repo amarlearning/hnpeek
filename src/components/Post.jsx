@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, SHARE } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
 export const Title = ({ s, onOpen }) => {
@@ -53,7 +53,12 @@ const Share = ({ id, title }) => {
 };
 
 // Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
-export function CompactPost({ s, onOpen, sel }) {
+// One tap stops showing a site; App shows an Undo note and Settings lists what's hidden.
+const Hide = ({ dom, onHide, className }) => dom && (
+  <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} title={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
+);
+
+export function CompactPost({ s, onOpen, onHide, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
@@ -65,6 +70,7 @@ export function CompactPost({ s, onOpen, sel }) {
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
           <span>{ago(s.time)}</span>
+          <Hide dom={url && domainOf(url)} onHide={onHide} className="crow-hide" />
         </div>
       </div>
       <Thumb s={s} url={url} onOpen={onOpen} />
@@ -74,7 +80,7 @@ export function CompactPost({ s, onOpen, sel }) {
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
-export default function Post({ s, top, onOpen, sel }) {
+export default function Post({ s, top, onOpen, onHide, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
@@ -90,6 +96,7 @@ export default function Post({ s, top, onOpen, sel }) {
             <button type="button" className="act" onClick={onOpen} aria-label={`${n} comments`}><Icon d={BUBBLE} /><span className="num">{n}</span></button>
           )}
           <Share id={s.id} title={s.title} />
+          <Hide dom={url && domainOf(url)} onHide={onHide} className="act hide" />
         </div>
 
         {top.length > 0 && (

@@ -1,35 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
-import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, State, Skel } from './components/ui.jsx';
+import { FEEDS, FB, getJSON, fetchPosts, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
+import Settings from './components/Settings.jsx';
+import Search from './components/Search.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
 
-// index.html sets the starting theme; this flips it and remembers the choice.
-const ThemeToggle = () => {
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
-  const flip = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = localStorage.theme = next;
-    setTheme(next);
-  };
-  return (
-    <button type="button" className="tool" onClick={flip} title="Light or dark" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-      <Icon d={theme === 'dark' ? SUN : MOON} />
-    </button>
-  );
+// index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
+const ThemeToggle = ({ dark, onFlip }) => (
+  <button type="button" className="tool" onClick={onFlip} title="Light or dark" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+    <Icon d={dark ? SUN : MOON} />
+  </button>
+);
+
+const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
+
+// /item/<id> is the discussion page, /about and /settings their pages; anything else is the feed.
+const PAGES = ['/about', '/settings'];
+const itemFromPath = () => PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+
+// Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites.
+const FEED_KEYS = ['dissected', ...FEEDS.map((f) => f.key)];
+const startFeed = () => {
+  const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
+  return FEED_KEYS.includes(k) ? k : 'topstories';
 };
-
-const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
-
-// /item/<id> is the discussion page, /about the about page; anything else is the feed.
-const itemFromPath = () => location.pathname === '/about' ? 'about' : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+const readHidden = () => { try { return JSON.parse(localStorage.hidden || '[]'); } catch { return []; } };
 
 export default function App() {
-  const [feed, setFeed] = useState('topstories');
+  const [feed, setFeed] = useState(startFeed);
+  const [start, setStartS] = useState(localStorage.start || 'last');
+  const setStart = (v) => { localStorage.start = v; setStartS(v); };
+  const [themePref, setThemePref] = useState(localStorage.theme || 'system');
+  const setTheme = (p) => {
+    if (p === 'system') localStorage.removeItem('theme'); else localStorage.theme = p;
+    document.documentElement.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+    setThemePref(p);
+  };
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const [hidden, setHiddenS] = useState(readHidden);
+  const setHidden = (h) => { localStorage.hidden = JSON.stringify(h); setHiddenS(h); };
+  const [undo, setUndo] = useState(null); // the site just hidden, for the Undo note
+  const hide = (d) => { setHidden([...hidden, d]); setUndo(d); };
+  useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(t); }, [undo]);
+  // Search: f follows the inputs; q is the settled copy (300ms) that drives fetching.
+  const [f, setF] = useState(BLANK);
+  const [q, setQ] = useState(BLANK);
+  useEffect(() => { const t = setTimeout(() => setQ(f), 300); return () => clearTimeout(t); }, [f]);
+  const qKey = JSON.stringify(q);
+  const searchRef = useRef(null);
   const [compact, setCompact] = useState(localStorage.density === 'compact');
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
   const [ids, setIds] = useState([]);
@@ -50,7 +73,7 @@ export default function App() {
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
 
-  const pickFeed = (k) => { setFeed(k); if (openId !== null) closeThread(); };
+  const pickFeed = (k) => { localStorage.feed = k; setFeed(k); if (openId !== null) closeThread(); };
   const openPage = (path, page) => {
     if (openId === null) feedScroll.current = window.scrollY;
     history.pushState({ fromFeed: true }, '', path);
@@ -58,13 +81,15 @@ export default function App() {
   };
   const openThread = (id) => openPage(`/item/${id}`, id);
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
-  const toAbout = (e) => { e.preventDefault(); if (openId !== 'about') openPage('/about', 'about'); };
+  const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
     if (history.state?.fromFeed) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
     setOpenId(null);
   };
   const token = useRef(0); // drops results from a feed the user already left
+
+  const visible = posts.filter(({ s }) => !hidden.includes(domainOf(s.url || ''))); // hidden sites drop out
 
   // Keyboard: j/k move the selection, o opens the link, c the comments, Esc goes back, ? shows the list.
   const [sel, setSel] = useState(-1);
@@ -76,13 +101,14 @@ export default function App() {
     if (e.key === 'Escape') return help ? setHelp(false) : openId !== null ? closeThread() : setSel(-1);
     if (e.key === '?' || (e.key === '/' && e.shiftKey)) return setHelp(!help);
     if (openId !== null || feed === 'dissected') return;
+    if (e.key === '/') { e.preventDefault(); return searchRef.current?.focus(); }
     const go = (i) => { setSel(i); document.querySelectorAll('main:not([hidden]) article')[i]?.scrollIntoView({ block: 'start' }); };
     if (e.key === 'j') {
-      if (sel + 1 < posts.length) go(sel + 1);
+      if (sel + 1 < visible.length) go(sel + 1);
       else if (!loading && shown < ids.length) loadPage(ids, shown, token.current);
     } else if (e.key === 'k') go(Math.max(sel - 1, 0));
-    else if ((e.key === 'o' || e.key === 'c') && posts[sel]) {
-      const { s } = posts[sel];
+    else if ((e.key === 'o' || e.key === 'c') && visible[sel]) {
+      const { s } = visible[sel];
       const url = httpUrl(s.url);
       if (e.key === 'o' && url) window.open(url, '_blank', 'noopener');
       else openThread(s.id);
@@ -113,7 +139,7 @@ export default function App() {
     const t = ++token.current;
     setIds([]); setPosts([]); setShown(0); setError(false); setLoading(feed !== 'dissected');
     if (feed === 'dissected') return;
-    getJSON(`${FB}/${feed}.json`)
+    (isSearch(q) ? searchIds(q, feed) : getJSON(`${FB}/${feed}.json`))
       .then((all) => {
         if (t !== token.current) return;
         if (!all?.length) return setLoading(false); // shows the empty state
@@ -121,7 +147,7 @@ export default function App() {
         return loadPage(all, 0, t);
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
-  }, [feed, retry]);
+  }, [feed, retry, qKey]);
 
   // A failed first load reloads the feed; a failed Load more retries just that page.
   const tryAgain = () => {
@@ -137,6 +163,7 @@ export default function App() {
   useEffect(() => { if (online && error) tryAgain(); }, [online]);
 
   const stories = posts.map((p) => p.s);
+  const searching = isSearch(q);
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
@@ -144,9 +171,10 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool" href="/about" aria-label="About HNPeek" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}><Icon d={INFO} /></a>
+            <a className="tool" href="/about" aria-label="About HNPeek" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}><Icon d={INFO} /></a>
             <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
-            <ThemeToggle />
+            <a className="tool" href="/settings" aria-label="Settings" title="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
+            <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="Open Hacker News" title="Hacker News"><Icon d={OUT} /></a>
           </div>
         </div>
@@ -177,18 +205,23 @@ export default function App() {
             </div>
           </div>
         )}
+        {openId === null && feed !== 'dissected' && (
+          <Search f={f} setF={setF} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
+        )}
       </nav>
 
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && <Dissected onOpen={openThread} />}
-        {posts.map(({ s, top }, i) => compact
-          ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} />
-          : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} />)}
+        {visible.map(({ s, top }, i) => compact
+          ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
+          : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
-        {feed !== 'dissected' && !loading && !error && !ids.length && <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>}
+        {feed !== 'dissected' && !loading && !error && !ids.length && (searching
+          ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
+          : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>
 
@@ -199,7 +232,19 @@ export default function App() {
         </aside>
       )}
 
+      {undo && (
+        <div className="toast" role="status">
+          <span>Hiding stories from <b>{undo}</b></span>
+          <button type="button" onClick={() => { setHidden(hidden.filter((x) => x !== undo)); setUndo(null); }}>Undo</button>
+        </div>
+      )}
+
       {openId === 'about' && <main className="panel"><About onBack={closeThread} /></main>}
+      {openId === 'settings' && (
+        <main className="panel">
+          <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+        </main>
+      )}
 
       {typeof openId === 'number' && (
         <main className="panel wide">
