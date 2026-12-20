@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ago, cleanTitle, httpUrl, kindOf, plain } from '../hn.js';
-import { Avatar, Icon, LinkChip, UP, BUBBLE, SHARE } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, SHARE } from './ui.jsx';
+import Cover from './Cover.jsx';
 
 export const Title = ({ s, onOpen }) => {
   const k = kindOf(s);
@@ -35,7 +36,7 @@ const Share = ({ id, title }) => {
 };
 
 // Threads layout: avatar with a thread line on the left; post, actions and top comments on the right.
-// Everything here is one click: title, comments and comment text open the thread; chip opens the link.
+// Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
 export default function Post({ s, top, onOpen }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
@@ -45,8 +46,7 @@ export default function Post({ s, top, onOpen }) {
       <div>
         <Who name={s.by} time={s.time} />
         <Title s={s} onOpen={onOpen} />
-        {!url && s.text && <p className="body-text">{plain(s.text)}</p>}
-        {url && <LinkChip url={url} />}
+        <Cover s={s} url={url} onOpen={onOpen} />
         <div className="actions">
           <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score ?? 0}</span></span>
           {s.type !== 'job' && (

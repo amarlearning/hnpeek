@@ -1,12 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts } from './hn.js';
-import { Icon, OUT } from './components/ui.jsx';
+import { Icon, OUT, SUN, MOON } from './components/ui.jsx';
 import Post from './components/Post.jsx';
 import PostDialog from './components/PostDialog.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
 const ApiError = () => <div className="err"><b>Couldn’t reach the Hacker News API.</b>Check your connection, then reload the page.</div>;
+
+// index.html sets the starting theme; this flips it and remembers the choice.
+const ThemeToggle = () => {
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  const flip = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = localStorage.theme = next;
+    setTheme(next);
+  };
+  return (
+    <button type="button" className="theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <Icon d={theme === 'dark' ? SUN : MOON} />
+    </button>
+  );
+};
 
 export default function App() {
   const [feed, setFeed] = useState('topstories');
@@ -64,7 +79,10 @@ export default function App() {
             <button key={f.key} type="button" className="tab" aria-current={f.key === feed} onClick={() => setFeed(f.key)}>{f.label}</button>
           ))}
         </nav>
-        <a className="bar-link" href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News<Icon d={OUT} /></a>
+        <div className="bar-end">
+          <ThemeToggle />
+          <a className="bar-link" href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News<Icon d={OUT} /></a>
+        </div>
       </header>
 
       <main className="panel" aria-live="polite">

@@ -70,3 +70,40 @@ export const sortComments = (t, story, how) => {
   const rank = new Map((story.kids || []).map((id, i) => [id, i]));
   return [...kids].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
 };
+
+// Generated post images (no network): pick a template from what the story already has.
+const REPO_HOSTS = ['github.com', 'gitlab.com', 'codeberg.org'];
+const SPLIT = [' – ', ' — ', ' - ', ': ', ', '];
+const SOFT_SPLIT = / (for|that|with|in|to|built on|using) /i;
+
+// "Supergif – Rethinking GIF compression" -> ["Supergif", "Rethinking GIF compression"]
+// "A web browser for going down rabbit holes" -> ["A web browser", "for going down rabbit holes"]
+export const splitName = (t) => {
+  for (const sep of SPLIT) {
+    const i = t.indexOf(sep);
+    if (i > 0) return [t.slice(0, i), t.slice(i + sep.length)];
+  }
+  const m = t.slice(1).match(SOFT_SPLIT);
+  return m ? [t.slice(0, m.index + 1), t.slice(m.index + 2)] : [t, ''];
+};
+
+// First sentence of plain text, capped so the card never overflows.
+export const firstLine = (txt, max = 140) => {
+  const t = String(txt ?? '').replace(/\s+/g, ' ').trim();
+  const s = (t.match(/^.+?[.?!](?=\s|$)/) || [t])[0];
+  return s.length > max ? s.slice(0, max - 1).trimEnd() + '…' : s;
+};
+
+export const coverOf = (s) => {
+  const url = httpUrl(s.url);
+  const dom = url ? domainOf(url) : '';
+  if (kindOf(s) === 'Show HN') {
+    const [name, tagline] = splitName(cleanTitle(s.title));
+    return { kind: 'launch', name, tagline, dom };
+  }
+  if (!url) return { kind: 'question', label: (s.title.match(/^\w+ HN/i) || ['Hacker News'])[0], text: s.text, title: s.title };
+  const path = url.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+  const [owner, repo] = path.split('/').filter(Boolean);
+  if (REPO_HOSTS.includes(dom) && repo) return { kind: 'repo', host: dom, owner, repo };
+  return { kind: 'domain', dom, path, color: color(dom) };
+};
