@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts } from './hn.js';
-import { Icon, OUT, SUN, MOON } from './components/ui.jsx';
-import Post from './components/Post.jsx';
+import { Icon, OUT, SUN, MOON, ROWS, CARDS } from './components/ui.jsx';
+import Post, { CompactPost } from './components/Post.jsx';
 import PostDialog from './components/PostDialog.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
@@ -25,6 +25,8 @@ const ThemeToggle = () => {
 
 export default function App() {
   const [feed, setFeed] = useState('topstories');
+  const [compact, setCompact] = useState(localStorage.density === 'compact');
+  const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
   const [ids, setIds] = useState([]);
   const [shown, setShown] = useState(0); // ids consumed so far
   const [posts, setPosts] = useState([]);
@@ -87,7 +89,18 @@ export default function App() {
 
       <main className="panel" aria-live="polite">
         {feed === 'dissected' && <Dissected onOpen={setOpenId} />}
-        {posts.map(({ s, top }) => <Post key={s.id} s={s} top={top} onOpen={() => setOpenId(s.id)} />)}
+        {feed !== 'dissected' && (
+          <div className="feed-head">
+            <h1>{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
+            <div className="seg" role="group" aria-label="Layout">
+              <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
+              <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
+            </div>
+          </div>
+        )}
+        {posts.map(({ s, top }) => compact
+          ? <CompactPost key={s.id} s={s} onOpen={() => setOpenId(s.id)} />
+          : <Post key={s.id} s={s} top={top} onOpen={() => setOpenId(s.id)} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
         {error && <ApiError />}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}

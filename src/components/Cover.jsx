@@ -34,6 +34,18 @@ const Art = ({ c, s }) => {
   }
 };
 
+// Square thumbnail for the compact view: the cover's colour and one glyph.
+const GLYPH = { domain: (c) => c.dom[0], repo: (c) => c.repo[0], launch: (c) => c.name[0], question: () => '“' };
+
+export const Thumb = ({ s, url, onOpen }) => {
+  const c = coverOf(s);
+  const props = { className: `thumb cv-${c.kind}`, style: c.color ? { '--c': c.color } : undefined, 'aria-hidden': true, tabIndex: -1 };
+  const g = (GLYPH[c.kind](c) || '?').toUpperCase();
+  return url
+    ? <a {...props} href={url} target="_blank" rel="noopener">{g}</a>
+    : <button {...props} type="button" onClick={onOpen}>{g}</button>;
+};
+
 // One click: links open the article, text posts open the thread.
 export default function Cover({ s, url, onOpen }) {
   const c = coverOf(s);

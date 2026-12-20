@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ago, cleanTitle, httpUrl, kindOf, plain } from '../hn.js';
+import { ago, cleanTitle, domainOf, httpUrl, kindOf, plain } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE } from './ui.jsx';
-import Cover from './Cover.jsx';
+import Cover, { Thumb } from './Cover.jsx';
 
 export const Title = ({ s, onOpen }) => {
   const k = kindOf(s);
@@ -34,6 +34,27 @@ const Share = ({ id, title }) => {
     </button>
   );
 };
+
+// Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
+export function CompactPost({ s, onOpen }) {
+  const n = s.descendants ?? 0;
+  const url = httpUrl(s.url);
+  return (
+    <article className="crow">
+      <div className="crow-body">
+        {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
+        <Title s={s} onOpen={onOpen} />
+        <div className="crow-meta">
+          <span className="pts">▲ {s.score ?? 0}</span>
+          {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
+          <span>{ago(s.time)}</span>
+          <a href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
+        </div>
+      </div>
+      <Thumb s={s} url={url} onOpen={onOpen} />
+    </article>
+  );
+}
 
 // Threads layout: avatar with a thread line on the left; post, actions and top comments on the right.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
