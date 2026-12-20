@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
-import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
@@ -142,7 +142,7 @@ export default function App() {
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
-          <a className="mark" href="/"><i aria-hidden="true" /><span>HNPeek</span></a>
+          <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
             <a className="tool" href="/about" aria-label="About HNPeek" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}><Icon d={INFO} /></a>
             <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>

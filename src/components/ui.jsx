@@ -16,6 +16,14 @@ export const KEYB = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 
 export const State = ({ title, children }) => <div className="state" role="status"><b>{title}</b>{children}</div>;
 // Placeholder shaped like what is loading: 'card', 'row' (compact), 'op' (thread header) or 'thread'.
 export const Skel = ({ kind }) => <div className={`skel skel-${kind}`} aria-hidden="true"><i /><i /><i /></div>;
+// HNPeek's mark: two eyes glancing sideways on HN's orange. Same drawing as public/favicon.svg.
+export const Logo = () => (
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="#FF6600" />
+    <circle cx="10.8" cy="17" r="5.2" fill="#fff" /><circle cx="21.2" cy="17" r="5.2" fill="#fff" />
+    <circle cx="13" cy="17.6" r="2.5" fill="#121211" /><circle cx="23.4" cy="17.6" r="2.5" fill="#121211" />
+  </svg>
+);
 export const INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01';
 export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const CLOSE = 'M6 6l12 12M18 6L6 18';
