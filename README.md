@@ -10,7 +10,12 @@ React + Vite frontend, served by a Cloudflare Worker (free plan). Needs Node 20+
 npm install
 npm run dev       # UI with hot reload
 npm run preview   # production build + Worker on http://localhost:8787
-npm run deploy    # build and deploy to Cloudflare (run `npx wrangler login` once first)
+```
+
+Live at https://hngram.amar-om1994.workers.dev. Every push to `main` deploys it: Cloudflare Workers Builds runs `npm run build` and `npx wrangler deploy`.
+
+```bash
+npm run deploy    # manual fallback only (needs `npx wrangler login`)
 ```
 
 - Feed tabs: Home, Best, New, Show HN, Ask HN
