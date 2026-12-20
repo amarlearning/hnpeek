@@ -7,7 +7,7 @@
   // Vite builds the frontend into dist/. Static files are served free and never run the Worker; only /api/* does.
   // Dissected: teardowns live in D1; an hourly cron writes new ones with Workers AI (worker/index.js).
   "d1_databases": [{ "binding": "DB", "database_name": "hnpeek", "database_id": "f7847ef9-ad3d-4950-8b7f-830233b1d3ba" }],
-  "triggers": { "crons": ["*/15 * * * *"] },
+  "triggers": { "crons": [] }, // Dissected paused 2026-12-21 (user asked); was "*/15 * * * *"
   "ai": { "binding": "AI" }, // Workers AI writes the teardowns (free 10k neurons a day)
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"], "not_found_handling": "single-page-application" } // /item/<id> serves index.html
 }
