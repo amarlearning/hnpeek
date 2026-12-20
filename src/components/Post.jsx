@@ -22,7 +22,8 @@ export const Who = ({ name, op, time }) => (
 );
 
 // Byline under the title: a domain pill (opens the link), then author and age.
-const Byline = ({ s, url }) => {
+export const Byline = ({ s }) => {
+  const url = httpUrl(s.url);
   const dom = url && domainOf(url);
   return (
     <div className="byline">
@@ -81,7 +82,7 @@ export default function Post({ s, top, onOpen }) {
       <div className="rail"><Avatar name={s.by} /></div>
       <div>
         <Title s={s} onOpen={onOpen} />
-        <Byline s={s} url={url} />
+        <Byline s={s} />
         <Cover s={s} url={url} onOpen={onOpen} />
         <div className="actions">
           <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score ?? 0}</span></span>

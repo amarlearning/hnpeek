@@ -58,7 +58,6 @@ export const fetchPosts = async (ids) => {
 // Algolia tree helpers
 export const size = (n) => (n.children || []).reduce((a, c) => a + 1 + size(c), 0);
 export const valid = (n) => n && n.author && n.text;
-export const flatten = (n) => (n.children || []).filter(valid).flatMap((c) => [{ c, to: n.author }, ...flatten(c)]);
 
 export const SORTS = [['top', 'Top'], ['discussed', 'Most discussed'], ['new', 'Newest']];
 export const sortComments = (t, story, how) => {

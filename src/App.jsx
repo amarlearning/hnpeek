@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts } from './hn.js';
 import { Icon, OUT, SUN, MOON, ROWS, CARDS } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
-import PostDialog from './components/PostDialog.jsx';
+import Discussion from './components/Discussion.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
 
 const PAGE = 12;
@@ -23,6 +23,9 @@ const ThemeToggle = () => {
   );
 };
 
+// /item/<id> is the discussion page; anything else is the feed.
+const itemFromPath = () => Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+
 export default function App() {
   const [feed, setFeed] = useState('topstories');
   const [compact, setCompact] = useState(localStorage.density === 'compact');
@@ -32,7 +35,35 @@ export default function App() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(itemFromPath);
+  const feedScroll = useRef(0);
+
+  useEffect(() => {
+    const sync = () => setOpenId(itemFromPath());
+    addEventListener('popstate', sync);
+    return () => removeEventListener('popstate', sync);
+  }, []);
+  // Esc leaves the discussion page.
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e) => { if (e.key === 'Escape') closeThread(); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [openId]);
+  // Coming back to the feed restores where the reader was.
+  useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
+
+  const pickFeed = (k) => { setFeed(k); if (openId !== null) closeThread(); };
+  const openThread = (id) => {
+    feedScroll.current = window.scrollY;
+    history.pushState({ fromFeed: true }, '', `/item/${id}`);
+    setOpenId(id);
+  };
+  const closeThread = () => {
+    if (history.state?.fromFeed) return history.back(); // popstate syncs the state
+    history.pushState(null, '', '/');
+    setOpenId(null);
+  };
   const token = useRef(0); // drops results from a feed the user already left
 
   const loadPage = async (all, from, t) => {
@@ -69,7 +100,7 @@ export default function App() {
       <header className="bar">
         <a className="mark" href="/"><i aria-hidden="true" /><span>HNgram</span></a>
         <nav className="tabs" aria-label="Feeds">
-          <button type="button" className="tab dx-tab" aria-current={feed === 'dissected'} onClick={() => setFeed('dissected')}>
+          <button type="button" className="tab dx-tab" aria-current={feed === 'dissected'} onClick={() => pickFeed('dissected')}>
             Dissected<AiBadge />
             {/* hand-drawn underline so the one AI section gets noticed */}
             <svg className="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
@@ -78,7 +109,7 @@ export default function App() {
             </svg>
           </button>
           {FEEDS.map((f) => (
-            <button key={f.key} type="button" className="tab" aria-current={f.key === feed} onClick={() => setFeed(f.key)}>{f.label}</button>
+            <button key={f.key} type="button" className="tab" aria-current={f.key === feed} onClick={() => pickFeed(f.key)}>{f.label}</button>
           ))}
         </nav>
         <div className="bar-end">
@@ -87,8 +118,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="panel" aria-live="polite">
-        {feed === 'dissected' && <Dissected onOpen={setOpenId} />}
+      <main className="panel" aria-live="polite" hidden={openId !== null}>
+        {feed === 'dissected' && <Dissected onOpen={openThread} />}
         {feed !== 'dissected' && (
           <div className="feed-head">
             <h1>{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
@@ -99,14 +130,18 @@ export default function App() {
           </div>
         )}
         {posts.map(({ s, top }) => compact
-          ? <CompactPost key={s.id} s={s} onOpen={() => setOpenId(s.id)} />
-          : <Post key={s.id} s={s} top={top} onOpen={() => setOpenId(s.id)} />)}
+          ? <CompactPost key={s.id} s={s} onOpen={() => openThread(s.id)} />
+          : <Post key={s.id} s={s} top={top} onOpen={() => openThread(s.id)} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
         {error && <ApiError />}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
       </main>
 
-      {openId !== null && <PostDialog key={openId} id={openId} known={stories.find((s) => s.id === openId)} onClose={() => setOpenId(null)} />}
+      {openId !== null && (
+        <main className="panel">
+          <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
+        </main>
+      )}
     </>
   );
 }
