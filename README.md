@@ -18,7 +18,7 @@ Live at https://hngram.amarpandey.workers.dev. Every push to `main` deploys it t
 npm run deploy    # manual fallback only (needs `npx wrangler login`)
 ```
 
-- Feed tabs: Home, Best, New, Show HN, Ask HN
+- Feed tabs: Dissected, Home, New, Show HN, Ask HN
 - "View all N comments" opens the thread, with Top, Most discussed and Newest sorts
 - The Dissected tab (marked AI) holds teardowns of HN's top 10 best threads (sample data for now)
 

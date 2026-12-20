@@ -1,13 +1,9 @@
 // Dissected: precomputed AI output. HN picks the threads: the top BEST_TOP of /beststories
 // (a ~48h window; ~4 new a day, all 786+ points and 338+ comments when measured 2026-12-20).
-// Each teardown is stored once in D1 and redone only when the thread grows past REDO.
+// Each teardown is written once (Claude API), stored in D1, and never redone.
+// The feed lists them newest dissection first, 10 at a time.
 export const BEST_TOP = 10;
-export const MIN_COMMENTS = 100;                 // skip quiet threads: nothing to dissect
-export const REDO = { factor: 1.5, added: 100, max: 1 }; // >=1.5x and +100 comments, at most once
-
-// Does a stored teardown need redoing? comments: now; row: { comments, regen } from D1.
-export const needsRedo = (comments, row) =>
-  row.regen < REDO.max && comments >= row.comments * REDO.factor && comments - row.comments >= REDO.added;
+export const MIN_COMMENTS = 100; // skip quiet threads: nothing to dissect
 export const DISSECTED = [
   { id: 50957123, label: 'Cockroach closed', title: 'New versions of CockroachDB are going to be closed source', slides: [
     ['What it is', 'CockroachDB goes closed source', 'Future versions ship without public code. The company says open code became a security risk once AI made bug hunting cheap.'],

@@ -4,7 +4,6 @@ export const AL = 'https://hn.algolia.com/api/v1';
 
 export const FEEDS = [
   { key: 'topstories', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
-  { key: 'beststories', label: 'Best', icon: 'M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z' },
   { key: 'newstories', label: 'New', icon: 'M12 3v18M3 12h18' },
   { key: 'showstories', label: 'Show HN', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
   { key: 'askstories', label: 'Ask HN', icon: 'M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4M12 18h.01' },

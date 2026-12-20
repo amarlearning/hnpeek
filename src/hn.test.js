@@ -22,10 +22,3 @@ test('coverOf picks a template', () => {
   assert.equal(coverOf({ title: 'x', url: 'https://www.example.com/a/b?q=1' }).path, '/a/b');
 });
 
-import { needsRedo } from './dissected.js';
-test('needsRedo: 1.5x and +100 comments, at most once', () => {
-  assert.equal(needsRedo(300, { comments: 200, regen: 0 }), true);
-  assert.equal(needsRedo(290, { comments: 200, regen: 0 }), false); // under 1.5x
-  assert.equal(needsRedo(120, { comments: 60, regen: 0 }), false);  // 2x but only +60
-  assert.equal(needsRedo(900, { comments: 200, regen: 1 }), false); // already redone once
-});

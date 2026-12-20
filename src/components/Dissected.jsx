@@ -64,7 +64,7 @@ export default function Dissected({ onOpen }) {
         <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. HN’s own best list picks the threads, each one is written once and kept, and every teardown links back to the real comments.</p>
         <div className="dx-rule">
           <span>HN’s top <b>{BEST_TOP}</b>best threads</span>
-          <span>Redone only when the thread grows</span>
+          <span>Newest first</span>
           <span>Sample data for now</span>
         </div>
       </div>
