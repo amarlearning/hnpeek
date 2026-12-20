@@ -91,8 +91,8 @@ export function CompactPost({ s, m, onOpen, onHide, sel }) {
   );
 }
 
-// A story or comment's age; hover shows the exact date and time.
-export const Ago = ({ t, className }) => <time className={className} dateTime={new Date(t * 1000).toISOString()} title={when(t)}>{ago(t)}</time>;
+// A story or comment's age; hover shows the exact date and time at once (data-tip, not the slow title).
+export const Ago = ({ t, className }) => <time className={className} dateTime={new Date(t * 1000).toISOString()} data-tip={when(t)} aria-label={when(t)}>{ago(t)}</time>;
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
