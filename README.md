@@ -20,7 +20,7 @@ npm run deploy    # manual fallback only (needs `npx wrangler login`)
 
 - Feed tabs: Dissected, Home, New, Show HN, Ask HN
 - "View all N comments" opens the thread, with Top, Most discussed and Newest sorts
-- The Dissected tab (marked AI) holds teardowns of HN's top 10 best threads (written hourly by an open model on Cloudflare Workers AI, every quote checked against the real comments)
+- The Dissected tab (marked AI) holds teardowns of HN's top 10 best threads (written by an open model on Cloudflare Workers AI, every quote checked against the real comments)
 
 ## Data sources
 

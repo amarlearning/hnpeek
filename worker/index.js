@@ -1,4 +1,4 @@
-// Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the hourly cron. Everything else is static assets.
+// Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the 15-minute cron. Everything else is static assets.
 import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
 import { KINDS, readThread, toText, verify } from './dissect.js';
 
@@ -90,7 +90,7 @@ const teardown = async (env, story, thread, tries = 2) => {
   return tries > 1 ? teardown(env, story, thread, tries - 1) : [];
 };
 
-// Hourly: dissect the first story in HN's top BEST_TOP best that isn't in D1 yet and has
+// Every 15 min: dissect the first story in HN's top BEST_TOP best that isn't in D1 yet and has
 // MIN_COMMENTS+ comments. One per run keeps each run short; ~4 new stories enter a day.
 const cron = async (env) => {
   const best = (await getJSON(`${FB}/beststories.json`)).slice(0, BEST_TOP);
