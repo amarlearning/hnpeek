@@ -105,6 +105,11 @@ h1, h2, h3, p { margin: 0; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: none; }
 .crow-act[data-tip]::after { left: 0; }
 .act.hide[data-tip]::after, .act.save[data-tip]::after { right: 0; }
+/* Top-bar tools: tips centred under each button; the last one hugs the right edge */
+.tool[data-tip]::after { right: 50%; transform: translate(50%, -2px); }
+.tool[data-tip]:hover::after, .tool[data-tip]:focus-visible::after { transform: translate(50%, 0); }
+.tools > :last-child[data-tip]::after { right: 0; transform: translateY(-2px); }
+.tools > :last-child[data-tip]:hover::after, .tools > :last-child[data-tip]:focus-visible::after { transform: none; }
 
 /* Saved: a filled orange bookmark; unread dot and greyed read titles */
 .act.save { color: var(--mute); }
