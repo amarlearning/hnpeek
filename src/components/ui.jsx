@@ -40,4 +40,4 @@ export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 export const HIDE = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8';
 export const PREFS = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4';
 export const BOOKMARK = 'M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16l-6.5 4.5V5a1 1 0 0 1 1-1z';
-export const HOURGLASS = 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9';
+export const HOURGLASS = 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5v3.8h3.8M12 7.5V12l3 2'; // Time Machine: a clock turning back

@@ -77,10 +77,11 @@ h1, h2, h3, p { margin: 0; }
 .feed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the pills already say which feed; shown on phones */
 
 /* Time Machine: a glowing way in, then a timeline, oldest first */
-@keyframes breathe { 0%, 100% { box-shadow: 0 0 6px rgb(255 102 0 / .22); } 50% { box-shadow: 0 0 0 3px rgb(255 102 0 / .12), 0 0 16px rgb(255 102 0 / .45); } }
-.tool.glow { color: var(--orange-ink); border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); animation: breathe 2.8s ease-in-out infinite; }
-.tool.glow:hover, .tool.glow[aria-current='page'] { color: var(--orange-ink); border-color: var(--orange); }
-@media (prefers-reduced-motion: reduce) { .tool.glow { box-shadow: 0 0 10px rgb(255 102 0 / .3); } }
+@keyframes breathe { 0%, 100% { filter: drop-shadow(0 0 1px rgb(255 102 0 / .35)); } 50% { filter: drop-shadow(0 0 4px rgb(255 102 0 / .9)) drop-shadow(0 0 9px rgb(255 102 0 / .45)); } }
+.tool.glow { color: var(--orange); } /* the circle stays plain; only the icon glows */
+.tool.glow .ico { animation: breathe 2.8s ease-in-out infinite; }
+.tool.glow:hover, .tool.glow[aria-current='page'] { color: var(--orange); }
+@media (prefers-reduced-motion: reduce) { .tool.glow .ico { filter: drop-shadow(0 0 3px rgb(255 102 0 / .6)); } }
 .tm-head { padding: 14px 24px 16px; border-bottom: 1px solid var(--line); }
 .tm-head p { margin: 0 0 12px; color: var(--ink-2); line-height: 1.55; max-width: 60ch; }
 .tm-years { display: flex; flex-wrap: wrap; gap: 6px; }
