@@ -2,9 +2,16 @@
 
 Hacker News, laid out like Instagram. Posts become cards, points become likes, and the best comments sit right under each post.
 
-## Try the prototype
+## Run it
 
-Open `prototype/hngram.html` in a browser. It loads the live front page from the official HN API, so it needs internet access.
+React + Vite frontend, served by a Cloudflare Worker (free plan). Needs Node 20+ and internet access (it loads the live HN API).
+
+```bash
+npm install
+npm run dev       # UI with hot reload
+npm run preview   # production build + Worker on http://localhost:8787
+npm run deploy    # build and deploy to Cloudflare (run `npx wrangler login` once first)
+```
 
 - Feed tabs: Home, Best, New, Show HN, Ask HN
 - "View all N comments" opens the thread, with Top, Most discussed and Newest sorts
