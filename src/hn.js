@@ -20,7 +20,12 @@ const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
 export const color = (s) => PALETTE[hash(s) % PALETTE.length];
 export const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 export const httpUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : undefined);
-export const ago = (t) => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
+// Age as 5m / 3h / 12d / 4mo / 14y; the full date goes in the hover title (when()).
+export const ago = (t, now = Date.now() / 1000) => {
+  const m = Math.max(1, Math.round((now - t) / 60)), d = Math.floor(m / 1440);
+  return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : d < 60 ? d + 'd' : d < 365 ? Math.floor(d / 30.44) + 'mo' : Math.floor(d / 365.25) + 'y';
+};
+export const when = (t) => new Date(t * 1000).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
 export const plain = (html) => new DOMParser().parseFromString(String(html ?? '').replace(/<p>/g, ' '), 'text/html').body.textContent;
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

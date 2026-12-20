@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ago, cleanTitle, color, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
+import { ago, when, cleanTitle, color, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
@@ -18,7 +18,7 @@ export const Who = ({ name, op, time }) => (
   <div className="who">
     <a href={userUrl(name)} target="_blank" rel="noopener">{name}</a>
     {op && <span className="badge">Author</span>}
-    <span className="t">{ago(time)}</span>
+    <Ago t={time} className="t" />
   </div>
 );
 
@@ -34,7 +34,7 @@ export const Byline = ({ s }) => {
         </a>
       )}
       <a className="by" href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
-      <span className="t">{ago(s.time)}</span>
+      <Ago t={s.time} className="t" />
     </div>
   );
 };
@@ -83,13 +83,16 @@ export function CompactPost({ s, m, onOpen, onHide, sel }) {
         <div className="crow-meta">
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
-          <span>{ago(s.time)}</span>
+          <Ago t={s.time} />
         </div>
       </div>
       <Thumb s={s} url={url} onOpen={onOpen} />
     </article>
   );
 }
+
+// A story or comment's age; hover shows the exact date and time.
+export const Ago = ({ t, className }) => <time className={className} dateTime={new Date(t * 1000).toISOString()} title={when(t)}>{ago(t)}</time>;
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
@@ -128,7 +131,7 @@ export default function Post({ s, m, onOpen, onHide, sel }) {
               <div className="who sm">
                 <a href={userUrl(c.by)} target="_blank" rel="noopener">{c.by}</a>
                 {c.by === s.by && <span className="badge">Author</span>}
-                <span className="t">{ago(c.time)}</span>
+                <Ago t={c.time} className="t" />
               </div>
               <button type="button" className="tc-text" onClick={onOpen}>{plain(c.text)}</button>
             </div>

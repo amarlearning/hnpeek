@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -45,4 +45,13 @@ test('rankHits matches the site and sorts', () => {
   assert.deepEqual(rankHits(hits, { ...BLANK, sort: 'discussed' }), [1, 3, 2]);
   assert.equal(isSearch(BLANK), false);
   assert.equal(isSearch({ ...BLANK, points: 100 }), true);
+});
+
+test('ago shortens old ages to months and years', () => {
+  const now = 2_000_000_000, day = 86400;
+  assert.equal(ago(now - 30 * 60, now), '30m');
+  assert.equal(ago(now - 5 * 3600, now), '5h');
+  assert.equal(ago(now - 12 * day, now), '12d');
+  assert.equal(ago(now - 120 * day, now), '3mo');
+  assert.equal(ago(now - 5386 * day, now), '14y');
 });
