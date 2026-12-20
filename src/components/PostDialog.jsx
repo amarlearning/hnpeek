@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { clean, esc, flatten, httpUrl, item, sortComments, tree, SORTS } from '../hn.js';
-import { Avatar, Icon, LinkPreview, CLOSE, UP, BUBBLE, useModal, closeOnBackdrop } from './ui.jsx';
+import { Avatar, Icon, LinkChip, CLOSE, UP, BUBBLE, useModal, closeOnBackdrop } from './ui.jsx';
 import { Title, Who } from './Post.jsx';
 
 const Comment = ({ n, op, to, line, nested }) => (
@@ -17,18 +17,13 @@ const Comment = ({ n, op, to, line, nested }) => (
   </div>
 );
 
-// A top-level comment with its replies flattened one level, Threads-style.
+// A top-level comment with its replies flattened one level, Threads-style, shown open (one click rule).
 const Thread = ({ n, op }) => {
   const reps = flatten(n);
   return (
     <div className="thread">
       <Comment n={n} op={op} line={reps.length > 0} />
-      {reps.length > 0 && (
-        <details>
-          <summary>View {reps.length} {reps.length === 1 ? 'reply' : 'replies'}</summary>
-          {reps.map(({ c, to }, i) => <Comment key={c.id} n={c} op={op} to={to} line={i < reps.length - 1} nested />)}
-        </details>
-      )}
+      {reps.map(({ c, to }, i) => <Comment key={c.id} n={c} op={op} to={to} line={i < reps.length - 1} nested />)}
     </div>
   );
 };
@@ -63,7 +58,7 @@ export default function PostDialog({ id, known, onClose }) {
                   <Who name={story.by} time={story.time} />
                   <Title s={story} />
                   {story.text && <div className="body-text" dangerouslySetInnerHTML={{ __html: clean(story.text) }} />}
-                  {url && <LinkPreview url={url} />}
+                  {url && <LinkChip url={url} />}
                   <div className="actions">
                     <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
                     <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>

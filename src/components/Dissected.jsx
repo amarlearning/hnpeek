@@ -9,7 +9,7 @@ const PREV = 'M15 6l-6 6 6 6';
 const NEXT = 'M9 6l6 6-6 6';
 
 // Instagram-style carousel: a cover slide, then one slide per part. Native scroll-snap does the swiping.
-const Carousel = ({ d, stats }) => {
+const Carousel = ({ d }) => {
   const track = useRef(null);
   const [at, setAt] = useState(0);
   const total = d.slides.length + 1;
@@ -27,7 +27,6 @@ const Carousel = ({ d, stats }) => {
         <section className="cs cover" aria-label={`Slide 1 of ${total}`}>
           <span className="cs-top">Dissected <AiBadge /></span>
           <h3>{d.title}</h3>
-          <span className="cs-foot"><span>{stats ? `${stats.score} points · ${stats.descendants ?? 0} comments` : ''}</span><span>{d.slides.length} parts</span></span>
         </section>
         {d.slides.map(([k, title, body, by], i) => (
           <section className="cs part" key={k} aria-label={`Slide ${i + 2} of ${total}: ${k}`}>
@@ -37,13 +36,16 @@ const Carousel = ({ d, stats }) => {
               <p>{body}</p>
               {by && <p className="by">From {by}</p>}
             </div>
-            <span className="cs-foot"><span>{d.title}</span><span>{i + 2}/{total}</span></span>
           </section>
         ))}
       </div>
       {at > 0 && <button type="button" className="cnav prev" aria-label="Previous slide" onClick={() => go(at - 1)}><Icon d={PREV} /></button>}
       {at < total - 1 && <button type="button" className="cnav next" aria-label="Next slide" onClick={() => go(at + 1)}><Icon d={NEXT} /></button>}
-      <div className="dots" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i === at ? 'on' : ''} />)}</div>
+      <div className="dots">
+        {Array.from({ length: total }, (_, i) => (
+          <button key={i} type="button" className={i === at ? 'on' : ''} aria-label={`Go to slide ${i + 1}`} aria-current={i === at} onClick={() => go(i)}><i /></button>
+        ))}
+      </div>
     </div>
   );
 };
@@ -71,12 +73,7 @@ export default function Dissected({ onOpen }) {
         const s = stats[d.id];
         return (
           <article className="dpost" key={d.id}>
-            <header className="dpost-head">
-              <span className="av dx-av" aria-hidden="true">D</span>
-              <b>Dissected</b><AiBadge />
-              <span className="t">{d.slides.length} parts</span>
-            </header>
-            <Carousel d={d} stats={s} />
+            <Carousel d={d} />
             <div className="dpost-body">
               <div className="actions">
                 {s && <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score}</span></span>}
@@ -84,7 +81,7 @@ export default function Dissected({ onOpen }) {
                 <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News"><Icon d={OUT} /></a>
               </div>
               <p className="cap"><b>{d.title}</b></p>
-              <p className="note">AI summary of the thread. Check it against the real comments.</p>
+              <p className="note">{d.slides.length} parts · AI summary of the thread. Check it against the real comments.</p>
             </div>
           </article>
         );
