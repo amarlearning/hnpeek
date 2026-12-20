@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, HOURGLASS, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
@@ -188,7 +188,7 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/"><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool glow" href="/time-machine" aria-label="Time Machine" data-tip="Time Machine: HN since 2007" aria-current={openId === 'time-machine' ? 'page' : undefined} onClick={toPage('time-machine')}><Icon d={HOURGLASS} /></a>
+            <a className="tool glow" href="/time-machine" aria-label="Time Machine" data-tip="Time Machine: HN since 2007" aria-current={openId === 'time-machine' ? 'page' : undefined} onClick={toPage('time-machine')}><span className="comet" aria-hidden="true"><i /><i /></span></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
