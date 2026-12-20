@@ -12,6 +12,8 @@ export const ROWS = 'M4 6h16M4 12h16M4 18h16';
 export const CARDS = 'M5 4h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16h16M4 20h10';
 export const BACK = 'M15 5l-7 7 7 7';
 export const KEYB = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h1M11 10h1M15 10h1M8 14h8';
+export const INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01';
+export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const CLOSE = 'M6 6l12 12M18 6L6 18';
 
 export const Icon = ({ d }) => (

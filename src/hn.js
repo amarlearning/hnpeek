@@ -4,9 +4,9 @@ export const AL = 'https://hn.algolia.com/api/v1';
 
 export const FEEDS = [
   { key: 'topstories', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
-  { key: 'newstories', label: 'New', icon: 'M12 3v18M3 12h18' },
+  { key: 'newstories', label: 'New', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2' },
   { key: 'showstories', label: 'Show HN', icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
-  { key: 'askstories', label: 'Ask HN', icon: 'M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4M12 18h.01' },
+  { key: 'askstories', label: 'Ask HN', icon: 'M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0 0 4.1 1.1zM10 9.6a2.1 2.1 0 1 1 3 1.9c-.6.3-1 .8-1 1.5M12 15.5h.01' },
 ];
 
 // Deep fields that keep white text above 4.5:1.

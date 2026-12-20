@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl } from './hn.js';
-import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE } from './components/ui.jsx';
+import { Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Discussion from './components/Discussion.jsx';
 import About from './components/About.jsx';
@@ -18,7 +18,7 @@ const ThemeToggle = () => {
     setTheme(next);
   };
   return (
-    <button type="button" className="theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+    <button type="button" className="tool" onClick={flip} title="Light or dark" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
       <Icon d={theme === 'dark' ? SUN : MOON} />
     </button>
   );
@@ -56,6 +56,7 @@ export default function App() {
     setOpenId(page);
   };
   const openThread = (id) => openPage(`/item/${id}`, id);
+  const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toAbout = (e) => { e.preventDefault(); if (openId !== 'about') openPage('/about', 'about'); };
   const closeThread = () => {
     if (history.state?.fromFeed) return history.back(); // popstate syncs the state
@@ -124,47 +125,54 @@ export default function App() {
   const stories = posts.map((p) => p.s);
   return (
     <>
-      <header className="bar">
-        <a className="mark" href="/"><i aria-hidden="true" /><span>HNgram</span></a>
-        <nav className="tabs" aria-label="Feeds">
-          <button type="button" className="tab dx-tab" aria-current={feed === 'dissected'} onClick={() => pickFeed('dissected')}>
-            Dissected<AiBadge />
-            {/* hand-drawn underline so the one AI section gets noticed */}
-            <svg className="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-              <path pathLength="1" d="M2 6 C 12 2, 22 9, 34 5 S 55 2, 66 6 S 86 9, 98 4" />
-              <path pathLength="1" d="M6 8 C 20 5, 40 10, 58 7 S 82 5, 95 7" />
-            </svg>
-          </button>
-          {FEEDS.map((f) => (
-            <button key={f.key} type="button" className="tab" aria-current={f.key === feed} onClick={() => pickFeed(f.key)}>{f.label}</button>
-          ))}
-        </nav>
-        <div className="bar-end">
-          <button type="button" className="theme kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
-          <a className="bar-link about-link" href="/about" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}>About</a>
-          <ThemeToggle />
-          <a className="bar-link" href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News<Icon d={OUT} /></a>
+      {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
+      <header className={wide ? 'bar wide' : 'bar'}>
+        <div className="bar-in">
+          <a className="mark" href="/"><i aria-hidden="true" /><span>HNgram</span></a>
+          <div className="tools">
+            <a className="tool" href="/about" aria-label="About HNgram" title="About" aria-current={openId === 'about' ? 'page' : undefined} onClick={toAbout}><Icon d={INFO} /></a>
+            <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} title="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
+            <ThemeToggle />
+            <a className="tool" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="Open Hacker News" title="Hacker News"><Icon d={OUT} /></a>
+          </div>
         </div>
       </header>
-
-      <main className="panel" aria-live="polite" hidden={openId !== null}>
-        {feed === 'dissected' && <Dissected onOpen={openThread} />}
-        {feed !== 'dissected' && (
-          <div className="feed-head">
-            <h1>{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
+      <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
+        <div className="pills">
+          <button type="button" className="fp dx-pill" aria-current={feed === 'dissected'} onClick={() => pickFeed('dissected')}>
+            <Icon d={DX} />
+            <span className="dx-word">Dissected
+              {/* hand-drawn underline so the one AI section gets noticed */}
+              <svg className="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M2 6 C 12 2, 22 9, 34 5 S 55 2, 66 6 S 86 9, 98 4" />
+                <path pathLength="1" d="M6 8 C 20 5, 40 10, 58 7 S 82 5, 95 7" />
+              </svg>
+            </span>
+            <AiBadge />
+          </button>
+          {FEEDS.map((f) => (
+            <button key={f.key} type="button" className="fp" aria-current={f.key === feed} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
+          ))}
+        </div>
+        {openId === null && feed !== 'dissected' && (
+          <div className="feeds-row">
+            <h1 className="feed-name">{feed === 'topstories' ? 'Top stories' : FEEDS.find((f) => f.key === feed)?.label}</h1>
             <div className="seg" role="group" aria-label="Layout">
               <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
           </div>
         )}
+      </nav>
+
+      <main className="panel" aria-live="polite" hidden={openId !== null}>
+        {feed === 'dissected' && <Dissected onOpen={openThread} />}
         {posts.map(({ s, top }, i) => compact
           ? <CompactPost key={s.id} s={s} sel={i === sel} onOpen={() => openThread(s.id)} />
           : <Post key={s.id} s={s} top={top} sel={i === sel} onOpen={() => openThread(s.id)} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <div key={i} className="skel" aria-hidden="true" />)}
         {error && <ApiError />}
         {!loading && !error && shown < ids.length && <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current)}>Load more stories</button></div>}
-        <a className="feed-foot" href="/about" onClick={toAbout}>About HNgram</a>
       </main>
 
       {help && (
