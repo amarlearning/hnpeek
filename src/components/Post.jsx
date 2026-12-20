@@ -55,7 +55,7 @@ const Share = ({ id, title }) => {
 // Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
 // One tap stops showing a site; App shows an Undo note and Settings lists what's hidden.
 const Hide = ({ dom, onHide, className }) => dom && (
-  <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} title={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
+  <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} data-tip={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
 );
 
 export function CompactPost({ s, onOpen, onHide, sel }) {

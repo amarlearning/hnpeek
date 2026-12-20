@@ -99,7 +99,12 @@ h1, h2, h3, p { margin: 0; }
 .site-in { width: 200px; max-width: 100%; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font: 13px var(--mono); color: var(--ink); outline: none; }
 .site-in:focus { border-color: var(--orange); }
 
-/* Hide a site: one tap on a post, then an Undo note */
+/* Hide a site: one tap on a post, then an Undo note. The tip shows at once on hover or focus (a title waits ~1s). */
+[data-tip] { position: relative; }
+[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 4; top: calc(100% + 4px); padding: 5px 9px; border-radius: 8px; background: var(--ink); color: var(--panel); font: 500 12px/1.3 var(--sans); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: none; }
+.crow-hide[data-tip]::after { left: 0; }
+.act.hide[data-tip]::after { right: 0; }
 .act.hide { margin-left: auto; color: var(--mute); }
 .act.hide:hover { color: var(--ink); }
 /* Compact rows: the hide button sits right after the domain it hides */
