@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "hngram",
+  "account_id": "3bbc90375ce371fb325b240c365eef84", // not a secret; lets CI deploy with just an API token
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // Vite builds the frontend into dist/. Static files are served free and never run the Worker; only /api/* does.
