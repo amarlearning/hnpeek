@@ -1,7 +1,8 @@
 // Pure helpers for Dissected: turn an Algolia thread into prompt text, and check the model's receipts.
 
-export const KINDS = ['What it is', 'The consensus', 'Best pushback', 'The expert', 'The tangent', 'Nobody answered', 'Vibe check'];
-const NAMED = new Set(['Best pushback', 'The expert']); // slides that credit the commenter by name
+// A map of the discussion, not a summary of the article: each slide points into the thread.
+export const KINDS = ['What it’s about', 'Main arguments', 'Where they disagree', 'Best counterargument', 'Claims to check', 'Open questions'];
+const NAMED = new Set(['Best counterargument']); // slides that credit the commenter by name
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -44,7 +45,7 @@ const source = (q, comments, all) => {
   return all.find(([, text]) => text.includes(t))?.[0] ?? null;
 };
 
-// Keep only quotes that are word for word in a real comment (for "Nobody answered", one with no
+// Keep only quotes that are word for word in a real comment (for "Open questions", one with no
 // replies), and only slides left with at least one. Sources link the comment holding each quote.
 export const verify = (slides, comments) => {
   const all = [...comments].map(([id, c]) => [id, norm(c.text)]);
@@ -52,7 +53,7 @@ export const verify = (slides, comments) => {
   if (!KINDS.includes(s.kind) || !s.title?.trim() || !s.body?.trim() || !s.quotes?.length) return [];
   const sources = s.quotes.flatMap((q) => {
     const id = source(q, comments, all);
-    if (id === null || (s.kind === 'Nobody answered' && comments.get(id).replies > 0)) return [];
+    if (id === null || (s.kind === 'Open questions' && comments.get(id).replies > 0)) return [];
     return [{ id, by: comments.get(id).by, quote: q.text }];
   });
   if (!sources.length) return [];

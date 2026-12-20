@@ -73,12 +73,12 @@ export default function Dissected({ onOpen }) {
   return (
     <>
       <div className="dx-intro">
-        <h1>Dissected <AiBadge /></h1>
-        <p>AI teardowns of HN’s biggest threads: the consensus, the best pushback, the expert, and what nobody answered. HN’s own best list picks the threads, each one is written once and kept, and every slide links to the comments it quotes.</p>
+        <h1>Understand the big threads <AiBadge /></h1>
+        <p>A map of HN’s biggest discussions: the main arguments, where people disagree, the best counterpoint, and claims worth checking. Every point links to the comments it quotes, so you can jump into the thread where it gets interesting.</p>
         <div className="dx-rule">
           <span>HN’s top <b>{BEST_TOP}</b>best threads</span>
-          <span>Newest first</span>
           <span>Quotes checked word for word</span>
+          <span>Then read the thread</span>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export default function Dissected({ onOpen }) {
                 <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News"><Icon d={OUT} /></a>
               </div>
               <p className="cap"><b>{d.title}</b></p>
-              <p className="note">{d.slides.length} parts · AI summary of the thread. Check it against the real comments.</p>
+              <p className="note">AI map of the discussion, quotes checked against the real comments. <button type="button" className="dx-read" onClick={() => onOpen(d.id)}>Read the full thread →</button></p>
             </div>
           </article>
         );
@@ -109,7 +109,7 @@ export default function Dissected({ onOpen }) {
       )}
       {state === 'ready' && !list.length && (
         <State title="The first teardowns are on their way">
-          <span>Every hour HNPeek checks HN’s best list and dissects the newest big thread. Check back soon.</span>
+          <span>HNPeek maps new big threads from HN’s best list. Check back soon.</span>
         </State>
       )}
       {state === 'ready' && next && <div className="more"><button type="button" className="btn" onClick={() => load(next)}>Load more teardowns</button></div>}
