@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, feedIds, fetchPosts, frontPage, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
+import { FEEDS, feedIds, fetchPosts, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -216,29 +216,6 @@ export default function App() {
     const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' && retry === 0 ? readSwr(feed) : null;
     setIds([]); setPosts(swr || []); setShown(0); setError(false); setLoading(feed !== 'dissected' && !swr);
     if (feed === 'dissected') return;
-    if (feed === 'topstories' && !isSearch(q)) {
-      frontPage('home').then((fp) => {
-        if (t !== token.current) return;
-        if (!fp.length) throw new Error('empty');
-        setPosts(fp);
-        writeSwr(feed, fp);
-        setLoading(false);
-        const seen = new Set(fp.map((p) => p.s.id));
-        feedIds(feed).then((all) => {
-          if (t === token.current && all?.length) setIds(all.filter((id) => !seen.has(id)));
-        }).catch(() => {});
-      }).catch(() => {
-        if (t !== token.current) return;
-        feedIds(feed).then((all) => {
-          if (t !== token.current) return;
-          if (!all?.length) return setLoading(false);
-          setIds(all);
-          busy.current = false;
-          return loadPage(all, 0, t, FIRST).then((p) => p && writeSwr(feed, p));
-        }).catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
-      });
-      return;
-    }
     (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : feedIds(feed))
       .then((all) => {
         if (t !== token.current) return;
