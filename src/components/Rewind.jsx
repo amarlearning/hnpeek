@@ -19,7 +19,7 @@ const VERDICT = { 'came true': ['yes', 'Came true'], partly: ['part', 'Partly'],
 
 // Tab key, label, and the one-line caption under the bar.
 const TABS = [
-  ['', 'Timeline', `The threads that defined HN, year by year since ${YEARS[0]}. Picked by hand.`],
+  ['', 'Classics', `The threads that defined HN, year by year since ${YEARS[0]}. Picked by hand.`],
   ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
   ['predictions', 'Predictions', 'What HN said would happen, and how it turned out. Every outcome is sourced.'],
 ];

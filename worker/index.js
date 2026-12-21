@@ -117,7 +117,7 @@ const PAGE_META = {
   },
   '/rewind': {
     title: 'HN Rewind · HNPeek',
-    description: 'The threads that defined Hacker News, year by year since 2007. Hand-picked timeline, forgotten gems, and predictions.',
+    description: 'The threads that defined Hacker News, year by year since 2007. Hand-picked classics, forgotten gems, and predictions.',
   },
   '/rewind/gems': {
     title: 'Forgotten Gems · HN Rewind · HNPeek',
