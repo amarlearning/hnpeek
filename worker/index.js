@@ -109,11 +109,82 @@ const cron = async (env) => {
   }
 };
 
+const ORIGIN = 'https://hnpeek.com';
+const PAGE_META = {
+  '/about': {
+    title: 'About · HNPeek',
+    description: 'HNPeek shows Hacker News with the comments up front: top comments under every post, readable threads, and Dissected maps of the biggest discussions.',
+  },
+  '/rewind': {
+    title: 'HN Rewind · HNPeek',
+    description: 'The threads that defined Hacker News, year by year since 2007. Hand-picked timeline, forgotten gems, and predictions.',
+  },
+  '/rewind/gems': {
+    title: 'Forgotten Gems · HN Rewind · HNPeek',
+    description: 'Old Hacker News comments still worth reading. Hand-picked, quoted word for word, linked straight to the thread.',
+  },
+  '/rewind/predictions': {
+    title: 'Predictions · HN Rewind · HNPeek',
+    description: 'What Hacker News predicted would happen, and how it turned out — every outcome sourced.',
+  },
+};
+
+export const pageMeta = (pathname, story) => {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (PAGE_META[clean]) return { ...PAGE_META[clean], url: `${ORIGIN}${clean}` };
+  const m = clean.match(/^\/item\/(\d+)$/);
+  if (!m) return null;
+  const url = `${ORIGIN}/item/${m[1]}`;
+  if (!story || story.deleted || story.dead || !story.title) return { url };
+  const pts = story.score ?? 0;
+  const n = story.descendants ?? 0;
+  return {
+    title: `${story.title} · HNPeek`,
+    description: `${pts} ${pts === 1 ? 'point' : 'points'} · ${n} ${n === 1 ? 'comment' : 'comments'} on Hacker News — read the discussion on HNPeek.`,
+    url,
+  };
+};
+
+// Injects per-route <title>, description, Open Graph and canonical tags into index.html for shared links and crawlers.
+const renderMeta = async (req, env, url) => {
+  const asset = await env.ASSETS.fetch(new Request(new URL('/', req.url), req));
+  if (!asset.ok || !(asset.headers.get('content-type') || '').includes('text/html')) return asset;
+  const itemMatch = url.pathname.match(/^\/item\/(\d+)\/?$/);
+  let story = null;
+  if (itemMatch) {
+    try {
+      const r = await fetch(`${FB}/item/${itemMatch[1]}.json`, {
+        cf: { cacheTtl: 300, cacheEverything: true },
+        signal: AbortSignal.timeout(2500),
+      });
+      if (r.ok) story = await r.json();
+    } catch {}
+  }
+  const meta = pageMeta(url.pathname, story);
+  if (!meta) return asset;
+  return new HTMLRewriter()
+    .on('title', { element(el) { if (meta.title) el.setInnerContent(meta.title); } })
+    .on('meta[name="description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
+    .on('meta[property="og:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
+    .on('meta[property="og:description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
+    .on('meta[property="og:url"]', { element(el) { if (meta.url) el.setAttribute('content', meta.url); } })
+    .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.url); } })
+    .transform(asset);
+};
+
 export default {
   fetch: (req, env) => {
     const url = new URL(req.url);
-    if (req.method === 'GET' && url.pathname === '/api/dissected') return list(url, env);
-    return Response.json({ error: 'not found' }, { status: 404 });
+    if (url.hostname === 'www.hnpeek.com') {
+      url.hostname = 'hnpeek.com';
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname.startsWith('/api/')) {
+      if (req.method === 'GET' && url.pathname === '/api/dissected') return list(url, env);
+      return Response.json({ error: 'not found' }, { status: 404 });
+    }
+    if (req.method === 'GET' && env.ASSETS) return renderMeta(req, env, url);
+    return env.ASSETS ? env.ASSETS.fetch(req) : Response.json({ error: 'not found' }, { status: 404 });
   },
   scheduled: (_event, env, ctx) => ctx.waitUntil(cron(env)),
 };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { clean, item, size, sortComments, tree, valid, SORTS } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, BACK, OUT, REPLY, State, Skel } from './ui.jsx';
-import { Ago, Byline, Title, Who } from './Post.jsx';
+import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
 const CAP = 6;
@@ -57,20 +57,23 @@ const Node = ({ n, op, depth = 0 }) => {
   );
 };
 
-// Scroll to the first top-level comment that starts below the sticky sort bar.
-const nextThread = (list) => {
-  const edge = document.querySelector('.disc .sorts').getBoundingClientRect().bottom;
-  const next = [...list.querySelectorAll('.thread')].find((t) => t.getBoundingClientRect().top > edge + 8);
-  next?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+// Find the first top-level comment that starts below the sticky sort bar.
+const findNext = (list) => {
+  const sorts = document.querySelector('.disc .sorts');
+  if (!list || !sorts) return null;
+  const edge = sorts.getBoundingClientRect().bottom;
+  return [...list.querySelectorAll('.thread')].find((t) => t.getBoundingClientRect().top > edge + 8) || null;
 };
+const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
 
 // The discussion page at /item/<id>: the post, then the full comment tree from Algolia.
-export default function Discussion({ id, known, onBack }) {
+export default function Discussion({ id, known, saved = false, onSave, onBack }) {
   const [story, setStory] = useState(known); // undefined: loading, null: missing
   const [t, setT] = useState(null); // comment tree. null: loading, false: failed
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0); // bumping it refetches the tree
   const [sort, setSort] = useState('top');
+  const [hasNext, setHasNext] = useState(false);
   const list = useRef(null);
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
@@ -103,6 +106,14 @@ export default function Discussion({ id, known, onBack }) {
   }, [t]);
 
   const kids = t ? sortComments(t, story || {}, sort) : [];
+  useEffect(() => {
+    if (kids.length < 2) return setHasNext(false);
+    const check = () => setHasNext(!atBottom() && Boolean(findNext(list.current)));
+    const raf = requestAnimationFrame(check);
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check, { passive: true });
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', check); removeEventListener('resize', check); };
+  }, [kids.length, sort]);
   return (
     <section className="disc" aria-label="Discussion">
       <div className="disc-top">
@@ -129,6 +140,8 @@ export default function Discussion({ id, known, onBack }) {
               <div className="actions">
                 <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
                 <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
+                <Share id={story.id} title={story.title} />
+                {onSave && <Save m={{ saved, onSave }} className="act save hide" />}
               </div>
             </div>
           ) : t === null && <div className="op"><Skel kind="op" /></div>}
@@ -157,8 +170,8 @@ export default function Discussion({ id, known, onBack }) {
               ? kids.map((n) => <div className="thread" key={n.id}><Node n={n} op={story?.by} /></div>)
               : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
           </div>
-          {kids.length > 1 && (
-            <button type="button" className="jump" onClick={() => nextThread(list.current)}>Next comment ↓</button>
+          {hasNext && (
+            <button type="button" className="jump" onClick={() => findNext(list.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Next comment ↓</button>
           )}
         </>
       )}

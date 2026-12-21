@@ -24,7 +24,7 @@ const Carousel = ({ d }) => {
         role="region" aria-roledescription="carousel" aria-label={`Dissected: ${d.title}`}>
         <section className="cs first" aria-label={`Slide 1 of ${total}`}>
           <span className="cs-top">Dissected <AiBadge /></span>
-          <h3>{d.title}</h3>
+          <h2>{d.title}</h2>
         </section>
         {d.slides.map((s, i) => (
           <section className="cs part" key={s.kind} aria-label={`Slide ${i + 2} of ${total}: ${s.kind}`}>

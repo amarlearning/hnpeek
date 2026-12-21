@@ -1,14 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ago, when, cleanTitle, color, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
+
+// Normal click navigates in-app; Cmd/Ctrl/middle click opens the thread in a new tab.
+const navClick = (fn) => (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  fn();
+};
 
 // read: you opened it (greyed, like a visited link); dot: unread, shown on the Saved list.
 export const Title = ({ s, onOpen, read, dot }) => {
   const k = kindOf(s);
   const text = <>{dot && <span className="unread" aria-label="Unread" />}{k && <span className="kind">{k}: </span>}{cleanTitle(s.title)}</>;
   return onOpen
-    ? <button type="button" className={read ? 'title read' : 'title'} onClick={onOpen}>{text}</button>
+    ? <h2 className="title"><a href={`/item/${s.id}`} className={read ? 'title-link read' : 'title-link'} onClick={navClick(onOpen)}>{text}</a></h2>
     : <h2 className="title">{text}</h2>;
 };
 
@@ -28,11 +35,7 @@ export const Byline = ({ s }) => {
   const dom = url && domainOf(url);
   return (
     <div className="byline">
-      {dom && (
-        <a className="pill" href={url} target="_blank" rel="noopener">
-          <span className="pill-sq" style={{ background: color(dom) }} aria-hidden="true">{dom[0].toUpperCase()}</span>{dom}
-        </a>
-      )}
+      {dom && <a className="pill" href={url} target="_blank" rel="noopener">{dom}</a>}
       <a className="by" href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
       <Ago t={s.time} className="t" />
     </div>
@@ -40,12 +43,12 @@ export const Byline = ({ s }) => {
 };
 
 // Native share sheet where there is one, otherwise copy the HN link.
-const Share = ({ id, title }) => {
+export const Share = ({ id, title }) => {
   const [copied, setCopied] = useState(false);
   const url = `https://news.ycombinator.com/item?id=${id}`;
   const share = () => navigator.share
     ? navigator.share({ title, url }).catch(() => {})
-    : navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+    : navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
   return (
     <button type="button" className="act" onClick={share} aria-label="Share">
       <Icon d={SHARE} />{copied && <span className="copied">Link copied</span>}
@@ -60,9 +63,16 @@ const Hide = ({ dom, onHide, className }) => dom && (
 );
 
 // Save for later: a bookmark, filled when saved. Saved stories live in localStorage (App).
-const Save = ({ m, className }) => (
+export const Save = ({ m, className }) => (
   <button type="button" className={m.saved ? className + ' on' : className} onClick={m.onSave} aria-pressed={m.saved}
     aria-label={m.saved ? 'Remove from saved' : 'Save for later'} data-tip={m.saved ? 'Saved · tap to remove' : 'Save for later'}><Icon d={BOOKMARK} /></button>
+);
+
+// Story source mark in Cards view: rounded square matching Compact's domain thumbnail (HN orange for text posts).
+const SourceMark = ({ dom, by }) => (
+  <span className={dom ? 'av mark-sq' : 'av mark-sq text-post'} style={dom ? { background: color(dom) } : undefined} aria-hidden="true">
+    {(dom || by || '?')[0].toUpperCase()}
+  </span>
 );
 // Opening the story's link (title pill, cover, thumbnail) counts as reading it.
 const readOnLink = (url, onRead) => (e) => { const a = e.target.closest('a'); if (url && a && a.href === new URL(url).href) onRead(); };
@@ -76,14 +86,16 @@ export function CompactPost({ s, m, onOpen, onHide, onPrefetch, sel }) {
       onMouseEnter={() => onPrefetch?.(s.id, false)} onFocus={() => onPrefetch?.(s.id, false)} onPointerDown={() => onPrefetch?.(s.id, true)}>
       <div className="crow-body">
         <div className="crow-top">
-          {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
+          {url
+            ? <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>
+            : <span className="crow-dom">by {s.by}</span>}
           {url && <Hide dom={domainOf(url)} onHide={onHide} className="crow-act" />}
           <Save m={m} className="crow-act crow-save" />
         </div>
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <div className="crow-meta">
           <span className="pts">▲ {s.score ?? 0}</span>
-          {s.type !== 'job' && <button type="button" onClick={onOpen}>{n} comments</button>}
+          {s.type !== 'job' && <a href={`/item/${s.id}`} onClick={navClick(onOpen)}>{n} {n === 1 ? 'comment' : 'comments'}</a>}
           <Ago t={s.time} />
         </div>
       </div>
@@ -99,17 +111,31 @@ export const Ago = ({ t, className }) => <time className={className} dateTime={n
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
 export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
   const n = s.descendants ?? 0;
-  const [top, setTop] = useState([]);
+  const hasComments = s.type !== 'job' && n > 0;
+  const cardRef = useRef(null);
+  const [top, setTop] = useState(hasComments ? null : []); // null: not loaded yet
   useEffect(() => {
+    if (!hasComments) return setTop([]);
     let live = true;
-    topComments(s).then((t) => live && setTop(t));
-    return () => { live = false; };
-  }, [s.id]);
+    const load = () => topComments(s).then((t) => live && setTop(t));
+    if (typeof IntersectionObserver === 'undefined' || !cardRef.current) {
+      load();
+      return () => { live = false; };
+    }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      load();
+    }, { rootMargin: '250px 0px' });
+    io.observe(cardRef.current);
+    return () => { live = false; io.disconnect(); };
+  }, [s.id, hasComments]);
   const url = httpUrl(s.url);
+  const dom = url && domainOf(url);
   return (
-    <article className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}
+    <article ref={cardRef} className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}
       onMouseEnter={() => onPrefetch?.(s.id, false)} onFocus={() => onPrefetch?.(s.id, false)} onPointerDown={() => onPrefetch?.(s.id, true)}>
-      <div className="rail"><Avatar name={s.by} /></div>
+      <div className="rail"><SourceMark dom={dom} by={s.by} /></div>
       <div>
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <Byline s={s} />
@@ -117,14 +143,21 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
         <div className="actions">
           <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score ?? 0}</span></span>
           {s.type !== 'job' && (
-            <button type="button" className="act" onClick={onOpen} aria-label={`${n} comments`}><Icon d={BUBBLE} /><span className="num">{n}</span></button>
+            <button type="button" className="act" onClick={onOpen} aria-label={`${n} ${n === 1 ? 'comment' : 'comments'}`}><Icon d={BUBBLE} /><span className="num">{n}</span></button>
           )}
           <Share id={s.id} title={s.title} />
           <Hide dom={url && domainOf(url)} onHide={onHide} className="act hide" />
           <Save m={m} className={url ? 'act save' : 'act save hide'} />
         </div>
 
-        {top.length > 0 && (
+        {top === null && hasComments && (
+          <div className="tops tops-skel" aria-hidden="true">
+            {Array.from({ length: Math.min(2, n) }, (_, i) => (
+              <div className="tc" key={i}><span className="tc-av" /><div><i /><i /></div></div>
+            ))}
+          </div>
+        )}
+        {top && top.length > 0 && (
         <div className="tops">
         {top.map((c) => (
           <div className="tc" key={c.id}>
@@ -135,11 +168,11 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
                 {c.by === s.by && <span className="badge">Author</span>}
                 <Ago t={c.time} className="t" />
               </div>
-              <button type="button" className="tc-text" onClick={onOpen}>{plain(c.text)}</button>
+              <p className="tc-text" onClick={onOpen}>{plain(c.text)}</p>
             </div>
           </div>
         ))}
-        {n > top.length && <button type="button" className="tops-more" onClick={onOpen}>View all {n} comments</button>}
+        <a href={`/item/${s.id}`} className="tops-more" onClick={navClick(onOpen)}>{n > top.length ? `View all ${n} comments` : 'View thread'}</a>
         </div>
         )}
       </div>

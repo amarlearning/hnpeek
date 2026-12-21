@@ -3,7 +3,7 @@ import { BLANK, PERIODS, MIN_POINTS, MIN_COMMENTS, SEARCH_SORTS, isSearch } from
 import { Icon, SEARCH, FILTER } from './ui.jsx';
 
 // Search bar above the feed. Typing or any filter swaps the feed for Algolia results (App fetches them).
-export default function Search({ f, setF, label, inputRef }) {
+export default function Search({ f, setF, busy = false, label, inputRef }) {
   const [open, setOpen] = useState(false);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const n = [f.days, f.points, f.comments, f.sort !== 'best', f.site.trim()].filter(Boolean).length;
@@ -15,11 +15,12 @@ export default function Search({ f, setF, label, inputRef }) {
   );
   const plus = (v) => [v, v ? `${v}+` : 'Any'];
   return (
-    <div className="search" role="search">
+    <div className="search" role="search" aria-busy={busy || undefined}>
       <div className="search-row">
         <label className="sbox">
           <Icon d={SEARCH} />
           <input ref={inputRef} type="search" value={f.q} onChange={(e) => set('q', e.target.value)} placeholder={`Search ${label}`} aria-label={`Search ${label}`} />
+          {busy && <span className="spin" aria-hidden="true" />}
           {isSearch(f) && <button type="button" className="sclear" onClick={() => setF(BLANK)}>Clear</button>}
         </label>
         <button type="button" className="sfilt" aria-expanded={open} onClick={() => setOpen(!open)}>

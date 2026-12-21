@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, feedIds, fetchPosts, frontPage, tree, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
+import { FEEDS, feedIds, fetchPosts, frontPage, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -46,9 +46,11 @@ const itemFromPath = () => {
 // Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites,
 // saved stories and read story ids. Nothing syncs between devices.
 const FEED_KEYS = ['dissected', 'saved', ...FEEDS.map((f) => f.key)];
+const initialSearch = () => (location.pathname === '/' ? searchFromQuery(location.search) : BLANK);
 const startFeed = () => {
   const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
-  return FEED_KEYS.includes(k) ? k : 'topstories';
+  const base = FEED_KEYS.includes(k) ? k : 'topstories';
+  return isSearch(initialSearch()) && (base === 'dissected' || base === 'saved') ? 'topstories' : base;
 };
 const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
 
@@ -77,11 +79,13 @@ export default function App() {
   const [undo, setUndo] = useState(null); // the site just hidden, for the Undo note
   const hide = (d) => { setHidden([...hidden, d]); setUndo(d); };
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(t); }, [undo]);
-  // Search: f follows the inputs; q is the settled copy (300ms) that drives fetching.
-  const [f, setF] = useState(BLANK);
-  const [q, setQ] = useState(BLANK);
+  // Search: f follows the inputs; q is the settled copy (300ms) that drives fetching and URL sync.
+  const [f, setF] = useState(initialSearch);
+  const [q, setQ] = useState(initialSearch);
   useEffect(() => { const t = setTimeout(() => setQ(f), 300); return () => clearTimeout(t); }, [f]);
+  const fKey = JSON.stringify(f);
   const qKey = JSON.stringify(q);
+  const settling = fKey !== qKey;
   const searchRef = useRef(null);
   const [compact, setCompact] = useState(localStorage.density !== 'cards'); // Compact unless the reader picked Cards
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
@@ -96,25 +100,49 @@ export default function App() {
   const feedScroll = useRef(0);
 
   useEffect(() => {
-    const sync = () => setOpenId(itemFromPath());
+    const sync = () => {
+      const next = itemFromPath();
+      setOpenId(next);
+      if (next === null) {
+        const s = searchFromQuery(location.search);
+        setF(s); setQ(s);
+      }
+    };
     addEventListener('popstate', sync);
     return () => removeEventListener('popstate', sync);
   }, []);
+  // Keep settled search/filters in the URL so searches can be refreshed or shared.
+  useEffect(() => {
+    if (openId !== null || feed === 'dissected' || feed === 'saved') return;
+    const next = '/' + searchToQuery(q);
+    if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
+  }, [qKey, openId, feed]);
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
 
-  const pickFeed = (k) => { localStorage.feed = k; setFeed(k); if (openId !== null) closeThread(); };
+  const goFeed = (query = q) => {
+    if (openId === null) return;
+    history.pushState(null, '', '/' + searchToQuery(query));
+    setOpenId(null);
+  };
+  const pickFeed = (k) => { localStorage.feed = k; setFeed(k); goFeed(k === 'dissected' || k === 'saved' ? BLANK : q); };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
     e.preventDefault();
     feedScroll.current = 0;
     setF(BLANK); setQ(BLANK);
-    pickFeed('topstories');
-    if (openId === null) window.scrollTo(0, 0);
+    localStorage.feed = 'topstories';
+    setFeed('topstories');
+    if (openId !== null) goFeed(BLANK);
+    else {
+      if (location.search) history.replaceState(history.state, '', '/');
+      window.scrollTo(0, 0);
+    }
   };
   const openPage = (path, page) => {
-    if (openId === null) feedScroll.current = window.scrollY;
-    history.pushState({ fromFeed: true }, '', path);
+    const fromFeed = openId === null;
+    if (fromFeed) feedScroll.current = window.scrollY;
+    history.pushState({ fromFeed }, '', path);
     setOpenId(page);
   };
   const openThread = (id, focus) => { loadDiscussion(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
@@ -279,7 +307,7 @@ export default function App() {
       </header>
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills">
-          <button type="button" className="fp dx-pill" aria-current={feed === 'dissected'} onClick={() => pickFeed('dissected')}>
+          <button type="button" className="fp dx-pill" aria-current={openId === null && feed === 'dissected' ? 'true' : undefined} onClick={() => pickFeed('dissected')}>
             <Icon d={DX} />
             <span className="dx-word">Dissected
               {/* hand-drawn underline so the one AI section gets noticed */}
@@ -291,7 +319,7 @@ export default function App() {
             <AiBadge />
           </button>
           {FEEDS.map((f) => (
-            <button key={f.key} type="button" className="fp" aria-current={f.key === feed} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
+            <button key={f.key} type="button" className="fp" aria-current={openId === null && f.key === feed ? 'true' : undefined} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
           ))}
         </div>
         {openId === null && feed !== 'dissected' && (
@@ -314,7 +342,7 @@ export default function App() {
           </div>
         )}
         {openId === null && feed !== 'dissected' && feed !== 'saved' && (
-          <Search f={f} setF={setF} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
+          <Search f={f} setF={setF} busy={isSearch(f) && (settling || loading)} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
         )}
       </nav>
 
@@ -328,11 +356,11 @@ export default function App() {
         {visible.map(({ s }, i) => compact
           ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
           : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
-        {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
+        {(loading || (isSearch(f) && settling)) && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
-        {feed !== 'dissected' && !loading && !error && !ids.length && (feed === 'saved'
+        {feed !== 'dissected' && !loading && !settling && !error && !ids.length && (feed === 'saved'
           ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
           : searching
           ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
@@ -369,11 +397,21 @@ export default function App() {
         <main className="panel wide">
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
+              <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread} />
             </Suspense>
           </ErrorBoundary>
         </main>
       )}
+
+      <footer className={wide ? 'foot wide' : 'foot'}>
+        <nav aria-label="Footer">
+          <a href="/about" onClick={toPage('about')}>About</a>
+          <a href="/rewind" onClick={toPage('rewind')}>HN Rewind</a>
+          <a href="/settings" onClick={toPage('settings')}>Settings</a>
+          <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News ↗</a>
+        </nav>
+        <p>Unofficial. Not affiliated with Hacker News or Y Combinator.</p>
+      </footer>
     </>
   );
 }

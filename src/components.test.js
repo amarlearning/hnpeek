@@ -30,7 +30,7 @@ globalThis.removeEventListener ??= noop;
 globalThis.dispatchEvent ??= noop;
 globalThis.localStorage ??= storage();
 globalThis.sessionStorage ??= storage();
-globalThis.location ??= { pathname: '/', hash: '', assign: noop };
+globalThis.location ??= { pathname: '/', search: '', hash: '', assign: noop };
 globalThis.history ??= { state: null, pushState: noop, replaceState: noop, back: noop };
 globalThis.matchMedia ??= () => ({ matches: false });
 globalThis.document ??= { documentElement: { dataset: { theme: 'light' } }, title: 'HNPeek' };
@@ -90,17 +90,32 @@ test('all core views and components render without throwing', async () => {
 
   const marks = { saved: false, onSave: noop, read: false, dot: false, onRead: noop };
 
-  assert.match(renderToStaticMarkup(createElement(App)), /HNPeek/);
+  const appHtml = renderToStaticMarkup(createElement(App));
+  assert.match(appHtml, /HNPeek/);
+  assert.match(appHtml, /<footer class="foot">/);
   assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
     themePref: 'system', setTheme: noop, hidden: [], setHidden: noop, onBack: noop,
   })), /Settings/);
   assert.match(renderToStaticMarkup(createElement(Rewind, { onBack: noop, onOpen: noop, read: new Set() })), /HN Rewind/);
-  assert.match(renderToStaticMarkup(createElement(Discussion, { id: 1, known: SAMPLE_STORY, onBack: noop })), /Thread/);
-  assert.match(renderToStaticMarkup(createElement(Post, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop })), /HNPeek/);
-  assert.match(renderToStaticMarkup(createElement(CompactPost, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop })), /HNPeek/);
+  const discHtml = renderToStaticMarkup(createElement(Discussion, { id: 1, known: SAMPLE_STORY, saved: true, onSave: noop, onBack: noop }));
+  assert.match(discHtml, /Thread/);
+  assert.match(discHtml, /aria-label="Share"/);
+  assert.match(discHtml, /aria-label="Remove from saved"/);
+  const cardHtml = renderToStaticMarkup(createElement(Post, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop }));
+  assert.match(cardHtml, /<h2 class="title"><a href="\/item\/1"/);
+  assert.match(cardHtml, /class="av mark-sq"/);
+  assert.match(cardHtml, /class="tops tops-skel"/);
+  const quietCard = renderToStaticMarkup(createElement(Post, { s: { ...SAMPLE_STORY, descendants: 0 }, m: marks, onOpen: noop, onHide: noop }));
+  assert.doesNotMatch(quietCard, /tops-skel/);
+  const compactHtml = renderToStaticMarkup(createElement(CompactPost, { s: { ...SAMPLE_STORY, descendants: 1 }, m: marks, onOpen: noop, onHide: noop }));
+  assert.match(compactHtml, /<h2 class="title"><a href="\/item\/1"/);
+  assert.match(compactHtml, />1 comment<\/a>/);
   assert.match(renderToStaticMarkup(createElement(Search, { f: BLANK, setF: noop, label: 'Hacker News' })), /Filters/);
+  const busySearch = renderToStaticMarkup(createElement(Search, { f: { ...BLANK, q: 'rust' }, setF: noop, busy: true, label: 'Hacker News' }));
+  assert.match(busySearch, /aria-busy="true"/);
+  assert.match(busySearch, /class="spin"/);
   assert.equal(typeof renderToStaticMarkup(createElement(InstallBar)), 'string');
   assert.match(renderToStaticMarkup(createElement(Cover, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);
   assert.match(renderToStaticMarkup(createElement(Thumb, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);

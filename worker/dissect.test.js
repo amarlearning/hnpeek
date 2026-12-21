@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readThread, toText, verify } from './dissect.js';
+import { pageMeta } from './index.js';
 
 const story = { children: [
   { id: 1, author: 'ann', text: 'It&#x27;s a business move, not security.<p>Decompiling gets most of it back.', children: [
@@ -39,4 +40,16 @@ test('verify keeps slides whose quotes are real, drops the rest', () => {
   assert.equal(out[0].sources[0].id, 2); // the comment that actually holds the quote
   assert.equal(out[3].by, undefined);
   assert.deepEqual(out[4].sources, [{ id: 3, by: 'cy', quote: 'What happens to the existing open versions?' }]);
+});
+
+test('pageMeta builds per-route title, description, and canonical url', () => {
+  assert.equal(pageMeta('/about').title, 'About · HNPeek');
+  assert.equal(pageMeta('/rewind/gems').url, 'https://hnpeek.com/rewind/gems');
+  assert.deepEqual(pageMeta('/item/42', { id: 42, title: 'SQLite', score: 1, descendants: 1 }), {
+    title: 'SQLite · HNPeek',
+    description: '1 point · 1 comment on Hacker News — read the discussion on HNPeek.',
+    url: 'https://hnpeek.com/item/42',
+  });
+  assert.deepEqual(pageMeta('/item/42', { id: 42, deleted: true }), { url: 'https://hnpeek.com/item/42' });
+  assert.equal(pageMeta('/'), null);
 });

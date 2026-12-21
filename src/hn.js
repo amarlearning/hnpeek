@@ -156,6 +156,39 @@ const TAGS = { showstories: 'show_hn', askstories: 'ask_hn' };
 export const isSearch = (f) => Boolean(f.q.trim() || f.site.trim() || f.days || f.points || f.comments || f.sort !== 'best');
 export const siteOf = (s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 
+const VALID_DAYS = new Set(PERIODS.map(([v]) => v));
+const VALID_POINTS = new Set(MIN_POINTS);
+const VALID_COMMENTS = new Set(MIN_COMMENTS);
+const VALID_SORTS = new Set(SEARCH_SORTS.map(([v]) => v));
+
+export const searchFromQuery = (qs = '') => {
+  const p = new URLSearchParams(qs);
+  const days = Number(p.get('days') || 0);
+  const points = Number(p.get('points') || 0);
+  const comments = Number(p.get('comments') || 0);
+  const sort = p.get('sort') || 'best';
+  return {
+    q: p.get('q') || '',
+    days: VALID_DAYS.has(days) ? days : 0,
+    points: VALID_POINTS.has(points) ? points : 0,
+    comments: VALID_COMMENTS.has(comments) ? comments : 0,
+    sort: VALID_SORTS.has(sort) ? sort : 'best',
+    site: p.get('site') || '',
+  };
+};
+
+export const searchToQuery = (f) => {
+  const p = new URLSearchParams();
+  if (f.q.trim()) p.set('q', f.q.trim());
+  if (f.days) p.set('days', String(f.days));
+  if (f.points) p.set('points', String(f.points));
+  if (f.comments) p.set('comments', String(f.comments));
+  if (f.sort && f.sort !== 'best') p.set('sort', f.sort);
+  if (f.site.trim()) p.set('site', f.site.trim());
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
 export const searchUrl = (f, feed, now = Date.now()) => {
   const site = siteOf(f.site);
   const nf = [f.points && `points>=${f.points}`, f.comments && `num_comments>=${f.comments}`, f.days && `created_at_i>${Math.floor(now / 1000) - f.days * 86400}`].filter(Boolean);

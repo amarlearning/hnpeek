@@ -114,7 +114,7 @@ export default function Rewind({ onBack, onOpen, read }) {
                         <div className="crow-meta">
                           {url && <a href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
                           <span className="pts">▲ {s.score}</span>
-                          <button type="button" onClick={() => open(s.id)}>{s.descendants} comments</button>
+                          <button type="button" onClick={() => open(s.id)}>{s.descendants} {s.descendants === 1 ? 'comment' : 'comments'}</button>
                           <span>by {s.by}</span>
                         </div>
                       </div>

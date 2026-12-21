@@ -14,7 +14,7 @@ const Art = ({ c, s }) => {
       <>
         <span className="cv-quote" aria-hidden="true">“</span>
         <b className="cv-q">{firstLine(plain(c.text)) || c.title}</b>
-        <span className="cv-foot">{c.label} · {s.descendants ?? 0} comments</span>
+        <span className="cv-foot">{c.label} · {s.descendants ?? 0} {s.descendants === 1 ? 'comment' : 'comments'}</span>
       </>
     );
     case 'repo': return (

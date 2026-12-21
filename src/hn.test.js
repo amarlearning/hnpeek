@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago, cached, item, tree, feedIds, hitToPost } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -45,6 +45,15 @@ test('rankHits matches the site and sorts', () => {
   assert.deepEqual(rankHits(hits, { ...BLANK, sort: 'discussed' }), [1, 3, 2]);
   assert.equal(isSearch(BLANK), false);
   assert.equal(isSearch({ ...BLANK, points: 100 }), true);
+});
+
+test('searchFromQuery and searchToQuery round-trip valid search params', () => {
+  const f = { q: 'rust', days: 7, points: 100, comments: 50, sort: 'top', site: 'github.com' };
+  const qs = searchToQuery(f);
+  assert.equal(qs, '?q=rust&days=7&points=100&comments=50&sort=top&site=github.com');
+  assert.deepEqual(searchFromQuery(qs), f);
+  assert.equal(searchToQuery(BLANK), '');
+  assert.deepEqual(searchFromQuery('?days=999&points=12&sort=bogus&q=hi'), { ...BLANK, q: 'hi' });
 });
 
 test('ago shortens old ages to months and years', () => {
