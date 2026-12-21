@@ -258,7 +258,7 @@ time[data-tip]::after { left: 0; }
 .dots .on i { background: var(--orange); transform: scale(1.2); }
 
 /* ---------- Post (thread layout) ---------- */
-.post { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+.post { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 340px; }
 .row { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; }
 .rail { display: flex; flex-direction: column; align-items: center; }
 .rail .line { flex: 1; width: 2px; margin: 6px 0 2px; background: var(--line); border-radius: 2px; }
@@ -328,6 +328,7 @@ button.title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 
 /* Keyboard selection (j/k) */
 .post, .crow { scroll-margin-top: 72px; }
+.post.sel, .crow.sel { content-visibility: visible; }
 .sel { background: color-mix(in srgb, var(--orange) 7%, var(--panel)); }
 
 /* About page */
@@ -347,7 +348,7 @@ button.title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 .keys kbd { min-width: 30px; padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--soft); font: 12px var(--mono); text-align: center; color: var(--ink); }
 
 /* Compact view: one row per story, cover shrunk to a square thumbnail */
-.crow { display: flex; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.crow { display: flex; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 92px; }
 .crow-body { flex: 1; min-width: 0; }
 .crow-dom { display: block; font: 12px var(--mono); color: var(--mute); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crow-dom:hover { color: var(--orange-ink); }
@@ -438,7 +439,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* Nested replies: indent plus a line per level; indentation stops at d6 (d3 on phones) */
 /* Each top-level comment and its replies sit in their own grey box, like the feed's comment box */
 .threads { padding: 4px 16px 16px; }
-.thread { margin-top: 12px; padding: 12px 14px 4px; border-radius: 16px; background: var(--soft); scroll-margin-top: 130px; }
+.thread { margin-top: 12px; padding: 12px 14px 4px; border-radius: 16px; background: var(--soft); scroll-margin-top: 130px; content-visibility: auto; contain-intrinsic-size: auto 180px; }
+.thread:has(.hl) { content-visibility: visible; }
 .c { padding-bottom: 6px; scroll-margin-top: 130px; }
 .c-head { display: flex; align-items: center; gap: 8px; }
 .c-head .who { font-size: 14px; }

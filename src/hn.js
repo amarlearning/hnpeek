@@ -30,6 +30,23 @@ export const cached = (fn, max, ttl = 120_000) => {
 
 export const item = cached((id) => getJSON(`${FB}/item/${id}.json`), 500, 60_000);
 export const tree = cached((id) => getJSON(`${AL}/items/${id}`), 50, 45_000);
+export const feedIds = cached((feed) => getJSON(`${FB}/${feed}.json`), 10, 45_000);
+
+// Single-request front page via Algolia: 30 stories in 1 HTTP round-trip instead of 1 + 15 Firebase calls.
+export const hitToPost = (h) => ({
+  s: {
+    id: Number(h.objectID),
+    title: h.title,
+    by: h.author,
+    score: h.points ?? 0,
+    descendants: h.num_comments ?? 0,
+    url: h.url || undefined,
+    time: h.created_at_i,
+    text: h.story_text || '',
+    type: h._tags?.includes('job') ? 'job' : 'story',
+  },
+});
+export const frontPage = cached(() => getJSON(`${AL}/search?tags=front_page&hitsPerPage=30`).then((d) => (d.hits || []).map(hitToPost)), 1, 45_000);
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const color = (s) => PALETTE[hash(s) % PALETTE.length];
@@ -66,9 +83,13 @@ export const cleanTitle = (t) => String(t).replace(/^(Show|Ask|Launch) HN:\s*/i,
 
 // Top 2 comments in HN's own order (kids), skipping deleted and dead ones.
 // Cards fetch their own top comments after they appear, so a page waits on the stories only.
-export const topComments = (s) => Promise.all((s.kids || []).slice(0, 4).map(item))
-  .then((cs) => cs.filter((c) => c && !c.deleted && !c.dead && c.text).slice(0, 2))
-  .catch(() => []);
+export const topComments = async (s) => {
+  try {
+    const kids = s.kids || (await item(s.id))?.kids || [];
+    const cs = await Promise.all(kids.slice(0, 4).map(item));
+    return cs.filter((c) => c && !c.deleted && !c.dead && c.text).slice(0, 2);
+  } catch { return []; }
+};
 
 export const fetchPosts = async (ids) =>
   (await Promise.all(ids.map(item))).filter((s) => s && !s.deleted && !s.dead).map((s) => ({ s }));

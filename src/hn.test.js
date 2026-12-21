@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago, cached, item, tree } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago, cached, item, tree, feedIds, hitToPost } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -128,8 +128,42 @@ test('item and tree cache responses with 60s and 45s TTLs', async () => {
     const t2 = await tree(999002);
     assert.notEqual(t2, t1);
     assert.equal(fetches, 4);
+
+    const f1 = await feedIds('topstories');
+    assert.equal(await feedIds('topstories'), f1);
+    assert.equal(fetches, 5);
+
+    now += 46_000; // past 45s for feedIds
+    const f2 = await feedIds('topstories');
+    assert.notEqual(f2, f1);
+    assert.equal(fetches, 6);
   } finally {
     globalThis.fetch = origFetch;
     Date.now = origNow;
   }
+});
+
+test('hitToPost maps Algolia front_page hit to story shape', () => {
+  const { s } = hitToPost({
+    objectID: '12345',
+    title: 'Show HN: Fast',
+    author: 'alice',
+    points: 42,
+    num_comments: 7,
+    url: 'https://example.com',
+    created_at_i: 1700000000,
+    story_text: null,
+    _tags: ['story', 'front_page'],
+  });
+  assert.deepEqual(s, {
+    id: 12345,
+    title: 'Show HN: Fast',
+    by: 'alice',
+    score: 42,
+    descendants: 7,
+    url: 'https://example.com',
+    time: 1700000000,
+    text: '',
+    type: 'story',
+  });
 });

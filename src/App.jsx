@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, FB, getJSON, fetchPosts, tree, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
+import { FEEDS, feedIds, fetchPosts, frontPage, tree, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -15,6 +15,16 @@ const Dissected = lazy(() => import('./components/Dissected.jsx'));
 // Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
 // whenever the reader is within 10 stories of the end.
 const FIRST = 15, NEXT = 20, AHEAD = 10;
+const SWR_MAX = 600_000;
+const readSwr = (k) => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem('swr:' + k) || 'null');
+    return v && Date.now() - v.at < SWR_MAX ? v.posts : null;
+  } catch { return null; }
+};
+const writeSwr = (k, list) => {
+  try { sessionStorage.setItem('swr:' + k, JSON.stringify({ at: Date.now(), posts: list.slice(0, FIRST) })); } catch {}
+};
 
 // index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
 const ThemeToggle = ({ dark, onFlip }) => (
@@ -163,8 +173,9 @@ export default function App() {
     try {
       const page = await fetchPosts(all.slice(from, from + n));
       if (t !== token.current) return;
-      setPosts((p) => [...p, ...page]);
+      setPosts((p) => (from === 0 ? page : [...p, ...page]));
       setShown(from + n);
+      return page;
     } catch {
       if (t === token.current) setError(true);
     } finally {
@@ -174,15 +185,39 @@ export default function App() {
 
   useEffect(() => {
     const t = ++token.current;
-    setIds([]); setPosts([]); setShown(0); setError(false); setLoading(feed !== 'dissected');
+    const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' && retry === 0 ? readSwr(feed) : null;
+    setIds([]); setPosts(swr || []); setShown(0); setError(false); setLoading(feed !== 'dissected' && !swr);
     if (feed === 'dissected') return;
-    (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : getJSON(`${FB}/${feed}.json`))
+    if (feed === 'topstories' && !isSearch(q)) {
+      frontPage('home').then((fp) => {
+        if (t !== token.current) return;
+        if (!fp.length) throw new Error('empty');
+        setPosts(fp);
+        writeSwr(feed, fp);
+        setLoading(false);
+        const seen = new Set(fp.map((p) => p.s.id));
+        feedIds(feed).then((all) => {
+          if (t === token.current && all?.length) setIds(all.filter((id) => !seen.has(id)));
+        }).catch(() => {});
+      }).catch(() => {
+        if (t !== token.current) return;
+        feedIds(feed).then((all) => {
+          if (t !== token.current) return;
+          if (!all?.length) return setLoading(false);
+          setIds(all);
+          busy.current = false;
+          return loadPage(all, 0, t, FIRST).then((p) => p && writeSwr(feed, p));
+        }).catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
+      });
+      return;
+    }
+    (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : feedIds(feed))
       .then((all) => {
         if (t !== token.current) return;
         if (!all?.length) return setLoading(false); // shows the empty state
         setIds(all);
         busy.current = false;
-        return loadPage(all, 0, t, FIRST);
+        return loadPage(all, 0, t, FIRST).then((p) => p && !isSearch(q) && feed !== 'saved' && writeSwr(feed, p));
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);

@@ -56,7 +56,7 @@ export default function Discussion({ id, known, onBack }) {
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
   useEffect(() => {
-    if (!known) item(id).then((s) => setStory(s && !s.deleted && !s.dead ? s : null), () => {});
+    if (!known || !known.kids) item(id).then((s) => (s && !s.deleted && !s.dead ? setStory(s) : !known && setStory(null)), () => {});
     window.scrollTo(0, 0);
   }, [id]);
 
