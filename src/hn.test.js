@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, BLANK, ago, cached, item, tree } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -54,4 +54,82 @@ test('ago shortens old ages to months and years', () => {
   assert.equal(ago(now - 12 * day, now), '12d');
   assert.equal(ago(now - 120 * day, now), '3mo');
   assert.equal(ago(now - 5386 * day, now), '14y');
+});
+
+test('cached deduplicates in-flight calls, evicts on error, and enforces max/ttl', async () => {
+  let calls = 0;
+  let now = 1000;
+  const origNow = Date.now;
+  Date.now = () => now;
+  try {
+    const fn = cached(async (k) => {
+      calls++;
+      if (k === 'fail' && calls === 1) throw new Error('boom');
+      return `${k}:${calls}`;
+    }, 2, 100);
+
+    // Concurrent calls share one in-flight promise
+    const [a1, a2] = await Promise.all([fn('a'), fn('a')]);
+    assert.equal(a1, 'a:1');
+    assert.equal(a2, 'a:1');
+    assert.equal(calls, 1);
+
+    // Expired entry re-fetches
+    now += 150;
+    assert.equal(await fn('a'), 'a:2');
+    assert.equal(calls, 2);
+
+    // Max size (2) evicts oldest ('a') when 'b' and 'c' are added
+    assert.equal(await fn('b'), 'b:3');
+    assert.equal(await fn('c'), 'c:4');
+    assert.equal(await fn('a'), 'a:5');
+    assert.equal(calls, 5);
+
+    // Rejected promise is evicted immediately so retry hits fn again
+    calls = 0;
+    await assert.rejects(() => fn('fail'), /boom/);
+    assert.equal(await fn('fail'), 'fail:2');
+    assert.equal(calls, 2);
+  } finally {
+    Date.now = origNow;
+  }
+});
+
+test('item and tree cache responses with 60s and 45s TTLs', async () => {
+  const origFetch = globalThis.fetch;
+  let fetches = 0;
+  let now = 10_000;
+  const origNow = Date.now;
+  Date.now = () => now;
+  globalThis.fetch = async (url) => {
+    fetches++;
+    return { ok: true, json: async () => ({ url, fetches }) };
+  };
+  try {
+    const i1 = await item(999001);
+    const i2 = await item(999001);
+    assert.equal(i1, i2);
+    assert.equal(fetches, 1);
+
+    now += 50_000; // still within 60s for item
+    assert.equal(await item(999001), i1);
+    assert.equal(fetches, 1);
+
+    now += 15_000; // past 60s for item
+    const i3 = await item(999001);
+    assert.notEqual(i3, i1);
+    assert.equal(fetches, 2);
+
+    const t1 = await tree(999002);
+    assert.equal(await tree(999002), t1);
+    assert.equal(fetches, 3);
+
+    now += 46_000; // past 45s for tree
+    const t2 = await tree(999002);
+    assert.notEqual(t2, t1);
+    assert.equal(fetches, 4);
+  } finally {
+    globalThis.fetch = origFetch;
+    Date.now = origNow;
+  }
 });

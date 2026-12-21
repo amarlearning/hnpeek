@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, FB, getJSON, fetchPosts, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
+import { FEEDS, FB, getJSON, fetchPosts, tree, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar from './components/InstallBar.jsx';
 
-const Discussion = lazy(() => import('./components/Discussion.jsx'));
+const loadDiscussion = () => import('./components/Discussion.jsx');
+const Discussion = lazy(loadDiscussion);
 const About = lazy(() => import('./components/About.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const Rewind = lazy(() => import('./components/Rewind.jsx'));
@@ -106,7 +107,7 @@ export default function App() {
     history.pushState({ fromFeed: true }, '', path);
     setOpenId(page);
   };
-  const openThread = (id, focus) => { markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
+  const openThread = (id, focus) => { loadDiscussion(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
@@ -211,6 +212,17 @@ export default function App() {
   }, []);
   useEffect(() => { if (online && error) tryAgain(); }, [online]);
 
+  // Warm the Discussion chunk on hover/focus/j-k (free, no API call), and start tree() on pointerdown or direct /item/<id> load.
+  useEffect(() => { if (typeof openId === 'number') tree(openId).catch(() => {}); }, []);
+  const prefetch = (id, eager) => {
+    const c = navigator.connection;
+    if (c?.saveData || /2g/.test(c?.effectiveType || '')) return;
+    loadDiscussion();
+    if (eager && id != null) tree(id).catch(() => {});
+  };
+  const selId = openId === null && sel >= 0 ? visible[sel]?.s.id : null;
+  useEffect(() => { if (selId) prefetch(selId, false); }, [selId]);
+
   const stories = posts.map((p) => p.s);
   const searching = isSearch(q);
   return (
@@ -275,8 +287,8 @@ export default function App() {
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>}
         {visible.map(({ s }, i) => compact
-          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
-          : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
+          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
+          : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
         {loading && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>

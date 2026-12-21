@@ -13,8 +13,23 @@ export const FEEDS = [
 const PALETTE = ['#3A44A6', '#1F1F1D', '#1F6B47', '#9A3B22', '#5E3A78', '#1C5A69', '#7A5A12', '#2D4F8E', '#8A2F4F', '#3F5A2A'];
 
 export const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
-export const item = (id) => getJSON(`${FB}/item/${id}.json`);
-export const tree = (id) => getJSON(`${AL}/items/${id}`);
+
+// In-memory TTL cache for in-flight and recent responses; failures evict so retries hit the network.
+export const cached = (fn, max, ttl = 120_000) => {
+  const m = new Map();
+  return (key) => {
+    const hit = m.get(key);
+    if (hit && Date.now() - hit.at < ttl) return hit.p;
+    m.delete(key);
+    if (m.size >= max) m.delete(m.keys().next().value);
+    const p = fn(key).catch((e) => { if (m.get(key)?.p === p) m.delete(key); throw e; });
+    m.set(key, { at: Date.now(), p });
+    return p;
+  };
+};
+
+export const item = cached((id) => getJSON(`${FB}/item/${id}.json`), 500, 60_000);
+export const tree = cached((id) => getJSON(`${AL}/items/${id}`), 50, 45_000);
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const color = (s) => PALETTE[hash(s) % PALETTE.length];

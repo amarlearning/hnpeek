@@ -68,11 +68,12 @@ const Save = ({ m, className }) => (
 const readOnLink = (url, onRead) => (e) => { const a = e.target.closest('a'); if (url && a && a.href === new URL(url).href) onRead(); };
 
 // m: { saved, onSave, read, dot, onRead } from App.
-export function CompactPost({ s, m, onOpen, onHide, sel }) {
+export function CompactPost({ s, m, onOpen, onHide, onPrefetch, sel }) {
   const n = s.descendants ?? 0;
   const url = httpUrl(s.url);
   return (
-    <article className={sel ? 'crow sel' : 'crow'} onClickCapture={readOnLink(url, m.onRead)}>
+    <article className={sel ? 'crow sel' : 'crow'} onClickCapture={readOnLink(url, m.onRead)}
+      onMouseEnter={() => onPrefetch?.(s.id, false)} onFocus={() => onPrefetch?.(s.id, false)} onPointerDown={() => onPrefetch?.(s.id, true)}>
       <div className="crow-body">
         <div className="crow-top">
           {url && <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
@@ -96,7 +97,7 @@ export const Ago = ({ t, className }) => <time className={className} dateTime={n
 
 // Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
-export default function Post({ s, m, onOpen, onHide, sel }) {
+export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
   const n = s.descendants ?? 0;
   const [top, setTop] = useState([]);
   useEffect(() => {
@@ -106,7 +107,8 @@ export default function Post({ s, m, onOpen, onHide, sel }) {
   }, [s.id]);
   const url = httpUrl(s.url);
   return (
-    <article className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}>
+    <article className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}
+      onMouseEnter={() => onPrefetch?.(s.id, false)} onFocus={() => onPrefetch?.(s.id, false)} onPointerDown={() => onPrefetch?.(s.id, true)}>
       <div className="rail"><Avatar name={s.by} /></div>
       <div>
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
