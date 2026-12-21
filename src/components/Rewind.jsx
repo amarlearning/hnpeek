@@ -38,24 +38,29 @@ const Gem = ({ p, n, open }) => (
   </li>
 );
 
-// A prediction: where it was said, then a strip to the year it was settled (so you see how long it took).
+// A prediction: what was said on top; then a tinted band with the strip to the year it was settled,
+// a one-line outcome and its source (the longer sourced note is `evidence` in the data).
 const Pick = ({ p, open }) => {
   const [v, label] = VERDICT[p.verdict];
   return (
     <li className="ar">
-      <div className="ar-meta">{p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
-      <blockquote className="ar-q">{p.quote}</blockquote>
-      <div className={`ar-span ${v}`}>
-        <span>{p.year}</span>
-        <i className="ar-dot" />
-        <i className="ar-line"><b>{p.settled - p.year} yrs</b></i>
-        <i className="ar-dot end" />
-        <span className="ar-end">{p.settled} · {label}</span>
+      <div className="ar-then">
+        <blockquote className="gem-q">{p.quote}</blockquote>
+        <div className="ar-by">{p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>“{p.thread}”</button></div>
       </div>
-      <p className="ar-out">
-        {p.outcome}{' '}
-        {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
-      </p>
+      <div className="ar-now">
+        <div className={`ar-span ${v}`}>
+          <span>{p.year}</span>
+          <i className="ar-dot" />
+          <i className="ar-line"><b>{p.settled - p.year} yrs</b></i>
+          <i className="ar-dot end" />
+          <span className="ar-end">{p.settled} · {label}</span>
+        </div>
+        <p className="ar-out">
+          {p.outcome}{' '}
+          {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
+        </p>
+      </div>
     </li>
   );
 };

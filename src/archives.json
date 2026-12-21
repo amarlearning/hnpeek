@@ -110,14 +110,16 @@
    "by": "ergo98",
    "quote": "RIM cannot continue on their current arc. They will be dead in a matter of years.",
    "verdict": "came true",
-   "outcome": "BlackBerry stopped designing its own phones in September 2016; partners built BlackBerry-branded Android phones after that.",
+   "outcome": "BlackBerry stopped designing its own phones in 2016.",
    "sources": [
     {
-     "label": "CS Monitor, 2016",
+     "label": "CS Monitor",
      "url": "https://csmonitor.com/Technology/2016/0928/Why-BlackBerry-will-stop-making-its-own-phones"
     }
    ],
-   "settled": 2016
+   "settled": 2016,
+   "evidence": "BlackBerry stopped designing its own phones in September 2016; partners built BlackBerry-branded Android phones after that.",
+   "thread": "RIM Must Switch To Android Now"
   },
   {
    "id": 3199176,
@@ -127,14 +129,16 @@
    "by": "Roybatty",
    "quote": "Kotlin will take over Java.  That is fact.  Mark my words on 11/05/2011.",
    "verdict": "partly",
-   "outcome": "On Android, yes: Google made Android development Kotlin-first in 2019. Elsewhere Java is still widely used.",
+   "outcome": "On Android, yes: Google went Kotlin-first in 2019. Java lives on elsewhere.",
    "sources": [
     {
-     "label": "Android Developers Blog, 2019",
+     "label": "Android Developers",
      "url": "https://android-developers.googleblog.com/2019/05/google-io-2019-empowering-developers-to-build-experiences-on-Android-Play.html"
     }
    ],
-   "settled": 2019
+   "settled": 2019,
+   "evidence": "On Android, yes: Google made Android development Kotlin-first in 2019. Elsewhere Java is still widely used.",
+   "thread": "Eclipse launches new language to cut down Java boilerplate"
   },
   {
    "id": 8741880,
@@ -144,14 +148,16 @@
    "by": "dragonwriter",
    "quote": "Rust will replace C in some new development that would have been done in C had Rust not existed, and some existing projects may switch from C to Rust (presumably, by components, rather than as big bang conversions.)",
    "verdict": "came true",
-   "outcome": "Rust support was merged into the Linux kernel in version 6.1 (2022), added piece by piece rather than as a rewrite.",
+   "outcome": "Rust support landed in the Linux kernel, piece by piece.",
    "sources": [
     {
-     "label": "Phoronix, 2022",
+     "label": "Phoronix",
      "url": "https://www.phoronix.com/news/Rust-Is-Merged-Linux-6.1"
     }
    ],
-   "settled": 2022
+   "settled": 2022,
+   "evidence": "Rust support was merged into the Linux kernel in version 6.1 (2022), added piece by piece rather than as a rewrite.",
+   "thread": "Rust 1.0: Scheduling the trains"
   },
   {
    "id": 7923905,
@@ -161,18 +167,20 @@
    "by": "gilgoomesh",
    "quote": "My prediction: a release of Firefox with Servo code is 2 years away or more",
    "verdict": "came true",
-   "outcome": "Firefox 57 (November 2017) shipped Stylo, the first major Servo component, about three and a half years later.",
+   "outcome": "Firefox 57 shipped Servo's CSS engine in 2017.",
    "sources": [
     {
-     "label": "MDN: Firefox 57",
+     "label": "MDN",
      "url": "https://developer.mozilla.org/Firefox/Releases/57"
     },
     {
-     "label": "Rust blog, 2017",
+     "label": "Rust blog",
      "url": "https://blog.rust-lang.org/2017/11/14/Fearless-Concurrency-In-Firefox-Quantum/"
     }
    ],
-   "settled": 2017
+   "settled": 2017,
+   "evidence": "Firefox 57 (November 2017) shipped Stylo, the first major Servo component, about three and a half years later.",
+   "thread": "Servo – Render in parallel"
   },
   {
    "id": 9948736,
@@ -182,14 +190,16 @@
    "by": "deckiedan",
    "quote": "I reckon in 5 years time python3 should be the default install, with 2.7 as the legacy extra package for people who need it.",
    "verdict": "came true",
-   "outcome": "Python 2 reached end of life in January 2020, and Ubuntu 20.04 shipped with Python 3 only; Python 2 became an optional package.",
+   "outcome": "Python 2 reached end of life; Ubuntu 20.04 ships Python 3 only.",
    "sources": [
     {
-     "label": "Phoronix, 2020",
+     "label": "Phoronix",
      "url": "https://www.phoronix.com/news/Python-2-EOL-Ubuntu-20.04"
     }
    ],
-   "settled": 2020
+   "settled": 2020,
+   "evidence": "Python 2 reached end of life in January 2020, and Ubuntu 20.04 shipped with Python 3 only; Python 2 became an optional package.",
+   "thread": "Why Debian returned to FFmpeg"
   },
   {
    "id": 9430447,
@@ -199,14 +209,16 @@
    "by": "adventured",
    "quote": "AWS is eventually going to be a $30 billion sales business",
    "verdict": "came true",
-   "outcome": "AWS sales were $90.8 billion in 2023. It was never spun off, which the same comment also expected.",
+   "outcome": "AWS sales reached $90.8 billion in 2023.",
    "sources": [
     {
-     "label": "Amazon Q4 2023 results",
+     "label": "Amazon results",
      "url": "https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx"
     }
    ],
-   "settled": 2023
+   "settled": 2023,
+   "evidence": "AWS sales were $90.8 billion in 2023. It was never spun off, which the same comment also expected.",
+   "thread": "Amazon finally discloses cloud sales"
   },
   {
    "id": 8604296,
@@ -216,14 +228,16 @@
    "by": "jpatokal",
    "quote": "I'd be fairly astonished if they're available for sale to the general public by 2020.",
    "verdict": "came true",
-   "outcome": "No fully self-driving car was for sale in 2020. Waymo opened fully driverless rides to the public in Phoenix in October 2020, as a taxi service.",
+   "outcome": "No self-driving car was for sale; Waymo launched driverless rides as a taxi service.",
    "sources": [
     {
-     "label": "Waymo blog, 2020",
+     "label": "Waymo",
      "url": "https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/"
     }
    ],
-   "settled": 2020
+   "settled": 2020,
+   "evidence": "No fully self-driving car was for sale in 2020. Waymo opened fully driverless rides to the public in Phoenix in October 2020, as a taxi service.",
+   "thread": "Larry Page is making huge bets"
   },
   {
    "id": 896570,
@@ -233,14 +247,16 @@
    "by": "va_coder",
    "quote": "I predict the new data stores like Redis, CouchDb and MongoDb will soon replace MySql as the default standard for new development.",
    "verdict": "didn't happen",
-   "outcome": "SQL kept its place: in the 2024 Stack Overflow survey PostgreSQL (49%) and MySQL (40%) were the most used databases.",
+   "outcome": "Postgres and MySQL are still the most used databases.",
    "sources": [
     {
-     "label": "Stack Overflow survey 2024",
+     "label": "Stack Overflow",
      "url": "https://survey.stackoverflow.co/2024/"
     }
    ],
-   "settled": 2024
+   "settled": 2024,
+   "evidence": "SQL kept its place: in the 2024 Stack Overflow survey PostgreSQL (49%) and MySQL (40%) were the most used databases.",
+   "thread": "Open Letter Wars"
   },
   {
    "id": 9870529,
@@ -250,14 +266,16 @@
    "by": "informatimago",
    "quote": "with WebAssembly, javascript will be all but dead (ie. legacy) in 5 years.",
    "verdict": "didn't happen",
-   "outcome": "WebAssembly shipped in every major browser, alongside JavaScript rather than instead of it. JavaScript was still the most used language in the 2024 Stack Overflow survey (62%).",
+   "outcome": "WebAssembly arrived alongside JavaScript, which is still the most used language.",
    "sources": [
     {
-     "label": "Stack Overflow survey 2024",
+     "label": "Stack Overflow",
      "url": "https://survey.stackoverflow.co/2024/"
     }
    ],
-   "settled": 2020
+   "settled": 2020,
+   "evidence": "WebAssembly shipped in every major browser, alongside JavaScript rather than instead of it. JavaScript was still the most used language in the 2024 Stack Overflow survey (62%).",
+   "thread": "Programming Languages Every Programmer Should Learn"
   },
   {
    "id": 8720554,
@@ -267,14 +285,16 @@
    "by": "xp84",
    "quote": "I think there is a nearly 100% chance that by, say, 3-5 years from now, Apple will prevent installing software from sources other than MAS.",
    "verdict": "didn't happen",
-   "outcome": "Macs still run apps from outside the Mac App Store; Apple's Gatekeeper checks them for an identified developer instead.",
+   "outcome": "Macs still run apps from outside the App Store.",
    "sources": [
     {
      "label": "Apple Support",
      "url": "https://support.apple.com/102445"
     }
    ],
-   "settled": 2019
+   "settled": 2019,
+   "evidence": "Macs still run apps from outside the Mac App Store; Apple's Gatekeeper checks them for an identified developer instead.",
+   "thread": "At Apple’s request, we removed “Send”"
   }
  ]
 }
