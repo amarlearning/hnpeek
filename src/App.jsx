@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDS, FB, getJSON, fetchPosts, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
-import Discussion from './components/Discussion.jsx';
-import About from './components/About.jsx';
-import Settings from './components/Settings.jsx';
 import Search from './components/Search.jsx';
-import Rewind from './components/Rewind.jsx';
-import Dissected, { AiBadge } from './components/Dissected.jsx';
 import InstallBar from './components/InstallBar.jsx';
+
+const Discussion = lazy(() => import('./components/Discussion.jsx'));
+const About = lazy(() => import('./components/About.jsx'));
+const Settings = lazy(() => import('./components/Settings.jsx'));
+const Rewind = lazy(() => import('./components/Rewind.jsx'));
+const Dissected = lazy(() => import('./components/Dissected.jsx'));
 
 // Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
 // whenever the reader is within 10 stories of the end.
@@ -272,7 +273,7 @@ export default function App() {
 
       <InstallBar />
       <main className="panel" aria-live="polite" hidden={openId !== null}>
-        {feed === 'dissected' && <Dissected onOpen={openThread} />}
+        {feed === 'dissected' && <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>}
         {visible.map(({ s }, i) => compact
           ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />
           : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} />)}
@@ -301,17 +302,21 @@ export default function App() {
         </div>
       )}
 
-      {openId === 'about' && <main className="panel"><About onBack={closeThread} /></main>}
-      {openId === 'rewind' && <main className="panel"><Rewind onBack={closeThread} onOpen={openThread} read={read} /></main>}
+      {openId === 'about' && <main className="panel"><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></main>}
+      {openId === 'rewind' && <main className="panel"><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></main>}
       {openId === 'settings' && (
         <main className="panel">
-          <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+          <Suspense fallback={<Skel kind="op" />}>
+            <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+          </Suspense>
         </main>
       )}
 
       {typeof openId === 'number' && (
         <main className="panel wide">
-          <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
+          <Suspense fallback={<Skel kind="op" />}>
+            <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
+          </Suspense>
         </main>
       )}
     </>

@@ -3,8 +3,6 @@ import { BEST_TOP } from '../dissected.js';
 import { getJSON, item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT, State, Skel } from './ui.jsx';
 
-export const AiBadge = () => <span className="ai" title="Written by AI">AI</span>;
-
 const PREV = 'M15 6l-6 6 6 6';
 const NEXT = 'M9 6l6 6-6 6';
 
