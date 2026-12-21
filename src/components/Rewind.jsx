@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
-import { Icon, BACK } from './ui.jsx';
+import { Icon, BACK, BUBBLE, SOURCE } from './ui.jsx';
 import { Title } from './Post.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
@@ -35,15 +35,21 @@ const Pick = ({ p, open }) => {
       {p.why && <p className="ar-why">{p.why}</p>}
       <blockquote className="ar-q">{p.quote}</blockquote>
       {p.verdict && (
-        <p className="ar-out">
-          <span className={`ar-v ${v}`}>{label}</span>
-          {p.outcome}{' '}
-          {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
-        </p>
+        <div className="ar-out">
+          <div className="ar-out-head">
+            <span className="ar-out-kicker">Verdict</span>
+            <span className={`ar-v ${v}`}>{label}</span>
+          </div>
+          <p>{p.outcome}</p>
+        </div>
       )}
-      <div className="ar-foot">
-        <button type="button" onClick={() => open(p.story, p.id)}>Read it in the thread</button>
-        <a href={`https://news.ycombinator.com/item?id=${p.id}`} target="_blank" rel="noopener">On HN ↗</a>
+      <div className={`ar-foot ${p.verdict ? 'has-source' : ''}`}>
+        {p.verdict && <div className="ar-source"><Icon d={SOURCE} /><span>Source:</span>{p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}</div>}
+        <button type="button" className={p.verdict ? 'ar-thread' : undefined} onClick={() => open(p.story, p.id)}>
+          {p.verdict && <Icon d={BUBBLE} />}
+          Read it in the thread
+          {p.verdict && <span aria-hidden="true">→</span>}
+        </button>
       </div>
     </li>
   );

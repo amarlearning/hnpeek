@@ -3,6 +3,7 @@ import { color } from '../hn.js';
 // One hand-drawn set: 24px grid, 1.7 stroke, round joins.
 export const UP = 'M12 3.5 20 12h-4.5v7.5h-7V12H4z';
 export const BUBBLE = 'M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0 0 4.1 1.1z';
+export const SOURCE = 'M5 19V9M12 19V5M19 19v-8';
 export const SHARE = 'M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z';
 export const SUN = 'M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z';
 export const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
