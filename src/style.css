@@ -82,10 +82,12 @@ h1, h2, h3, p { margin: 0; }
 .tool.rewind:hover, .tool.rewind[aria-current='page'] { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
 .tm-head { padding: 14px 24px 16px; border-bottom: 1px solid var(--line); }
 .tm-head p { margin: 0 0 12px; color: var(--ink-2); line-height: 1.55; max-width: 60ch; }
-.rw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.rw-tabs a { height: 32px; display: inline-flex; align-items: center; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 560; color: var(--ink-2); text-decoration: none; transition: all .15s; }
-.rw-tabs a:hover { border-color: var(--orange); color: var(--orange-ink); }
-.rw-tabs a[aria-current] { background: var(--orange); border-color: var(--orange); color: #fff; }
+.rw-tabs { display: flex; gap: 2px; margin-bottom: 12px; padding: 3px; border-radius: 12px; background: var(--soft); }
+.rw-tabs a { position: relative; flex: 1; min-width: 0; height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+.rw-tabs a span { font: 11px var(--mono); color: var(--mute); }
+.rw-tabs a:hover { color: var(--ink); }
+.rw-tabs a[aria-current] { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.rw-tabs a[aria-current]::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 2px; border-radius: 2px; background: var(--orange); }
 .ar-list { margin: 0; padding: 12px 24px 28px; list-style: none; display: grid; gap: 12px; }
 .ar { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; }
 .ar-meta { font: 12px var(--mono); color: var(--mute); line-height: 1.5; }
@@ -492,6 +494,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tm-head { padding: 12px 16px 14px; }
   .tm-list { padding: 0 16px 24px; }
   .ar-list { padding: 10px 12px 24px; }
+  .rw-tabs a { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
+  .rw-tabs a span { display: none; }
   .tm-item { grid-template-columns: 1fr; gap: 2px; }
   .tm-year h2 { font-size: 28px; }
 }

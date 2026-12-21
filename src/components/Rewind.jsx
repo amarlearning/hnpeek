@@ -22,6 +22,7 @@ const TABS = [
   ['gems', 'Forgotten gems', 'Old comments still worth reading: people who knew a subject explaining it in a few paragraphs. Picked by hand; every quote is word for word.'],
   ['predictions', 'Predictions', 'What commenters said would happen, and how it turned out. Picked by hand; every outcome links to its source.'],
 ];
+const COUNT = { '': STORIES.length, gems: GEMS.length, predictions: PREDICTIONS.length };
 const tabOf = () => location.pathname.split('/')[2] || '';
 const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
 
@@ -71,7 +72,7 @@ export default function Rewind({ onBack, onOpen, read }) {
       </div>
       <div className="tm-head">
         <nav className="rw-tabs" aria-label="HN Rewind sections">
-          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}</a>)}
+          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}<span>{COUNT[k]}</span></a>)}
         </nav>
         <p>{TABS.find(([k]) => k === tab)[2]}</p>
         {tab === '' && (
