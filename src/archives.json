@@ -7,7 +7,8 @@
    "year": 2016,
    "by": "jjguy",
    "why": "Why rewriting your own TCP stack looks smart for a year, then doesn't.",
-   "quote": "Then the bug reports started to roll in.  Our clean implementations started to get cluttered with nuances in the spec we didn't appreciate."
+   "quote": "Then the bug reports started to roll in.  Our clean implementations started to get cluttered with nuances in the spec we didn't appreciate.",
+   "topic": "Networking"
   },
   {
    "id": 14734171,
@@ -16,7 +17,8 @@
    "year": 2017,
    "by": "titzer",
    "why": "A Chrome engineer on why big C++ codebases take so long to build.",
-   "quote": "A debug build of V8, which is just a small subsystem of Chrome, will generate about 1.4GB of .o files which link to a 75MB .so file and 1.2MB startup executable--that's a 18x blowup."
+   "quote": "A debug build of V8, which is just a small subsystem of Chrome, will generate about 1.4GB of .o files which link to a 75MB .so file and 1.2MB startup executable--that's a 18x blowup.",
+   "topic": "Build systems"
   },
   {
    "id": 12248255,
@@ -25,7 +27,8 @@
    "year": 2016,
    "by": "rdtsc",
    "why": "Backpressure explained with a real outage: one missing acknowledgement, 120GB of memory.",
-   "quote": "The simple solution was just to switch a gen_server:cast with a gen_server:call i.e. make the receiver acknowledge, and the sender wait for acknowledge before sending another message."
+   "quote": "The simple solution was just to switch a gen_server:cast with a gen_server:call i.e. make the receiver acknowledge, and the sender wait for acknowledge before sending another message.",
+   "topic": "Distributed systems"
   },
   {
    "id": 11817387,
@@ -34,7 +37,8 @@
    "year": 2016,
    "by": "bcantrill",
    "why": "Why storage takes years in production before anyone should trust it.",
-   "quote": "this is such a hard, nasty problem with so many dark, hidden and dire failure modes, that it takes years of running in production to get these systems to the level of reliability and operability that the data path demands."
+   "quote": "this is such a hard, nasty problem with so many dark, hidden and dire failure modes, that it takes years of running in production to get these systems to the level of reliability and operability that the data path demands.",
+   "topic": "Storage"
   },
   {
    "id": 8632382,
@@ -43,7 +47,8 @@
    "year": 2014,
    "by": "jandrewrogers",
    "why": "In-memory databases versus a disk database with a good I/O scheduler.",
-   "quote": "In-memory databases offer few advantages over a disk-backed database with a properly designed I/O scheduler."
+   "quote": "In-memory databases offer few advantages over a disk-backed database with a properly designed I/O scheduler.",
+   "topic": "Databases"
   },
   {
    "id": 14550982,
@@ -52,7 +57,8 @@
    "year": 2017,
    "by": "rusanu",
    "why": "Files or database blobs? Jim Gray's rule of thumb, and what SSDs changed.",
-   "quote": "if objects are larger than one megabyte on average, NTFS has a clear advantage over SQL Server. If the objects are under 256 kilobytes, the database has a clear advantage."
+   "quote": "if objects are larger than one megabyte on average, NTFS has a clear advantage over SQL Server. If the objects are under 256 kilobytes, the database has a clear advantage.",
+   "topic": "Databases"
   },
   {
    "id": 12249785,
@@ -61,7 +67,8 @@
    "year": 2016,
    "by": "Animats",
    "why": "Tandem computers had distributed, fault-tolerant systems in the 1980s. How they worked.",
-   "quote": "Tandem was running an average system uptime of about 10 years across their installed base, with the main cause of failure being human errors during hardware maintenance."
+   "quote": "Tandem was running an average system uptime of about 10 years across their installed base, with the main cause of failure being human errors during hardware maintenance.",
+   "topic": "Computer history"
   },
   {
    "id": 9488184,
@@ -70,7 +77,8 @@
    "year": 2015,
    "by": "bkanber",
    "why": "How to look after a laptop battery, years before phones added an 80% charge limit.",
-   "quote": "Roughly 70% SOC is where a battery is happiest, but the whole range of ~30-80% is pretty happy for a li ion cell."
+   "quote": "Roughly 70% SOC is where a battery is happiest, but the whole range of ~30-80% is pretty happy for a li ion cell.",
+   "topic": "Hardware"
   },
   {
    "id": 2474321,
@@ -79,7 +87,8 @@
    "year": 2011,
    "by": "barrkel",
    "why": "What garbage collection really buys you: code you can compose freely.",
-   "quote": "What GC really gives you, though, is the freedom to write code in a functional and referentially transparent way."
+   "quote": "What GC really gives you, though, is the freedom to write code in a functional and referentially transparent way.",
+   "topic": "Languages"
   },
   {
    "id": 11935094,
@@ -88,7 +97,8 @@
    "year": 2016,
    "by": "SwellJoe",
    "why": "Why swapping in a bigger database can make a small job slower.",
-   "quote": "Somehow they didn't grasp that /etc/passwd fits entirely in memory"
+   "quote": "Somehow they didn't grasp that /etc/passwd fits entirely in memory",
+   "topic": "Databases"
   }
  ],
  "predictions": [

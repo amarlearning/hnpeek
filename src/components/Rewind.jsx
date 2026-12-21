@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
-import { Icon, BACK, BUBBLE, SOURCE } from './ui.jsx';
+import { Icon, BACK } from './ui.jsx';
 import { Title } from './Post.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
@@ -26,36 +26,36 @@ const COUNT = { '': STORIES.length, gems: GEMS.length, predictions: PREDICTIONS.
 const tabOf = () => location.pathname.split('/')[2] || '';
 const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
 
-// One picked comment: where it was said, why it matters (gems) or how it turned out (predictions).
+// A forgotten gem: numbered like a reading list, the comment's own words as the hero.
+const Gem = ({ p, n, open }) => (
+  <li className="gem">
+    <div className="gem-top"><span className="gem-n">{String(n).padStart(2, '0')}</span><span className="gem-tag">{p.topic}</span></div>
+    <blockquote className="gem-q">{p.quote}</blockquote>
+    <div className="gem-foot">
+      <span>{p.by} · {p.year} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></span>
+      <button type="button" className="gem-go" onClick={() => open(p.story, p.id)}>Read the thread →</button>
+    </div>
+  </li>
+);
+
+// A prediction: where it was said, then a strip to the year it was settled (so you see how long it took).
 const Pick = ({ p, open }) => {
-  const [v, label] = VERDICT[p.verdict] || [];
+  const [v, label] = VERDICT[p.verdict];
   return (
     <li className="ar">
-      <div className="ar-meta">{!p.verdict && `${p.year} · `}{p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
-      {p.why && <p className="ar-why">{p.why}</p>}
+      <div className="ar-meta">{p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
       <blockquote className="ar-q">{p.quote}</blockquote>
-      {p.verdict && (
-        <>
-          {/* said → settled, so the reader sees how long it took */}
-          <div className={`ar-span ${v}`}>
-            <span>{p.year}</span>
-            <i className="ar-dot" />
-            <i className="ar-line"><b>{p.settled - p.year} yrs</b></i>
-            <i className="ar-dot end" />
-            <span className="ar-end">{p.settled} · {label}</span>
-          </div>
-          <p className="ar-out">
-            {p.outcome}{' '}
-            {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
-          </p>
-        </>
-      )}
-      {!p.verdict && (
-        <button type="button" className="ar-link" onClick={() => open(p.story, p.id)}>
-          <Icon d={BUBBLE} />
-          Read it in the thread
-        </button>
-      )}
+      <div className={`ar-span ${v}`}>
+        <span>{p.year}</span>
+        <i className="ar-dot" />
+        <i className="ar-line"><b>{p.settled - p.year} yrs</b></i>
+        <i className="ar-dot end" />
+        <span className="ar-end">{p.settled} · {label}</span>
+      </div>
+      <p className="ar-out">
+        {p.outcome}{' '}
+        {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
+      </p>
     </li>
   );
 };
@@ -121,7 +121,9 @@ export default function Rewind({ onBack, onOpen, read }) {
         </ol>
       ) : (
         <ol className="ar-list">
-          {(tab === 'gems' ? GEMS : PREDICTIONS).map((p) => <Pick key={p.id} p={p} open={open} />)}
+          {tab === 'gems'
+            ? GEMS.map((p, i) => <Gem key={p.id} p={p} n={i + 1} open={open} />)
+            : PREDICTIONS.map((p) => <Pick key={p.id} p={p} open={open} />)}
         </ol>
       )}
     </section>

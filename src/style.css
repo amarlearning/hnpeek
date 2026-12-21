@@ -92,8 +92,17 @@ h1, h2, h3, p { margin: 0; }
 .ar-meta { font: 12px var(--mono); color: var(--mute); line-height: 1.5; }
 .ar-meta button { font: inherit; color: var(--ink-2); text-align: left; }
 .ar-meta button:hover { color: var(--orange-ink); text-decoration: underline; }
-.ar-why { margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
 .ar-q { margin: 10px 0 0; padding: 2px 0 2px 12px; border-left: 2px solid var(--orange); color: var(--ink-2); line-height: 1.55; font-size: 14px; }
+.gem { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; }
+.gem-top { display: flex; align-items: center; gap: 10px; }
+.gem-n { font: 13px var(--mono); color: var(--orange-ink); }
+.gem-tag { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 560; color: var(--orange-ink); background: color-mix(in srgb, var(--orange) 12%, transparent); }
+.gem-q { margin: 10px 0 12px; font-size: 18px; font-weight: 500; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.gem-q::before { content: '“'; margin-right: 2px; color: var(--orange); font-size: 1.5em; line-height: 0; vertical-align: -.32em; }
+.gem-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--mute); }
+.gem-foot span button { font: inherit; color: var(--ink-2); text-align: left; }
+.gem-foot span button:hover { color: var(--orange-ink); text-decoration: underline; }
+.gem-go { flex: none; font-size: 13px; font-weight: 600; color: var(--orange-ink); }
 .ar-span { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font: 12px var(--mono); color: var(--mute); }
 .ar-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--orange); background: var(--panel); }
 .ar-dot.end { background: var(--orange); }
@@ -104,8 +113,6 @@ h1, h2, h3, p { margin: 0; }
 .ar-span.no .ar-end { color: var(--mute); }
 .ar-out { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 .ar-out a { margin-left: 4px; color: var(--orange-ink); }
-.ar-link { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--orange-ink); }
-.ar-link .ico { width: 17px; height: 17px; }
 .c.hl > .text { margin-inline: -8px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 11%, transparent); }
 .tm-years { display: flex; flex-wrap: wrap; gap: 6px; }
 .tm-years button { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: all .15s; }
@@ -497,6 +504,9 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tm-list { padding: 0 16px 24px; }
   .ar-list { padding: 12px 12px 24px; gap: 10px; }
   .ar { padding: 10px 12px 12px; }
+  .gem { padding: 14px; }
+  .gem-q { font-size: 16px; }
+  .gem-foot { flex-direction: column; gap: 8px; }
   .rw-tabs a { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
   .rw-tabs a span { display: none; }
   .tm-item { grid-template-columns: 1fr; gap: 2px; }
