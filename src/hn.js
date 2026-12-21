@@ -61,21 +61,62 @@ export const when = (t) => new Date(t * 1000).toLocaleString(undefined, { dateSt
 export const plain = (html) => new DOMParser().parseFromString(String(html ?? '').replace(/<p>/g, ' '), 'text/html').body.textContent;
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// HN comment HTML -> safe HTML: only p, i, pre, code and http(s) links survive.
+// Shorten bare URLs into readable domain/path chips ("worrydream.com/refs/Licklider…").
+const shortUrl = (u) => {
+  try {
+    const x = new URL(u);
+    const host = x.hostname.replace(/^www\./, '');
+    const path = (x.pathname === '/' ? '' : x.pathname) + x.search;
+    const full = host + path;
+    return full.length > 38 ? full.slice(0, 37) + '…' : full;
+  } catch { return u; }
+};
+
+// HN comment HTML -> safe HTML: only p, blockquote.q, i, pre, code and http(s) links survive.
+// Turns HN's ">quoted" lines into styled blockquotes and bare URLs into compact chips.
 export const clean = (html) => {
   const walk = (n) => {
     if (n.nodeType === 3) return esc(n.textContent);
     const inner = [...n.childNodes].map(walk).join('');
     switch (n.nodeName) {
-      case 'P': return `<p>${inner}</p>`;
+      case 'P': {
+        const t = n.textContent || '';
+        if (/^\s*>/.test(t)) return `<blockquote class="q">${inner.replace(/^\s*&gt;\s*/, '')}</blockquote>`;
+        return `<p>${inner}</p>`;
+      }
       case 'I': case 'EM': return `<i>${inner}</i>`;
       case 'PRE': return `<pre>${inner}</pre>`;
       case 'CODE': return `<code>${inner}</code>`;
-      case 'A': { const h = n.getAttribute('href') || ''; return httpUrl(h) ? `<a href="${esc(h)}" target="_blank" rel="noopener nofollow">${inner}</a>` : inner; }
+      case 'A': {
+        const h = n.getAttribute('href') || '';
+        if (!httpUrl(h)) return inner;
+        const bare = /^https?:\/\//i.test((n.textContent || '').trim());
+        return bare
+          ? `<a class="url-chip" href="${esc(h)}" target="_blank" rel="noopener nofollow" title="${esc(h)}">↗ ${esc(shortUrl(h))}</a>`
+          : `<a href="${esc(h)}" target="_blank" rel="noopener nofollow">${inner}</a>`;
+      }
       default: return inner;
     }
   };
-  return walk(new DOMParser().parseFromString(String(html ?? ''), 'text/html').body);
+  const body = new DOMParser().parseFromString(String(html ?? ''), 'text/html').body;
+  // HN's first paragraph is often bare text nodes before the first <p>; handle leading ">quote" there too.
+  let out = '';
+  let lead = '';
+  const flushLead = () => {
+    if (!lead) return;
+    out += /^\s*&gt;/.test(lead) ? `<blockquote class="q">${lead.replace(/^\s*&gt;\s*/, '')}</blockquote>` : `<p>${lead}</p>`;
+    lead = '';
+  };
+  for (const child of body.childNodes) {
+    if (child.nodeName === 'P' || child.nodeName === 'PRE') {
+      flushLead();
+      out += walk(child);
+    } else {
+      lead += walk(child);
+    }
+  }
+  flushLead();
+  return out;
 };
 
 export const kindOf = (s) => s.type === 'job' ? 'Job' : /^Show HN/i.test(s.title) ? 'Show HN' : /^Ask HN/i.test(s.title) ? 'Ask HN' : /^Launch HN/i.test(s.title) ? 'Launch HN' : '';

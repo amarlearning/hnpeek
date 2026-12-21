@@ -102,6 +102,7 @@ export default function App() {
   const [retry, setRetry] = useState(0); // bumping it reloads the feed
   const [online, setOnline] = useState(navigator.onLine);
   const [openId, setOpenId] = useState(itemFromPath);
+  const [showTop, setShowTop] = useState(false);
   const feedScroll = useRef(0);
 
   useEffect(() => {
@@ -122,6 +123,11 @@ export default function App() {
     const next = '/' + searchToQuery(q);
     if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
   }, [qKey, openId, feed]);
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 500);
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
 
@@ -398,6 +404,13 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         </main>
+      )}
+
+      {showTop && (
+        <button type="button" className={wide ? 'to-top wide' : 'to-top'} aria-label="Back to top" data-tip="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <Icon d="M12 19V5M5 12l7-7 7 7" />
+        </button>
       )}
 
       <footer className={wide ? 'foot wide' : 'foot'}>

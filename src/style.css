@@ -458,25 +458,30 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .op .body-text { margin-top: 10px; color: var(--ink-2); overflow-wrap: anywhere; }
 .op .body-text p { margin-top: 8px; }
 .op .body-text a { color: var(--orange-ink); }
-.sorts { display: flex; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 60px; background: var(--panel); z-index: 2; }
+.sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 60px; background: var(--panel); z-index: 2; }
 .sorts button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--mute); transition: all .15s; }
 .sorts button:hover { color: var(--ink); }
 .sorts button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.sorts .sorts-all { margin-left: auto; border-color: transparent; background: var(--soft); padding: 0 12px; font-size: 12.5px; }
+.sorts .sorts-all:hover { background: var(--line); color: var(--ink); }
 .loading { padding: 20px; color: var(--mute); font-size: 14px; }
 .threads .loading { padding: 12px 4px 0; }
 .loading a { color: var(--orange-ink); }
 
-/* Nested replies: indent plus a line per level; indentation stops at d6 (d3 on phones) */
-/* Each top-level comment and its replies sit in their own grey box, like the feed's comment box */
-.threads { padding: 4px 16px 16px; }
-.thread { margin-top: 12px; padding: 14px 16px 6px; border-radius: 16px; background: color-mix(in srgb, var(--soft) 55%, var(--panel)); border: 1px solid var(--line); scroll-margin-top: 130px; content-visibility: auto; contain-intrinsic-size: auto 180px; }
-.thread:has(.hl) { content-visibility: visible; }
-.c { padding-bottom: 6px; scroll-margin-top: 130px; }
-.c-head { display: flex; align-items: center; gap: 8px; }
-.c-head .who { font-size: 13px; }
-.c-head .who a, .c-head .who b { font-weight: 600; }
+/* Top-level comment cards (Option C: Top-Level First) + expandable nested replies */
+.threads { padding: 6px 18px 20px; }
+.thread { margin-top: 14px; padding: 18px 20px 16px; border-radius: 18px; background: color-mix(in srgb, var(--soft) 40%, var(--panel)); border: 1px solid var(--line); scroll-margin-top: 130px; content-visibility: auto; contain-intrinsic-size: auto 180px; }
+.thread:has(.hl), .thread.hl { content-visibility: visible; }
+.thread.hl { border-color: var(--orange); }
+.c { padding-bottom: 8px; scroll-margin-top: 130px; }
+.top-c { padding-bottom: 0; }
+.c-head { display: flex; align-items: center; gap: 9px; }
+.c-head .who { font-size: 13.5px; }
+.c-head .who a, .c-head .who b { font-weight: 620; }
 .c-head .who .t { font-size: 12px; }
-.fold { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: background .15s, color .15s; }
+.c-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.reply-cnt { padding: 2px 9px; border-radius: 999px; background: var(--soft); font: 11.5px var(--mono); color: var(--mute); }
+.fold { flex: none; padding: 2px 8px; border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: background .15s, color .15s; }
 .fold:hover { background: var(--line); color: var(--ink); }
 .c-folded { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--soft); text-align: left; font-size: 12.5px; color: var(--mute); transition: background .15s; }
 .c-folded:hover { background: var(--tint); }
@@ -484,15 +489,36 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .c-f-who { font-weight: 600; color: var(--ink); }
 .c-f-age { font-size: 12px; }
 .c-f-cnt { margin-left: auto; font: 12px var(--mono); }
-.meta { display: flex; margin: 5px 0 0 30px; }
-.c-reply { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mute); text-decoration: none; transition: color .15s; }
+.c-reply { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); text-decoration: none; opacity: 0; transition: opacity .15s, color .15s; }
+.c:hover > .c-head .c-reply, .c:focus-within > .c-head .c-reply { opacity: 1; }
+@media (hover: none) { .c-reply { opacity: .85; } }
 .c-reply:hover { color: var(--orange-ink); }
 .c-reply .ico { width: 13px; height: 13px; }
-.c .text { margin: 4px 0 0 30px; font-size: 13.5px; font-weight: 400; line-height: 1.625; color: var(--ink); overflow-wrap: anywhere; max-width: 80ch; }
-.c .text p { margin-top: 8px; }
-.c .text pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); background: var(--panel); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
+.c .text { margin: 8px 0 0 31px; font-size: 14.5px; font-weight: 410; line-height: 1.66; color: var(--ink-2); overflow-wrap: anywhere; max-width: 65ch; }
+.c .top-text { margin: 10px 0 0 41px; font-size: 15px; line-height: 1.68; color: var(--ink); }
+.c .text p { margin-top: 10px; }
+.c .text p:first-child, .c .text blockquote:first-child { margin-top: 0; }
+.c .text blockquote.q { margin: 10px 0; padding: 5px 12px; border-left: 2.5px solid var(--orange); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--orange) 7%, transparent); color: var(--mute); font-size: 14px; font-style: italic; }
+.c .text pre { white-space: pre-wrap; font: 12.5px/1.55 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; }
 .c .text code { font-family: var(--mono); font-size: 13px; }
 .c .text a { color: var(--orange-ink); }
+.c .text a.url-chip { display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); font: 12px/1.7 var(--mono); text-decoration: none; vertical-align: baseline; }
+.c .text a.url-chip:hover { border-color: var(--orange); text-decoration: underline; }
+
+/* Inset 1-line top-reply preview under collapsed top-level comments */
+.reply-peek { width: calc(100% - 41px); margin: 14px 0 0 41px; padding: 11px 14px; border-radius: 14px; background: var(--soft); display: flex; align-items: flex-start; gap: 10px; text-align: left; transition: background .15s; }
+.reply-peek:hover { background: color-mix(in srgb, var(--orange) 8%, var(--soft)); }
+.peek-body { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.peek-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.48; color: var(--ink-2); overflow-wrap: anywhere; }
+.peek-line b { color: var(--ink); font-weight: 620; margin-right: 4px; }
+.peek-cta { font-size: 13px; font-weight: 620; color: var(--orange-ink); }
+
+/* Expanded inline reply drawer */
+.replies-drawer { margin: 16px 0 0 41px; padding-top: 14px; border-top: 1px solid var(--line); }
+.replies-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--mute); }
+.replies-bar button { font-weight: 620; color: var(--orange-ink); }
+.replies-bar button:hover { text-decoration: underline; }
+.replies-list { padding-left: 14px; border-left: 2px solid var(--line); display: grid; gap: 6px; }
 .branch { display: flex; margin-top: 6px; }
 .rail-hit { position: relative; width: 22px; flex: none; padding: 0; }
 .rail-hit::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 4px; width: 2px; border-radius: 2px; background: var(--dot); transition: background .15s, width .15s; }
@@ -501,6 +527,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .branch.d6 .branch-kids { padding-top: 4px; }
 .jump { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 150px)); bottom: 24px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); transition: transform .15s; }
 .jump:hover { transform: translateY(-1px); }
+.to-top { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 64px)); bottom: 24px; z-index: 3; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 0; background: var(--orange); color: #fff; box-shadow: 0 4px 16px rgb(255 102 0 / .28); transition: transform .15s, background .15s; animation: rise .2s var(--ease); }
+.to-top.wide { --col: 880px; bottom: 74px; }
+.to-top:hover { background: color-mix(in srgb, var(--orange) 86%, #000); transform: translateY(-1px); }
+.to-top[data-tip]::after { top: auto; bottom: calc(100% + 6px); right: 0; }
 
 /* ---------- Small screens ---------- */
 /* Phone install bar, just above the bottom tab bar (InstallBar.jsx renders it on phones only) */
@@ -549,9 +579,16 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .dpost { margin: 12px; border-radius: 16px; }
   .cnav { display: none; }
   .branch.d3 .rail-hit { display: none; }
-  .threads { padding: 2px 10px 12px; }
-  .thread { padding: 12px 12px 4px; }
+  .threads { padding: 4px 10px 16px; }
+  .thread { padding: 14px 14px 12px; border-radius: 14px; }
+  .c .top-text { margin-left: 0; }
+  .reply-peek { width: 100%; margin-left: 0; }
+  .replies-drawer { margin-left: 0; }
+  .replies-list { padding-left: 10px; }
+  .c-reply span { display: none; }
   .jump { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .to-top { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .to-top.wide { bottom: calc(126px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .saved-top b { display: none; } /* the feed row above already says Saved */
   .saved-head { padding-top: 10px; }

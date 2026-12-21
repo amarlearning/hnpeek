@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { clean, item, size, sortComments, tree, valid, SORTS } from '../hn.js';
+import { clean, item, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, BACK, OUT, REPLY, State, Skel } from './ui.jsx';
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
 const CAP = 6;
 
-// One comment and its replies, nested under it. Clicking the fold button or the vertical guide line collapses the whole branch.
-const Node = ({ n, op, depth = 0 }) => {
+const hasComment = (n, targetId) => {
+  if (!n || !targetId) return false;
+  if (n.id === targetId) return true;
+  return (n.children || []).some((c) => hasComment(c, targetId));
+};
+
+// Nested reply node inside an expanded top-level thread. Clicking the fold button or guide rail collapses its branch.
+const Node = ({ n, op, depth = 1 }) => {
   const [folded, setFolded] = useState(false);
   const kids = (n.children || []).filter(valid);
   const count = size(n);
@@ -32,17 +38,17 @@ const Node = ({ n, op, depth = 0 }) => {
       <div className="c-head">
         <Avatar name={n.author} small />
         <Who name={n.author} op={isOp} time={n.created_at_i} />
-        <button type="button" className="fold" aria-expanded="true" onClick={() => setFolded(true)}>
-          – {count > 0 ? `${count} ${count === 1 ? 'reply' : 'replies'}` : 'fold'}
-        </button>
+        <div className="c-tools">
+          <a className="c-reply" href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">
+            <Icon d={REPLY} /><span>Reply on HN</span>
+          </a>
+          <button type="button" className="fold" aria-expanded="true" onClick={() => setFolded(true)}>
+            – {count > 0 ? `${count} ${count === 1 ? 'reply' : 'replies'}` : 'fold'}
+          </button>
+        </div>
       </div>
-      {/* clean() keeps only p, i, pre, code and http(s) links */}
+      {/* clean() keeps only p, blockquote.q, i, pre, code and http(s) links */}
       <div className="text" dangerouslySetInnerHTML={{ __html: clean(n.text) }} />
-      <div className="meta">
-        <a className="c-reply" href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">
-          <Icon d={REPLY} /><span>Reply on HN</span>
-        </a>
-      </div>
       {kids.length > 0 && (
         <div className={`branch${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
           {depth + 1 < CAP && (
@@ -57,6 +63,57 @@ const Node = ({ n, op, depth = 0 }) => {
   );
 };
 
+// Top-level comment card (Option C: Top-Level First). Shows the main comment + a 1-line top-reply preview;
+// clicking "View all N replies" expands the nested conversation inline.
+const ThreadCard = ({ n, op, open, onToggle }) => {
+  const kids = (n.children || []).filter(valid);
+  const count = size(n);
+  const isOp = n.author === op;
+  const topReply = kids[0];
+
+  return (
+    <article className="thread" id={`c${n.id}`}>
+      <div className="c top-c">
+        <div className="c-head">
+          <Avatar name={n.author} />
+          <Who name={n.author} op={isOp} time={n.created_at_i} />
+          <div className="c-tools">
+            <a className="c-reply" href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">
+              <Icon d={REPLY} /><span>Reply on HN</span>
+            </a>
+            {count > 0 && (
+              <span className="reply-cnt">{count} {count === 1 ? 'reply' : 'replies'}</span>
+            )}
+          </div>
+        </div>
+        <div className="text top-text" dangerouslySetInnerHTML={{ __html: clean(n.text) }} />
+      </div>
+
+      {count > 0 && !open && topReply && (
+        <button type="button" className="reply-peek" aria-expanded="false" onClick={onToggle}>
+          <Avatar name={topReply.author} small />
+          <span className="peek-body">
+            <span className="peek-line"><b>{topReply.author}</b> {plain(topReply.text)}</span>
+            <span className="peek-cta">View {count === 1 ? '1 reply' : `all ${count} replies`} →</span>
+          </span>
+        </button>
+      )}
+
+      {count > 0 && open && (
+        <div className="replies-drawer">
+          <div className="replies-bar">
+            <span>Replies to {n.author}</span>
+            <button type="button" aria-expanded="true" onClick={onToggle}>Collapse replies</button>
+          </div>
+          <div className="replies-list">
+            {kids.map((k) => <Node key={k.id} n={k} op={op} depth={1} />)}
+          </div>
+        </div>
+      )}
+    </article>
+  );
+};
+
 // Find the first top-level comment that starts below the sticky sort bar.
 const findNext = (list) => {
   const sorts = document.querySelector('.disc .sorts');
@@ -66,13 +123,15 @@ const findNext = (list) => {
 };
 const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
 
-// The discussion page at /item/<id>: the post, then the full comment tree from Algolia.
+// The discussion page at /item/<id>: the post, then top-level comment cards with expandable replies.
 export default function Discussion({ id, known, saved = false, onSave, onBack }) {
   const [story, setStory] = useState(known); // undefined: loading, null: missing
   const [t, setT] = useState(null); // comment tree. null: loading, false: failed
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0); // bumping it refetches the tree
   const [sort, setSort] = useState('top');
+  const [openMap, setOpenMap] = useState({}); // top-level comment id -> boolean
+  const [expandAll, setExpandAll] = useState(false);
   const [hasNext, setHasNext] = useState(false);
   const list = useRef(null);
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
@@ -85,7 +144,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
   // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
   useEffect(() => {
     let live = true;
-    setT(null); setSlow(false);
+    setT(null); setSlow(false); setOpenMap({}); setExpandAll(false);
     const s1 = setTimeout(() => live && setSlow(true), 8000);
     const s2 = setTimeout(() => live && setT((v) => (v === null ? false : v)), 20000);
     tree(id).then((r) => live && setT(r), () => live && setT(false));
@@ -97,15 +156,31 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
     return () => { document.title = 'HNPeek'; };
   }, [story?.title]);
 
-  // /item/<id>#c<comment>: once the tree is in, bring that comment into view and mark it.
+  const kids = t ? sortComments(t, story || {}, sort) : [];
+  const hasAnyReplies = kids.some((n) => size(n) > 0);
+  const isOpen = (cid) => (cid in openMap ? openMap[cid] : expandAll);
+  const toggleOne = (cid) => setOpenMap((m) => ({ ...m, [cid]: !(cid in m ? m[cid] : expandAll) }));
+  const toggleAll = () => {
+    const next = !expandAll;
+    setExpandAll(next);
+    setOpenMap({});
+  };
+
+  // /item/<id>#c<comment>: auto-expand the containing top-level thread, then scroll to and highlight the comment.
   useEffect(() => {
-    const el = t && /^#c\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (!t || !/^#c\d+$/.test(location.hash)) return;
+    const targetId = Number(location.hash.slice(2));
+    const parent = (t.children || []).find((n) => n.id !== targetId && hasComment(n, targetId));
+    if (parent && !isOpen(parent.id)) {
+      setOpenMap((m) => ({ ...m, [parent.id]: true }));
+      return;
+    }
+    const el = document.getElementById(`c${targetId}`);
     if (!el) return;
     el.classList.add('hl');
     requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
-  }, [t]);
+  }, [t, openMap]);
 
-  const kids = t ? sortComments(t, story || {}, sort) : [];
   useEffect(() => {
     if (kids.length < 2) return setHasNext(false);
     const check = () => setHasNext(!atBottom() && Boolean(findNext(list.current)));
@@ -113,7 +188,8 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
     addEventListener('scroll', check, { passive: true });
     addEventListener('resize', check, { passive: true });
     return () => { cancelAnimationFrame(raf); removeEventListener('scroll', check); removeEventListener('resize', check); };
-  }, [kids.length, sort]);
+  }, [kids.length, sort, expandAll, openMap]);
+
   return (
     <section className="disc" aria-label="Discussion">
       <div className="disc-top">
@@ -148,6 +224,11 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
           {kids.length > 0 && (
             <div className="sorts" role="group" aria-label="Sort comments">
               {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => setSort(k)}>{l}</button>)}
+              {hasAnyReplies && (
+                <button type="button" className="sorts-all" onClick={toggleAll}>
+                  {expandAll ? 'Collapse all' : 'Expand all'}
+                </button>
+              )}
             </div>
           )}
           <div className="threads" ref={list}>
@@ -167,7 +248,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
               </State>
             )}
             {t && (kids.length
-              ? kids.map((n) => <div className="thread" key={n.id}><Node n={n} op={story?.by} /></div>)
+              ? kids.map((n) => <ThreadCard key={n.id} n={n} op={story?.by} open={isOpen(n.id)} onToggle={() => toggleOne(n.id)} />)
               : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
           </div>
           {hasNext && (
