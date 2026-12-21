@@ -74,6 +74,7 @@ test('all core views and components render without throwing', async () => {
     { default: Search },
     { default: InstallBar },
     { default: Cover, Thumb },
+    { default: NotFound },
     { BLANK },
   ] = await Promise.all([
     load('/src/App.jsx'),
@@ -85,6 +86,7 @@ test('all core views and components render without throwing', async () => {
     load('/src/components/Search.jsx'),
     load('/src/components/InstallBar.jsx'),
     load('/src/components/Cover.jsx'),
+    load('/src/components/NotFound.jsx'),
     load('/src/hn.js'),
   ]);
 
@@ -119,6 +121,9 @@ test('all core views and components render without throwing', async () => {
   assert.equal(typeof renderToStaticMarkup(createElement(InstallBar)), 'string');
   assert.match(renderToStaticMarkup(createElement(Cover, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);
   assert.match(renderToStaticMarkup(createElement(Thumb, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);
+  const nfHtml = renderToStaticMarkup(createElement(NotFound, { path: '/nope', onHome: noop, onRewind: noop }));
+  assert.match(nfHtml, /GET \/nope/);
+  assert.match(nfHtml, /\[dead\]/);
 });
 
 test('ErrorBoundary renders children normally and shows recovery UI after an error', async () => {

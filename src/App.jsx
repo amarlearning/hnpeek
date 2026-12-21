@@ -11,6 +11,7 @@ const About = lazy(() => import('./components/About.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const Rewind = lazy(() => import('./components/Rewind.jsx'));
 const Dissected = lazy(() => import('./components/Dissected.jsx'));
+const NotFound = lazy(() => import('./components/NotFound.jsx'));
 
 // Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
 // whenever the reader is within 10 stories of the end.
@@ -35,12 +36,16 @@ const ThemeToggle = ({ dark, onFlip }) => (
 
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
 
-// /item/<id> is the discussion page, /about and /settings their pages; anything else is the feed.
+// /item/<id> is the discussion page, /about, /settings and /rewind their pages; / is the feed; anything else is 404.
 const PAGES = ['/about', '/settings', '/rewind'];
 const itemFromPath = () => {
-  if (location.pathname === '/time-machine') history.replaceState(history.state, '', '/rewind'); // the page's old name
-  if (/^\/rewind\/(gems|predictions)$/.test(location.pathname)) return 'rewind'; // Rewind's tabs
-  return PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
+  const p = location.pathname.replace(/\/+$/, '') || '/';
+  if (p === '/time-machine') { history.replaceState(history.state, '', '/rewind'); return 'rewind'; } // the page's old name
+  if (p === '/') return null;
+  if (/^\/rewind\/(gems|predictions)$/.test(p)) return 'rewind'; // Rewind's tabs
+  if (PAGES.includes(p)) return p.slice(1);
+  const m = p.match(/^\/item\/(\d+)$/);
+  return m ? Number(m[1]) : '404';
 };
 
 // Preferences live in localStorage only: start feed, last feed, layout, theme, hidden sites,
@@ -365,6 +370,16 @@ export default function App() {
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
               <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      )}
+
+      {openId === '404' && (
+        <main className="panel">
+          <ErrorBoundary resetKey={openId} onReset={() => goFeed(BLANK)}>
+            <Suspense fallback={<Skel kind="op" />}>
+              <NotFound onHome={() => goFeed(BLANK)} onRewind={toPage('rewind')} />
             </Suspense>
           </ErrorBoundary>
         </main>
