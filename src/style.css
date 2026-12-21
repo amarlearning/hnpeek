@@ -415,8 +415,11 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .btn:hover { background: var(--soft); }
 
 /* ---------- Discussion page (/item/<id>) ---------- */
-.disc-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.disc-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 14px 0 8px; border-bottom: 1px solid var(--line); }
 .disc-top h1 { font-size: 15px; font-weight: 620; }
+.disc-hn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--orange); color: #fff; font: 600 12px var(--sans); text-decoration: none; transition: background .15s; }
+.disc-hn:hover { background: color-mix(in srgb, var(--orange) 86%, #000); }
+.disc-hn .ico { width: 14px; height: 14px; }
 .x { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; transition: background .15s; }
 .x:hover { background: var(--soft); }
 .op { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
@@ -441,14 +444,15 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .c-head .who { font-size: 14px; }
 .fold { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: background .15s, color .15s; }
 .fold:hover { background: var(--line); color: var(--ink); }
+.meta { display: flex; margin: 5px 0 0 30px; }
+.c-reply { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mute); text-decoration: none; transition: color .15s; }
+.c-reply:hover { color: var(--orange-ink); }
+.c-reply .ico { width: 13px; height: 13px; }
 .c .text { margin: 2px 0 0 30px; color: var(--ink-2); overflow-wrap: anywhere; max-width: 80ch; }
 .c .text p { margin-top: 8px; }
 .c .text pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); background: var(--panel); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
 .c .text code { font-family: var(--mono); font-size: 13px; }
 .c .text a { color: var(--orange-ink); }
-.meta { display: flex; gap: 14px; margin: 4px 0 0 30px; font-size: 13px; color: var(--mute); }
-.meta a { text-decoration: none; }
-.meta a:hover { color: var(--ink); text-decoration: underline; }
 .kids { margin: 6px 0 0 10px; padding-left: 12px; border-left: 2px solid var(--dot); }
 .kids.d6 { margin-left: 0; padding-left: 0; border-left: 0; }
 .jump { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 150px)); bottom: 24px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); transition: transform .15s; }

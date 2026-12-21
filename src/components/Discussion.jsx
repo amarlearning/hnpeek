@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clean, item, size, sortComments, tree, valid, SORTS } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, BACK, State, Skel } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, BACK, OUT, REPLY, State, Skel } from './ui.jsx';
 import { Byline, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
@@ -24,7 +24,11 @@ const Node = ({ n, op, depth = 0 }) => {
       </div>
       {/* clean() keeps only p, i, pre, code and http(s) links */}
       <div className="text" dangerouslySetInnerHTML={{ __html: clean(n.text) }} />
-      <div className="meta"><a href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">Reply on HN</a></div>
+      <div className="meta">
+        <a className="c-reply" href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">
+          <Icon d={REPLY} /><span>Reply on HN</span>
+        </a>
+      </div>
       {!folded && kids.length > 0 && (
         <div className={`kids${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
           {kids.map((k) => <Node key={k.id} n={k} op={op} depth={depth + 1} />)}
@@ -85,6 +89,11 @@ export default function Discussion({ id, known, onBack }) {
       <div className="disc-top">
         <button type="button" className="x" aria-label="Back to the feed" onClick={onBack}><Icon d={BACK} /></button>
         <h1>Thread</h1>
+        {story !== null && (
+          <a className="disc-hn" href={onHN} target="_blank" rel="noopener" aria-label="View on Hacker News">
+            <Icon d={OUT} /><span>HN</span>
+          </a>
+        )}
       </div>
       {story === null ? (
         <State title="This story isn’t here">
