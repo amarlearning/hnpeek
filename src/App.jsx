@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDS, feedIds, fetchPosts, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar from './components/InstallBar.jsx';
@@ -418,13 +418,19 @@ export default function App() {
         <div className="foot-top">
           <div className="foot-acts">
             <button type="button" className={upvoted ? 'foot-btn up on' : 'foot-btn up'} aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}>
-              <span aria-hidden="true">▲</span>
+              <Icon d={UP} />
               <span>{upvoted ? '1 · flagged as [self-promo]' : 'Upvote HNPeek'}</span>
             </button>
-            <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">Roast / Feedback ↗</a>
+            <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">
+              <Icon d={MAIL} /><span>Roast / Feedback</span>
+            </a>
+            <a className="foot-btn" href="https://x.com/intent/tweet?text=Finally%20a%20Hacker%20News%20comment%20section%20I%20can%20actually%20read%20%E2%80%94%20HNPeek%20https%3A%2F%2Fhnpeek.com" target="_blank" rel="noopener">
+              <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              <span>Share on X</span>
+            </a>
           </div>
-          <a className="foot-btn foot-x" href="https://x.com/intent/tweet?text=Finally%20a%20Hacker%20News%20comment%20section%20I%20can%20actually%20read%20%E2%80%94%20HNPeek%20https%3A%2F%2Fhnpeek.com" target="_blank" rel="noopener">
-            Share on X ↗
+          <a className="foot-btn foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">
+            <Icon d={HEART} /><span>Sponsor</span>
           </a>
         </div>
         <div className="foot-sub">

@@ -43,6 +43,8 @@ export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 export const HIDE = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8';
 export const PREFS = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4';
 export const BOOKMARK = 'M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16l-6.5 4.5V5a1 1 0 0 1 1-1z';
+export const MAIL = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm0 1 8 6 8-6';
+export const HEART = 'M12 20.5s-7.5-4.7-9.2-9.1C1.7 8.4 3.6 5.5 6.8 5.5c1.9 0 3.4 1 4.2 2.4.8-1.4 2.3-2.4 4.2-2.4 3.2 0 5.1 2.9 4 5.9-1.7 4.4-9.2 9.1-9.2 9.1z';
 export const AiBadge = () => <span className="ai" title="Written by AI">AI</span>;
 
 // Isolates render/chunk crashes so one broken view never bricks the whole app.

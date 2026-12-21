@@ -223,11 +223,13 @@ time[data-tip]::after { left: 0; }
 .foot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .foot-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .foot-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; font-weight: 560; color: var(--mute); text-decoration: none; transition: color .15s, border-color .15s, background .15s; }
+.foot-btn .ico { width: 14px; height: 14px; }
+.foot-btn .x-ico { width: 12px; height: 12px; }
 .foot-btn:hover { color: var(--ink); border-color: var(--dot); }
 .foot-btn.up { background: var(--page); color: var(--ink); }
 .foot-btn.up.on { background: var(--tint); border-color: var(--orange); color: var(--orange-ink); }
-.foot-x { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 620; }
-.foot-x:hover { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
+.foot-sp { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 620; }
+.foot-sp:hover { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
 .foot-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 11.5px var(--mono); color: var(--mute); }
 
 /* AI pill: marks everything machine-written */
