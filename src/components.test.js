@@ -1,0 +1,122 @@
+// Smoke-renders every view and component through Vite + React SSR so missing imports
+// or undefined JSX symbols (like an unimported AiBadge) fail `npm test` before deploy.
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+
+// Minimal browser globals needed when modules evaluate or render on the server.
+const storage = () => {
+  const m = new Map();
+  return new Proxy(
+    {
+      getItem: (k) => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => m.set(k, String(v)),
+      removeItem: (k) => m.delete(k),
+      clear: () => m.clear(),
+    },
+    {
+      get: (t, p) => (p in t ? t[p] : m.get(p)),
+      set: (t, p, v) => { m.set(p, String(v)); return true; },
+    },
+  );
+};
+
+const noop = () => {};
+globalThis.window ??= globalThis;
+globalThis.addEventListener ??= noop;
+globalThis.removeEventListener ??= noop;
+globalThis.dispatchEvent ??= noop;
+globalThis.localStorage ??= storage();
+globalThis.sessionStorage ??= storage();
+globalThis.location ??= { pathname: '/', hash: '', assign: noop };
+globalThis.history ??= { state: null, pushState: noop, replaceState: noop, back: noop };
+globalThis.matchMedia ??= () => ({ matches: false });
+globalThis.document ??= { documentElement: { dataset: { theme: 'light' } }, title: 'HNPeek' };
+
+let vite;
+before(async () => {
+  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+});
+after(async () => {
+  await vite?.close();
+});
+
+const load = (p) => vite.ssrLoadModule(p);
+const SAMPLE_STORY = {
+  id: 1,
+  title: 'Show HN: HNPeek – Readable HN comments',
+  by: 'alice',
+  score: 120,
+  descendants: 42,
+  time: 1_700_000_000,
+  url: 'https://hnpeek.com/demo',
+  type: 'story',
+};
+
+test('Dissected renders with AiBadge and proper spacing', async () => {
+  const { default: Dissected } = await load('/src/components/Dissected.jsx');
+  const html = renderToStaticMarkup(createElement(Dissected, { onOpen: noop }));
+  assert.match(html, /Understand the big threads/);
+  assert.match(html, /<span class="ai"[^>]*>AI<\/span>/);
+  assert.match(html, /HN’s top <b>\d+<\/b> best threads/);
+});
+
+test('all core views and components render without throwing', async () => {
+  const [
+    { default: App },
+    { default: About },
+    { default: Settings },
+    { default: Rewind },
+    { default: Discussion },
+    { default: Post, CompactPost },
+    { default: Search },
+    { default: InstallBar },
+    { default: Cover, Thumb },
+    { BLANK },
+  ] = await Promise.all([
+    load('/src/App.jsx'),
+    load('/src/components/About.jsx'),
+    load('/src/components/Settings.jsx'),
+    load('/src/components/Rewind.jsx'),
+    load('/src/components/Discussion.jsx'),
+    load('/src/components/Post.jsx'),
+    load('/src/components/Search.jsx'),
+    load('/src/components/InstallBar.jsx'),
+    load('/src/components/Cover.jsx'),
+    load('/src/hn.js'),
+  ]);
+
+  const marks = { saved: false, onSave: noop, read: false, dot: false, onRead: noop };
+
+  assert.match(renderToStaticMarkup(createElement(App)), /HNPeek/);
+  assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
+  assert.match(renderToStaticMarkup(createElement(Settings, {
+    start: 'last', setStart: noop, compact: true, setDensity: noop,
+    themePref: 'system', setTheme: noop, hidden: [], setHidden: noop, onBack: noop,
+  })), /Settings/);
+  assert.match(renderToStaticMarkup(createElement(Rewind, { onBack: noop, onOpen: noop, read: new Set() })), /HN Rewind/);
+  assert.match(renderToStaticMarkup(createElement(Discussion, { id: 1, known: SAMPLE_STORY, onBack: noop })), /Thread/);
+  assert.match(renderToStaticMarkup(createElement(Post, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop })), /HNPeek/);
+  assert.match(renderToStaticMarkup(createElement(CompactPost, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop })), /HNPeek/);
+  assert.match(renderToStaticMarkup(createElement(Search, { f: BLANK, setF: noop, label: 'Hacker News' })), /Filters/);
+  assert.equal(typeof renderToStaticMarkup(createElement(InstallBar)), 'string');
+  assert.match(renderToStaticMarkup(createElement(Cover, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);
+  assert.match(renderToStaticMarkup(createElement(Thumb, { s: SAMPLE_STORY, url: SAMPLE_STORY.url, onOpen: noop })), /HNPeek/);
+});
+
+test('ErrorBoundary renders children normally and shows recovery UI after an error', async () => {
+  const { ErrorBoundary } = await load('/src/components/ui.jsx');
+
+  const ok = renderToStaticMarkup(createElement(ErrorBoundary, { onReset: noop }, createElement('p', null, 'Safe')));
+  assert.match(ok, /Safe/);
+
+  assert.deepEqual(ErrorBoundary.getDerivedStateFromError(new Error('boom')), { failed: true });
+
+  const boundary = new ErrorBoundary({ label: 'Back to Home', onReset: noop, children: createElement('p', null, 'Hidden') });
+  boundary.state = { failed: true };
+  const fallback = renderToStaticMarkup(boundary.render());
+  assert.match(fallback, /Something went wrong/);
+  assert.match(fallback, /Back to Home/);
+});

@@ -1,3 +1,4 @@
+import { Component } from 'react';
 import { color } from '../hn.js';
 
 // One hand-drawn set: 24px grid, 1.7 stroke, round joins.
@@ -43,3 +44,22 @@ export const HIDE = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8';
 export const PREFS = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4';
 export const BOOKMARK = 'M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16l-6.5 4.5V5a1 1 0 0 1 1-1z';
 export const AiBadge = () => <span className="ai" title="Written by AI">AI</span>;
+
+// Isolates render/chunk crashes so one broken view never bricks the whole app.
+export class ErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(prev) {
+    if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const { title = 'Something went wrong', label = 'Back to Home', onReset } = this.props;
+    return (
+      <State title={title}>
+        <span>This view ran into an unexpected error.</span>
+        <button type="button" className="btn" onClick={() => { this.setState({ failed: false }); onReset?.(); }}>{label}</button>
+      </State>
+    );
+  }
+}

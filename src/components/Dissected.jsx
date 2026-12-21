@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BEST_TOP } from '../dissected.js';
 import { getJSON, item } from '../hn.js';
-import { Icon, UP, BUBBLE, OUT, State, Skel } from './ui.jsx';
+import { Icon, UP, BUBBLE, OUT, AiBadge, State, Skel } from './ui.jsx';
 
 const PREV = 'M15 6l-6 6 6 6';
 const NEXT = 'M9 6l6 6-6 6';
@@ -74,7 +74,7 @@ export default function Dissected({ onOpen }) {
         <h1>Understand the big threads <AiBadge /></h1>
         <p>A map of HN’s biggest discussions: the main arguments, where people disagree, the best counterpoint, and claims worth checking. Every point links to the comments it quotes, so you can jump into the thread where it gets interesting.</p>
         <div className="dx-rule">
-          <span>HN’s top <b>{BEST_TOP}</b>best threads</span>
+          <span>HN’s top <b>{BEST_TOP}</b> best threads</span>
           <span>Quotes checked word for word</span>
           <span>Then read the thread</span>
         </div>

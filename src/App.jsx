@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDS, feedIds, fetchPosts, frontPage, tree, httpUrl, domainOf, BLANK, isSearch, searchIds } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar from './components/InstallBar.jsx';
@@ -320,7 +320,11 @@ export default function App() {
 
       <InstallBar />
       <main className="panel" aria-live="polite" hidden={openId !== null}>
-        {feed === 'dissected' && <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>}
+        {feed === 'dissected' && (
+          <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>
+            <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>
+          </ErrorBoundary>
+        )}
         {visible.map(({ s }, i) => compact
           ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
           : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
@@ -349,21 +353,25 @@ export default function App() {
         </div>
       )}
 
-      {openId === 'about' && <main className="panel"><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></main>}
-      {openId === 'rewind' && <main className="panel"><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></main>}
+      {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></ErrorBoundary></main>}
+      {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (
         <main className="panel">
-          <Suspense fallback={<Skel kind="op" />}>
-            <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
-          </Suspense>
+          <ErrorBoundary resetKey={openId} onReset={closeThread}>
+            <Suspense fallback={<Skel kind="op" />}>
+              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       )}
 
       {typeof openId === 'number' && (
         <main className="panel wide">
-          <Suspense fallback={<Skel kind="op" />}>
-            <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
-          </Suspense>
+          <ErrorBoundary resetKey={openId} onReset={closeThread}>
+            <Suspense fallback={<Skel kind="op" />}>
+              <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} onBack={closeThread} />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       )}
     </>
