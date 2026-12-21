@@ -31,24 +31,24 @@ const Pick = ({ p, open }) => {
   const [v, label] = VERDICT[p.verdict] || [];
   return (
     <li className="ar">
-      <div className="ar-meta">{p.year} · {p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
+      <div className="ar-meta">{!p.verdict && `${p.year} · `}{p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
       {p.why && <p className="ar-why">{p.why}</p>}
       <blockquote className="ar-q">{p.quote}</blockquote>
       {p.verdict && (
-        <div className="ar-out">
-          <p>{p.outcome}</p>
-          <div className="ar-foot">
-            <div className="ar-sources">
-              {p.sources && p.sources.length > 0 && p.sources.map((s, i) => (
-                <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">
-                  {i > 0 && ' · '}
-                  {s.label} ↗
-                </a>
-              ))}
-            </div>
-            <span className={`ar-v ${v}`}>{label}</span>
+        <>
+          {/* said → settled, so the reader sees how long it took */}
+          <div className={`ar-span ${v}`}>
+            <span>{p.year}</span>
+            <i className="ar-dot" />
+            <i className="ar-line"><b>{p.settled - p.year} yrs</b></i>
+            <i className="ar-dot end" />
+            <span className="ar-end">{p.settled} · {label}</span>
           </div>
-        </div>
+          <p className="ar-out">
+            {p.outcome}{' '}
+            {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
+          </p>
+        </>
       )}
       {!p.verdict && (
         <button type="button" className="ar-link" onClick={() => open(p.story, p.id)}>

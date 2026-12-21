@@ -106,7 +106,8 @@
      "label": "CS Monitor, 2016",
      "url": "https://csmonitor.com/Technology/2016/0928/Why-BlackBerry-will-stop-making-its-own-phones"
     }
-   ]
+   ],
+   "settled": 2016
   },
   {
    "id": 3199176,
@@ -122,7 +123,8 @@
      "label": "Android Developers Blog, 2019",
      "url": "https://android-developers.googleblog.com/2019/05/google-io-2019-empowering-developers-to-build-experiences-on-Android-Play.html"
     }
-   ]
+   ],
+   "settled": 2019
   },
   {
    "id": 8741880,
@@ -138,7 +140,8 @@
      "label": "Phoronix, 2022",
      "url": "https://www.phoronix.com/news/Rust-Is-Merged-Linux-6.1"
     }
-   ]
+   ],
+   "settled": 2022
   },
   {
    "id": 7923905,
@@ -158,7 +161,8 @@
      "label": "Rust blog, 2017",
      "url": "https://blog.rust-lang.org/2017/11/14/Fearless-Concurrency-In-Firefox-Quantum/"
     }
-   ]
+   ],
+   "settled": 2017
   },
   {
    "id": 9948736,
@@ -174,7 +178,8 @@
      "label": "Phoronix, 2020",
      "url": "https://www.phoronix.com/news/Python-2-EOL-Ubuntu-20.04"
     }
-   ]
+   ],
+   "settled": 2020
   },
   {
    "id": 9430447,
@@ -190,7 +195,8 @@
      "label": "Amazon Q4 2023 results",
      "url": "https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx"
     }
-   ]
+   ],
+   "settled": 2023
   },
   {
    "id": 8604296,
@@ -206,7 +212,8 @@
      "label": "Waymo blog, 2020",
      "url": "https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/"
     }
-   ]
+   ],
+   "settled": 2020
   },
   {
    "id": 896570,
@@ -222,7 +229,8 @@
      "label": "Stack Overflow survey 2024",
      "url": "https://survey.stackoverflow.co/2024/"
     }
-   ]
+   ],
+   "settled": 2024
   },
   {
    "id": 9870529,
@@ -238,7 +246,8 @@
      "label": "Stack Overflow survey 2024",
      "url": "https://survey.stackoverflow.co/2024/"
     }
-   ]
+   ],
+   "settled": 2020
   },
   {
    "id": 8720554,
@@ -254,7 +263,8 @@
      "label": "Apple Support",
      "url": "https://support.apple.com/102445"
     }
-   ]
+   ],
+   "settled": 2019
   }
  ]
 }
