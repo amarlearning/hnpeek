@@ -8,6 +8,7 @@ import Settings from './components/Settings.jsx';
 import Search from './components/Search.jsx';
 import Rewind from './components/Rewind.jsx';
 import Dissected, { AiBadge } from './components/Dissected.jsx';
+import InstallBar from './components/InstallBar.jsx';
 
 // Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
 // whenever the reader is within 10 stories of the end.
@@ -260,6 +261,7 @@ export default function App() {
         )}
       </nav>
 
+      <InstallBar />
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && <Dissected onOpen={openThread} />}
         {visible.map(({ s }, i) => compact
