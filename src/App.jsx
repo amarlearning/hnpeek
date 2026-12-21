@@ -27,6 +27,7 @@ const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link
 const PAGES = ['/about', '/settings', '/rewind'];
 const itemFromPath = () => {
   if (location.pathname === '/time-machine') history.replaceState(history.state, '', '/rewind'); // the page's old name
+  if (/^\/rewind\/(gems|predictions)$/.test(location.pathname)) return 'rewind'; // Rewind's tabs
   return PAGES.includes(location.pathname) ? location.pathname.slice(1) : Number(location.pathname.match(/^\/item\/(\d+)$/)?.[1]) || null;
 };
 
@@ -104,7 +105,7 @@ export default function App() {
     history.pushState({ fromFeed: true }, '', path);
     setOpenId(page);
   };
-  const openThread = (id) => { markRead([id]); openPage(`/item/${id}`, id); };
+  const openThread = (id, focus) => { markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {

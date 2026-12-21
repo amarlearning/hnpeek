@@ -12,7 +12,7 @@ const Node = ({ n, op, depth = 0 }) => {
   const kids = (n.children || []).filter(valid);
   const count = size(n);
   return (
-    <div className="c">
+    <div className="c" id={`c${n.id}`}>
       <div className="c-head">
         <Avatar name={n.author} small />
         <Who name={n.author} op={n.author === op} time={n.created_at_i} />
@@ -70,6 +70,14 @@ export default function Discussion({ id, known, onBack }) {
     if (story?.title) document.title = `${story.title} · HNPeek`;
     return () => { document.title = 'HNPeek'; };
   }, [story?.title]);
+
+  // /item/<id>#c<comment>: once the tree is in, bring that comment into view and mark it.
+  useEffect(() => {
+    const el = t && /^#c\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    el.classList.add('hl');
+    requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  }, [t]);
 
   const kids = t ? sortComments(t, story || {}, sort) : [];
   return (

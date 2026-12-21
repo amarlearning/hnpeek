@@ -1,62 +1,117 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK } from './ui.jsx';
 import { Title } from './Post.jsx';
 import STORIES from '../rewind.json';
+import ARCHIVES from '../archives.json';
 
-// /rewind (HN Rewind): hand-picked threads that defined HN, oldest first. The list is a static
-// snapshot in src/rewind.json (points and comments as of 2026-12-21); edit it by hand.
+// /rewind (HN Rewind): hand-picked HN history in three tabs, each with its own link.
+// Timeline: threads that defined HN (src/rewind.json, counts as of 2026-12-21).
+// /rewind/gems and /rewind/predictions: comments picked by hand (src/archives.json); every quote is word for word,
+// every prediction outcome has a source. Edit the files by hand.
 const YEARS = [...new Set(STORIES.map((s) => new Date(s.time * 1000).getUTCFullYear()))];
 const byYear = YEARS.map((y) => [y, STORIES.filter((s) => new Date(s.time * 1000).getUTCFullYear() === y)]);
 const day = (t) => new Date(t * 1000).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-let lastY = 0; // where the reader was, so Back from a thread lands in the same year
+const oldest = (list) => [...list].sort((a, b) => a.year - b.year);
+const GEMS = oldest(ARCHIVES.gems);
+const PREDICTIONS = oldest(ARCHIVES.predictions);
+const VERDICT = { 'came true': ['yes', 'Came true'], partly: ['part', 'Partly'], "didn't happen": ['no', 'Didn’t happen'] };
+
+const TABS = [
+  ['', 'Timeline', `The threads that defined Hacker News, year by year since ${YEARS[0]}. Picked by hand; open any one to read the original discussion.`],
+  ['gems', 'Forgotten gems', 'Old comments still worth reading: people who knew a subject explaining it in a few paragraphs. Picked by hand; every quote is word for word.'],
+  ['predictions', 'Predictions', 'What commenters said would happen, and how it turned out. Picked by hand; every outcome links to its source.'],
+];
+const tabOf = () => location.pathname.split('/')[2] || '';
+const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
+
+// One picked comment: where it was said, why it matters (gems) or how it turned out (predictions).
+const Pick = ({ p, open }) => {
+  const [v, label] = VERDICT[p.verdict] || [];
+  return (
+    <li className="ar">
+      <div className="ar-meta">{p.year} · {p.by} · on <button type="button" onClick={() => open(p.story, p.id)}>{p.title}</button></div>
+      {p.why && <p className="ar-why">{p.why}</p>}
+      <blockquote className="ar-q">{p.quote}</blockquote>
+      {p.verdict && (
+        <p className="ar-out">
+          <span className={`ar-v ${v}`}>{label}</span>
+          {p.outcome}{' '}
+          {p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}
+        </p>
+      )}
+      <div className="ar-foot">
+        <button type="button" onClick={() => open(p.story, p.id)}>Read it in the thread</button>
+        <a href={`https://news.ycombinator.com/item?id=${p.id}`} target="_blank" rel="noopener">On HN ↗</a>
+      </div>
+    </li>
+  );
+};
 
 export default function Rewind({ onBack, onOpen, read }) {
+  const [tab, setTab] = useState(tabOf);
   useEffect(() => {
-    window.scrollTo(0, lastY);
+    window.scrollTo(0, lastY[tab] || 0);
     document.title = 'HN Rewind · HNPeek';
     return () => { document.title = 'HNPeek'; };
-  }, []);
-  const open = (id) => { lastY = window.scrollY; onOpen(id); };
+  }, [tab]);
+  const open = (id, focus) => { lastY[tab] = window.scrollY; onOpen(id, focus); };
+  const pick = (k) => (e) => {
+    e.preventDefault();
+    lastY[tab] = window.scrollY;
+    history.replaceState(history.state, '', k ? `/rewind/${k}` : '/rewind');
+    setTab(k);
+  };
   const jump = (y) => document.getElementById(`y${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <section className="tm">
       <div className="disc-top">
-        <button type="button" className="x" aria-label="Back to the feed" onClick={() => { lastY = 0; onBack(); }}><Icon d={BACK} /></button>
+        <button type="button" className="x" aria-label="Back to the feed" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
       </div>
       <div className="tm-head">
-        <p>The threads that defined Hacker News, year by year since {YEARS[0]}. Picked by hand; open any one to read the original discussion.</p>
-        <nav className="tm-years" aria-label="Jump to a year">
-          {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y}</button>)}
+        <nav className="rw-tabs" aria-label="HN Rewind sections">
+          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}</a>)}
         </nav>
+        <p>{TABS.find(([k]) => k === tab)[2]}</p>
+        {tab === '' && (
+          <nav className="tm-years" aria-label="Jump to a year">
+            {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y}</button>)}
+          </nav>
+        )}
       </div>
-      <ol className="tm-list">
-        {byYear.map(([y, list]) => (
-          <li key={y} id={`y${y}`} className="tm-year">
-            <h2>{y}<span>{list.length} {list.length === 1 ? 'story' : 'stories'}</span></h2>
-            <ol>
-              {list.map((s) => {
-                const url = httpUrl(s.url);
-                return (
-                  <li key={s.id} className="tm-item">
-                    <time className="tm-day" dateTime={new Date(s.time * 1000).toISOString()}>{day(s.time)}</time>
-                    <div>
-                      <Title s={s} onOpen={() => open(s.id)} read={read.has(s.id)} />
-                      <div className="crow-meta">
-                        {url && <a href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
-                        <span className="pts">▲ {s.score}</span>
-                        <button type="button" onClick={() => open(s.id)}>{s.descendants} comments</button>
-                        <span>by {s.by}</span>
+      {tab === '' ? (
+        <ol className="tm-list">
+          {byYear.map(([y, list]) => (
+            <li key={y} id={`y${y}`} className="tm-year">
+              <h2>{y}<span>{list.length} {list.length === 1 ? 'story' : 'stories'}</span></h2>
+              <ol>
+                {list.map((s) => {
+                  const url = httpUrl(s.url);
+                  return (
+                    <li key={s.id} className="tm-item">
+                      <time className="tm-day" dateTime={new Date(s.time * 1000).toISOString()}>{day(s.time)}</time>
+                      <div>
+                        <Title s={s} onOpen={() => open(s.id)} read={read.has(s.id)} />
+                        <div className="crow-meta">
+                          {url && <a href={url} target="_blank" rel="noopener">{domainOf(url)}</a>}
+                          <span className="pts">▲ {s.score}</span>
+                          <button type="button" onClick={() => open(s.id)}>{s.descendants} comments</button>
+                          <span>by {s.by}</span>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </li>
-        ))}
-      </ol>
+                    </li>
+                  );
+                })}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="ar-list">
+          {(tab === 'gems' ? GEMS : PREDICTIONS).map((p) => <Pick key={p.id} p={p} open={open} />)}
+        </ol>
+      )}
     </section>
   );
 }

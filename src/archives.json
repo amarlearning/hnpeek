@@ -1,0 +1,260 @@
+{
+ "gems": [
+  {
+   "id": 12021431,
+   "story": 12021195,
+   "title": "Why do we use the Linux kernel's TCP stack?",
+   "year": 2016,
+   "by": "jjguy",
+   "why": "Why rewriting your own TCP stack looks smart for a year, then doesn't.",
+   "quote": "Then the bug reports started to roll in.  Our clean implementations started to get cluttered with nuances in the spec we didn't appreciate."
+  },
+  {
+   "id": 14734171,
+   "story": 14733829,
+   "title": "24-core CPU and I can’t move my mouse",
+   "year": 2017,
+   "by": "titzer",
+   "why": "A Chrome engineer on why big C++ codebases take so long to build.",
+   "quote": "A debug build of V8, which is just a small subsystem of Chrome, will generate about 1.4GB of .o files which link to a 75MB .so file and 1.2MB startup executable--that's a 18x blowup."
+  },
+  {
+   "id": 12248255,
+   "story": 12245909,
+   "title": "Notes on Distributed Systems for Young Bloods (2013)",
+   "year": 2016,
+   "by": "rdtsc",
+   "why": "Backpressure explained with a real outage: one missing acknowledgement, 120GB of memory.",
+   "quote": "The simple solution was just to switch a gen_server:cast with a gen_server:call i.e. make the receiver acknowledge, and the sender wait for acknowledge before sending another message."
+  },
+  {
+   "id": 11817387,
+   "story": 11816122,
+   "title": "Torus: A distributed storage system by CoreOS",
+   "year": 2016,
+   "by": "bcantrill",
+   "why": "Why storage takes years in production before anyone should trust it.",
+   "quote": "this is such a hard, nasty problem with so many dark, hidden and dire failure modes, that it takes years of running in production to get these systems to the level of reliability and operability that the data path demands."
+  },
+  {
+   "id": 8632382,
+   "story": 8631898,
+   "title": "Cache is the new RAM",
+   "year": 2014,
+   "by": "jandrewrogers",
+   "why": "In-memory databases versus a disk database with a good I/O scheduler.",
+   "quote": "In-memory databases offer few advantages over a disk-backed database with a properly designed I/O scheduler."
+  },
+  {
+   "id": 14550982,
+   "story": 14550060,
+   "title": "SQLite small blob storage: 35% Faster Than the Filesystem",
+   "year": 2017,
+   "by": "rusanu",
+   "why": "Files or database blobs? Jim Gray's rule of thumb, and what SSDs changed.",
+   "quote": "if objects are larger than one megabyte on average, NTFS has a clear advantage over SQL Server. If the objects are under 256 kilobytes, the database has a clear advantage."
+  },
+  {
+   "id": 12249785,
+   "story": 12245909,
+   "title": "Notes on Distributed Systems for Young Bloods (2013)",
+   "year": 2016,
+   "by": "Animats",
+   "why": "Tandem computers had distributed, fault-tolerant systems in the 1980s. How they worked.",
+   "quote": "Tandem was running an average system uptime of about 10 years across their installed base, with the main cause of failure being human errors during hardware maintenance."
+  },
+  {
+   "id": 9488184,
+   "story": 9487903,
+   "title": "Ask HN: Should I unplug my laptop charger at 100%?",
+   "year": 2015,
+   "by": "bkanber",
+   "why": "How to look after a laptop battery, years before phones added an 80% charge limit.",
+   "quote": "Roughly 70% SOC is where a battery is happiest, but the whole range of ~30-80% is pretty happy for a li ion cell."
+  },
+  {
+   "id": 2474321,
+   "story": 2473932,
+   "title": "Linus Torvalds on Garbage Collection (2002)",
+   "year": 2011,
+   "by": "barrkel",
+   "why": "What garbage collection really buys you: code you can compose freely.",
+   "quote": "What GC really gives you, though, is the freedom to write code in a functional and referentially transparent way."
+  },
+  {
+   "id": 11935094,
+   "story": 11934826,
+   "title": "We’re pretty happy with SQLite and not urgently interested in a fancier DBMS",
+   "year": 2016,
+   "by": "SwellJoe",
+   "why": "Why swapping in a bigger database can make a small job slower.",
+   "quote": "Somehow they didn't grasp that /etc/passwd fits entirely in memory"
+  }
+ ],
+ "predictions": [
+  {
+   "id": 1623599,
+   "story": 1623394,
+   "title": "RIM Must Switch To Android Now, Before It's Too Late",
+   "year": 2010,
+   "by": "ergo98",
+   "quote": "RIM cannot continue on their current arc. They will be dead in a matter of years.",
+   "verdict": "came true",
+   "outcome": "BlackBerry stopped designing its own phones in September 2016; partners built BlackBerry-branded Android phones after that.",
+   "sources": [
+    {
+     "label": "CS Monitor, 2016",
+     "url": "https://csmonitor.com/Technology/2016/0928/Why-BlackBerry-will-stop-making-its-own-phones"
+    }
+   ]
+  },
+  {
+   "id": 3199176,
+   "story": 3197798,
+   "title": "Eclipse launches new language to cut down Java boilerplate - Extend",
+   "year": 2011,
+   "by": "Roybatty",
+   "quote": "Kotlin will take over Java.  That is fact.  Mark my words on 11/05/2011.",
+   "verdict": "partly",
+   "outcome": "On Android, yes: Google made Android development Kotlin-first in 2019. Elsewhere Java is still widely used.",
+   "sources": [
+    {
+     "label": "Android Developers Blog, 2019",
+     "url": "https://android-developers.googleblog.com/2019/05/google-io-2019-empowering-developers-to-build-experiences-on-Android-Play.html"
+    }
+   ]
+  },
+  {
+   "id": 8741880,
+   "story": 8740751,
+   "title": "Rust 1.0: Scheduling the trains",
+   "year": 2014,
+   "by": "dragonwriter",
+   "quote": "Rust will replace C in some new development that would have been done in C had Rust not existed, and some existing projects may switch from C to Rust (presumably, by components, rather than as big bang conversions.)",
+   "verdict": "came true",
+   "outcome": "Rust support was merged into the Linux kernel in version 6.1 (2022), added piece by piece rather than as a rewrite.",
+   "sources": [
+    {
+     "label": "Phoronix, 2022",
+     "url": "https://www.phoronix.com/news/Rust-Is-Merged-Linux-6.1"
+    }
+   ]
+  },
+  {
+   "id": 7923905,
+   "story": 7922196,
+   "title": "Servo – Render in parallel",
+   "year": 2014,
+   "by": "gilgoomesh",
+   "quote": "My prediction: a release of Firefox with Servo code is 2 years away or more",
+   "verdict": "came true",
+   "outcome": "Firefox 57 (November 2017) shipped Stylo, the first major Servo component, about three and a half years later.",
+   "sources": [
+    {
+     "label": "MDN: Firefox 57",
+     "url": "https://developer.mozilla.org/Firefox/Releases/57"
+    },
+    {
+     "label": "Rust blog, 2017",
+     "url": "https://blog.rust-lang.org/2017/11/14/Fearless-Concurrency-In-Firefox-Quantum/"
+    }
+   ]
+  },
+  {
+   "id": 9948736,
+   "story": 9948041,
+   "title": "Why Debian returned to FFmpeg",
+   "year": 2015,
+   "by": "deckiedan",
+   "quote": "I reckon in 5 years time python3 should be the default install, with 2.7 as the legacy extra package for people who need it.",
+   "verdict": "came true",
+   "outcome": "Python 2 reached end of life in January 2020, and Ubuntu 20.04 shipped with Python 3 only; Python 2 became an optional package.",
+   "sources": [
+    {
+     "label": "Phoronix, 2020",
+     "url": "https://www.phoronix.com/news/Python-2-EOL-Ubuntu-20.04"
+    }
+   ]
+  },
+  {
+   "id": 9430447,
+   "story": 9429865,
+   "title": "Amazon Finally Discloses Cloud Services Sales, Showing 49% Jump",
+   "year": 2015,
+   "by": "adventured",
+   "quote": "AWS is eventually going to be a $30 billion sales business",
+   "verdict": "came true",
+   "outcome": "AWS sales were $90.8 billion in 2023. It was never spun off, which the same comment also expected.",
+   "sources": [
+    {
+     "label": "Amazon Q4 2023 results",
+     "url": "https://ir.aboutamazon.com/news-release/news-release-details/2024/Amazon-com-Announces-Fourth-Quarter-Results/default.aspx"
+    }
+   ]
+  },
+  {
+   "id": 8604296,
+   "story": 8601985,
+   "title": "Larry Page is making huge bets on new technology",
+   "year": 2014,
+   "by": "jpatokal",
+   "quote": "I'd be fairly astonished if they're available for sale to the general public by 2020.",
+   "verdict": "came true",
+   "outcome": "No fully self-driving car was for sale in 2020. Waymo opened fully driverless rides to the public in Phoenix in October 2020, as a taxi service.",
+   "sources": [
+    {
+     "label": "Waymo blog, 2020",
+     "url": "https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/"
+    }
+   ]
+  },
+  {
+   "id": 896570,
+   "story": 896322,
+   "title": "Monty, Stallman, MySQL, Oracle, and Sun: Open Letter Wars",
+   "year": 2009,
+   "by": "va_coder",
+   "quote": "I predict the new data stores like Redis, CouchDb and MongoDb will soon replace MySql as the default standard for new development.",
+   "verdict": "didn't happen",
+   "outcome": "SQL kept its place: in the 2024 Stack Overflow survey PostgreSQL (49%) and MySQL (40%) were the most used databases.",
+   "sources": [
+    {
+     "label": "Stack Overflow survey 2024",
+     "url": "https://survey.stackoverflow.co/2024/"
+    }
+   ]
+  },
+  {
+   "id": 9870529,
+   "story": 9870451,
+   "title": "Programming Languages Every Programmer Should Learn",
+   "year": 2015,
+   "by": "informatimago",
+   "quote": "with WebAssembly, javascript will be all but dead (ie. legacy) in 5 years.",
+   "verdict": "didn't happen",
+   "outcome": "WebAssembly shipped in every major browser, alongside JavaScript rather than instead of it. JavaScript was still the most used language in the 2024 Stack Overflow survey (62%).",
+   "sources": [
+    {
+     "label": "Stack Overflow survey 2024",
+     "url": "https://survey.stackoverflow.co/2024/"
+    }
+   ]
+  },
+  {
+   "id": 8720554,
+   "story": 8718596,
+   "title": "At Apple’s request, we removed the ability to “Send” files to other services",
+   "year": 2014,
+   "by": "xp84",
+   "quote": "I think there is a nearly 100% chance that by, say, 3-5 years from now, Apple will prevent installing software from sources other than MAS.",
+   "verdict": "didn't happen",
+   "outcome": "Macs still run apps from outside the Mac App Store; Apple's Gatekeeper checks them for an identified developer instead.",
+   "sources": [
+    {
+     "label": "Apple Support",
+     "url": "https://support.apple.com/102445"
+    }
+   ]
+  }
+ ]
+}
