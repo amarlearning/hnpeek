@@ -103,6 +103,7 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine);
   const [openId, setOpenId] = useState(itemFromPath);
   const [showTop, setShowTop] = useState(false);
+  const [upvoted, setUpvoted] = useState(false);
   const feedScroll = useRef(0);
 
   useEffect(() => {
@@ -414,13 +415,22 @@ export default function App() {
       )}
 
       <footer className={wide ? 'foot wide' : 'foot'}>
-        <nav aria-label="Footer">
-          <a href="/about" onClick={toPage('about')}>About</a>
-          <a href="/rewind" onClick={toPage('rewind')}>HN Rewind</a>
-          <a href="/settings" onClick={toPage('settings')}>Settings</a>
-          <a href="https://news.ycombinator.com" target="_blank" rel="noopener">Hacker News ↗</a>
-        </nav>
-        <p>Unofficial. Not affiliated with Hacker News or Y Combinator.</p>
+        <div className="foot-top">
+          <div className="foot-acts">
+            <button type="button" className={upvoted ? 'foot-btn up on' : 'foot-btn up'} aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}>
+              <span aria-hidden="true">▲</span>
+              <span>{upvoted ? '1 · flagged as [self-promo]' : 'Upvote HNPeek'}</span>
+            </button>
+            <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">Roast / Feedback ↗</a>
+          </div>
+          <a className="foot-btn foot-x" href="https://x.com/intent/tweet?text=Finally%20a%20Hacker%20News%20comment%20section%20I%20can%20actually%20read%20%E2%80%94%20HNPeek%20https%3A%2F%2Fhnpeek.com" target="_blank" rel="noopener">
+            Share on X ↗
+          </a>
+        </div>
+        <div className="foot-sub">
+          <span>Show HN: A readable comment section · Not rewritten in Rust (yet).</span>
+          <span>unofficial · not affiliated with YC</span>
+        </div>
       </footer>
     </>
   );
