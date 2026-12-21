@@ -416,12 +416,12 @@ export default function App() {
         </button>
       )}
 
-      <footer className={wide ? 'foot wide' : 'foot'}>
-        <div className="foot-top">
-          <div className="foot-acts">
+      {!(openId === null && feed !== 'dissected' && loading && !posts.length) && (
+        <footer className={wide ? 'foot wide' : 'foot'}>
+          <div className="foot-top">
             <button type="button" className={upvoted ? 'foot-btn up on' : 'foot-btn up'} aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}>
               <Icon d={UP} />
-              <span>{upvoted ? '1 · flagged as [self-promo]' : 'Upvote HNPeek'}</span>
+              <span>{upvoted ? '1 · [self-promo]' : 'Upvote HNPeek'}</span>
             </button>
             <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">
               <Icon d={MAIL} /><span>Roast / Feedback</span>
@@ -430,16 +430,16 @@ export default function App() {
               <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
               <span>Share on X</span>
             </a>
+            <a className="foot-btn foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">
+              <Icon d={HEART} /><span>Sponsor</span>
+            </a>
           </div>
-          <a className="foot-btn foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">
-            <Icon d={HEART} /><span>Sponsor</span>
-          </a>
-        </div>
-        <div className="foot-sub">
-          <span>Show HN: A readable comment section · Not rewritten in Rust (yet).</span>
-          <span>unofficial · not affiliated with YC</span>
-        </div>
-      </footer>
+          <div className="foot-sub">
+            <span>Show HN: A readable comment section · Not rewritten in Rust (yet).</span>
+            <span>unofficial · not affiliated with YC</span>
+          </div>
+        </footer>
+      )}
     </>
   );
 }

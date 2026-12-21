@@ -94,7 +94,7 @@ test('all core views and components render without throwing', async () => {
 
   const appHtml = renderToStaticMarkup(createElement(App));
   assert.match(appHtml, /HNPeek/);
-  assert.match(appHtml, /<footer class="foot">/);
+  assert.doesNotMatch(appHtml, /<footer class="foot">/); // hidden while initial feed is loading so it doesn't flash mid-screen
   assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
