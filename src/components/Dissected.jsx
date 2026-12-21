@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { BEST_TOP } from '../dissected.js';
 import { getJSON, item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT, AiBadge, State, Skel } from './ui.jsx';
 
@@ -51,30 +50,50 @@ const Carousel = ({ d }) => {
   );
 };
 
+const AHEAD = 3; // start loading the next page when the reader is 3 teardowns from the end
+
 export default function Dissected({ onOpen }) {
   const [list, setList] = useState([]);
-  const [next, setNext] = useState(null); // created_at cursor for Load more
+  const [next, setNext] = useState(null); // created_at cursor for infinite scroll
   const [state, setState] = useState('loading'); // loading | ready | error
   const [stats, setStats] = useState({}); // live points/comments per thread id
+  const wrap = useRef(null);
+  const busy = useRef(false);
 
   const load = (before) => {
+    if (busy.current) return;
+    busy.current = true;
     setState('loading');
     getJSON(`/api/dissected${before ? `?before=${before}` : ''}`).then(({ items, next: n }) => {
       setList((l) => (before ? [...l, ...items] : items));
       setNext(n);
       setState('ready');
       items.forEach((d) => item(d.id).then((s) => s && setStats((m) => ({ ...m, [d.id]: s })), () => {}));
-    }, () => setState('error'));
+    }, () => setState('error')).finally(() => { busy.current = false; });
   };
   useEffect(() => load(), []);
 
+  useEffect(() => {
+    if (state !== 'ready' || !next || !wrap.current || typeof IntersectionObserver === 'undefined') return;
+    const cards = wrap.current.querySelectorAll('article.dpost');
+    const el = cards[Math.max(0, cards.length - AHEAD)];
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      load(next);
+    }, { rootMargin: '0px 0px 400px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [list.length, next, state]);
+
   return (
-    <>
+    <div ref={wrap}>
       <div className="dx-intro">
         <h1>Understand the big threads <AiBadge /></h1>
         <p>A map of HN’s biggest discussions: the main arguments, where people disagree, the best counterpoint, and claims worth checking. Every point links to the comments it quotes, so you can jump into the thread where it gets interesting.</p>
         <div className="dx-rule">
-          <span>HN’s top <b>{BEST_TOP}</b> best threads</span>
+          <span>From HN’s best list</span>
           <span>Quotes checked word for word</span>
           <span>Then read the thread</span>
         </div>
@@ -110,7 +129,6 @@ export default function Dissected({ onOpen }) {
           <span>HNPeek maps new big threads from HN’s best list. Check back soon.</span>
         </State>
       )}
-      {state === 'ready' && next && <div className="more"><button type="button" className="btn" onClick={() => load(next)}>Load more teardowns</button></div>}
-    </>
+    </div>
   );
 }

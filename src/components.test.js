@@ -55,12 +55,12 @@ const SAMPLE_STORY = {
   type: 'story',
 };
 
-test('Dissected renders with AiBadge and proper spacing', async () => {
+test('Dissected renders with AiBadge and clean intro', async () => {
   const { default: Dissected } = await load('/src/components/Dissected.jsx');
   const html = renderToStaticMarkup(createElement(Dissected, { onOpen: noop }));
   assert.match(html, /Understand the big threads/);
   assert.match(html, /<span class="ai"[^>]*>AI<\/span>/);
-  assert.match(html, /HN’s top <b>\d+<\/b> best threads/);
+  assert.match(html, /From HN’s best list/);
 });
 
 test('all core views and components render without throwing', async () => {
