@@ -17,12 +17,12 @@ const GEMS = oldest(ARCHIVES.gems);
 const PREDICTIONS = oldest(ARCHIVES.predictions);
 const VERDICT = { 'came true': ['yes', 'Came true'], partly: ['part', 'Partly'], "didn't happen": ['no', 'Didn’t happen'] };
 
+// Tab key, label, and the one-line caption under the bar.
 const TABS = [
-  ['', 'Timeline', `The threads that defined Hacker News, year by year since ${YEARS[0]}. Picked by hand; open any one to read the original discussion.`],
-  ['gems', 'Forgotten gems', 'Old comments still worth reading: people who knew a subject explaining it in a few paragraphs. Picked by hand; every quote is word for word.'],
-  ['predictions', 'Predictions', 'What commenters said would happen, and how it turned out. Picked by hand; every outcome links to its source.'],
+  ['', 'Timeline', `The threads that defined HN, year by year since ${YEARS[0]}. Picked by hand.`],
+  ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
+  ['predictions', 'Predictions', 'What HN said would happen, and how it turned out. Every outcome is sourced.'],
 ];
-const COUNT = { '': STORIES.length, gems: GEMS.length, predictions: PREDICTIONS.length };
 const tabOf = () => location.pathname.split('/')[2] || '';
 const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
 
@@ -77,14 +77,15 @@ export default function Rewind({ onBack, onOpen, read }) {
   const jump = (y) => document.getElementById(`y${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <section className="tm">
-      <div className="disc-top">
+      {/* one bar: back, title, tabs; then a one-line caption */}
+      <div className="disc-top rw-top">
         <button type="button" className="x" aria-label="Back to the feed" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
+        <nav className="rw-tabs" aria-label="HN Rewind sections">
+          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}</a>)}
+        </nav>
       </div>
       <div className="tm-head">
-        <nav className="rw-tabs" aria-label="HN Rewind sections">
-          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}<span>{COUNT[k]}</span></a>)}
-        </nav>
         <p>{TABS.find(([k]) => k === tab)[2]}</p>
         {tab === '' && (
           <nav className="tm-years" aria-label="Jump to a year">
