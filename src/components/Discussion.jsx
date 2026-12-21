@@ -1,26 +1,40 @@
 import { useEffect, useRef, useState } from 'react';
 import { clean, item, size, sortComments, tree, valid, SORTS } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, BACK, OUT, REPLY, State, Skel } from './ui.jsx';
-import { Byline, Title, Who } from './Post.jsx';
+import { Ago, Byline, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
 const CAP = 6;
 
-// One comment and its replies, nested under it. Everything is open; folding a branch is optional.
+// One comment and its replies, nested under it. Clicking the fold button or the vertical guide line collapses the whole branch.
 const Node = ({ n, op, depth = 0 }) => {
   const [folded, setFolded] = useState(false);
   const kids = (n.children || []).filter(valid);
   const count = size(n);
+  const isOp = n.author === op;
+  if (folded) {
+    const total = count + 1;
+    return (
+      <div className="c" id={`c${n.id}`}>
+        <button type="button" className="c-folded" aria-expanded="false" onClick={() => setFolded(false)}>
+          <span className="c-plus" aria-hidden="true">+</span>
+          <Avatar name={n.author} small />
+          <span className="c-f-who">{n.author}</span>
+          {isOp && <span className="badge">Author</span>}
+          <Ago t={n.created_at_i} className="c-f-age" />
+          <span className="c-f-cnt">{total} {total === 1 ? 'comment' : 'comments'} hidden</span>
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="c" id={`c${n.id}`}>
       <div className="c-head">
         <Avatar name={n.author} small />
-        <Who name={n.author} op={n.author === op} time={n.created_at_i} />
-        {count > 0 && (
-          <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded(!folded)}>
-            {folded ? '+' : '–'} {count} {count === 1 ? 'reply' : 'replies'}
-          </button>
-        )}
+        <Who name={n.author} op={isOp} time={n.created_at_i} />
+        <button type="button" className="fold" aria-expanded="true" onClick={() => setFolded(true)}>
+          – {count > 0 ? `${count} ${count === 1 ? 'reply' : 'replies'}` : 'fold'}
+        </button>
       </div>
       {/* clean() keeps only p, i, pre, code and http(s) links */}
       <div className="text" dangerouslySetInnerHTML={{ __html: clean(n.text) }} />
@@ -29,9 +43,14 @@ const Node = ({ n, op, depth = 0 }) => {
           <Icon d={REPLY} /><span>Reply on HN</span>
         </a>
       </div>
-      {!folded && kids.length > 0 && (
-        <div className={`kids${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
-          {kids.map((k) => <Node key={k.id} n={k} op={op} depth={depth + 1} />)}
+      {kids.length > 0 && (
+        <div className={`branch${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
+          {depth + 1 < CAP && (
+            <button type="button" className="rail-hit" aria-label={`Collapse ${n.author}'s branch`} title="Click line to collapse branch" onClick={() => setFolded(true)} />
+          )}
+          <div className="branch-kids">
+            {kids.map((k) => <Node key={k.id} n={k} op={op} depth={depth + 1} />)}
+          </div>
         </div>
       )}
     </div>

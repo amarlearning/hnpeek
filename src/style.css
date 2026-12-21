@@ -270,7 +270,7 @@ time[data-tip]::after { left: 0; }
 .who .t { color: var(--mute); font-size: 14px; }
 .who .dom { margin-left: auto; color: var(--mute); font-size: 13px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
 .who .dom:hover { color: var(--orange-ink); }
-.badge { font-size: 12px; font-weight: 600; color: var(--orange-ink); }
+.badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px; background: var(--tint); font-size: 11px; font-weight: 600; color: var(--orange-ink); line-height: 1.4; }
 .title { display: block; margin-top: 2px; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; }
 button.title:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .title .kind { color: var(--orange-ink); font-weight: 600; }
@@ -439,24 +439,36 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* Nested replies: indent plus a line per level; indentation stops at d6 (d3 on phones) */
 /* Each top-level comment and its replies sit in their own grey box, like the feed's comment box */
 .threads { padding: 4px 16px 16px; }
-.thread { margin-top: 12px; padding: 12px 14px 4px; border-radius: 16px; background: var(--soft); scroll-margin-top: 130px; content-visibility: auto; contain-intrinsic-size: auto 180px; }
+.thread { margin-top: 12px; padding: 14px 16px 6px; border-radius: 16px; background: color-mix(in srgb, var(--soft) 55%, var(--panel)); border: 1px solid var(--line); scroll-margin-top: 130px; content-visibility: auto; contain-intrinsic-size: auto 180px; }
 .thread:has(.hl) { content-visibility: visible; }
 .c { padding-bottom: 6px; scroll-margin-top: 130px; }
 .c-head { display: flex; align-items: center; gap: 8px; }
-.c-head .who { font-size: 14px; }
+.c-head .who { font-size: 13px; }
+.c-head .who a, .c-head .who b { font-weight: 600; }
+.c-head .who .t { font-size: 12px; }
 .fold { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: background .15s, color .15s; }
 .fold:hover { background: var(--line); color: var(--ink); }
+.c-folded { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--soft); text-align: left; font-size: 12.5px; color: var(--mute); transition: background .15s; }
+.c-folded:hover { background: var(--tint); }
+.c-plus { font: 600 13px var(--mono); color: var(--orange-ink); }
+.c-f-who { font-weight: 600; color: var(--ink); }
+.c-f-age { font-size: 12px; }
+.c-f-cnt { margin-left: auto; font: 12px var(--mono); }
 .meta { display: flex; margin: 5px 0 0 30px; }
 .c-reply { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mute); text-decoration: none; transition: color .15s; }
 .c-reply:hover { color: var(--orange-ink); }
 .c-reply .ico { width: 13px; height: 13px; }
-.c .text { margin: 2px 0 0 30px; color: var(--ink-2); overflow-wrap: anywhere; max-width: 80ch; }
+.c .text { margin: 4px 0 0 30px; font-size: 13.5px; font-weight: 400; line-height: 1.625; color: var(--ink); overflow-wrap: anywhere; max-width: 80ch; }
 .c .text p { margin-top: 8px; }
 .c .text pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); background: var(--panel); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
 .c .text code { font-family: var(--mono); font-size: 13px; }
 .c .text a { color: var(--orange-ink); }
-.kids { margin: 6px 0 0 10px; padding-left: 12px; border-left: 2px solid var(--dot); }
-.kids.d6 { margin-left: 0; padding-left: 0; border-left: 0; }
+.branch { display: flex; margin-top: 6px; }
+.rail-hit { position: relative; width: 22px; flex: none; padding: 0; }
+.rail-hit::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 4px; width: 2px; border-radius: 2px; background: var(--dot); transition: background .15s, width .15s; }
+.rail-hit:hover::before, .rail-hit:focus-visible::before { background: var(--orange); width: 3px; }
+.branch-kids { flex: 1; min-width: 0; padding-top: 2px; }
+.branch.d6 .branch-kids { padding-top: 4px; }
 .jump { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 150px)); bottom: 24px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); transition: transform .15s; }
 .jump:hover { transform: translateY(-1px); }
 
@@ -501,7 +513,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .cs { padding: 22px; }
   .dpost { margin: 12px; border-radius: 16px; }
   .cnav { display: none; }
-  .kids.d3 { margin-left: 0; padding-left: 8px; }
+  .branch.d3 .rail-hit { display: none; }
   .threads { padding: 2px 10px 12px; }
   .thread { padding: 12px 12px 4px; }
   .jump { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
