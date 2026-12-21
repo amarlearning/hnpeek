@@ -36,21 +36,26 @@ const Pick = ({ p, open }) => {
       <blockquote className="ar-q">{p.quote}</blockquote>
       {p.verdict && (
         <div className="ar-out">
-          <div className="ar-out-head">
-            <span className="ar-out-kicker">Verdict</span>
+          <p>{p.outcome}</p>
+          <div className="ar-foot">
+            <div className="ar-sources">
+              {p.sources && p.sources.length > 0 && p.sources.map((s, i) => (
+                <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">
+                  {i > 0 && ' · '}
+                  {s.label} ↗
+                </a>
+              ))}
+            </div>
             <span className={`ar-v ${v}`}>{label}</span>
           </div>
-          <p>{p.outcome}</p>
         </div>
       )}
-      <div className={`ar-foot ${p.verdict ? 'has-source' : ''}`}>
-        {p.verdict && <div className="ar-source"><Icon d={SOURCE} /><span>Source:</span>{p.sources.map((s) => <a key={s.url} href={httpUrl(s.url)} target="_blank" rel="noopener">{s.label} ↗</a>)}</div>}
-        <button type="button" className={p.verdict ? 'ar-thread' : undefined} onClick={() => open(p.story, p.id)}>
-          {p.verdict && <Icon d={BUBBLE} />}
+      {!p.verdict && (
+        <button type="button" className="ar-link" onClick={() => open(p.story, p.id)}>
+          <Icon d={BUBBLE} />
           Read it in the thread
-          {p.verdict && <span aria-hidden="true">→</span>}
         </button>
-      </div>
+      )}
     </li>
   );
 };
