@@ -50,7 +50,7 @@ const Carousel = ({ d }) => {
   );
 };
 
-const AHEAD = 3; // start loading the next page when the reader is 3 teardowns from the end
+const AHEAD = 3, AUTO_MAX = 20; // auto-load up to 20 teardowns on scroll, then show a Load more button so the footer is reachable
 
 export default function Dissected({ onOpen }) {
   const [list, setList] = useState([]);
@@ -74,7 +74,7 @@ export default function Dissected({ onOpen }) {
   useEffect(() => load(), []);
 
   useEffect(() => {
-    if (state !== 'ready' || !next || !wrap.current || typeof IntersectionObserver === 'undefined') return;
+    if (state !== 'ready' || !next || list.length >= AUTO_MAX || !wrap.current || typeof IntersectionObserver === 'undefined') return;
     const cards = wrap.current.querySelectorAll('article.dpost');
     const el = cards[Math.max(0, cards.length - AHEAD)];
     if (!el) return;
@@ -128,6 +128,9 @@ export default function Dissected({ onOpen }) {
         <State title="The first teardowns are on their way">
           <span>HNPeek maps new big threads from HN’s best list. Check back soon.</span>
         </State>
+      )}
+      {state === 'ready' && next && list.length >= AUTO_MAX && (
+        <div className="more"><button type="button" className="btn" onClick={() => load(next)}>Load more teardowns</button></div>
       )}
     </div>
   );

@@ -13,9 +13,8 @@ const Rewind = lazy(() => import('./components/Rewind.jsx'));
 const Dissected = lazy(() => import('./components/Dissected.jsx'));
 const NotFound = lazy(() => import('./components/NotFound.jsx'));
 
-// Feed paging: show 15 fast, fetch 20 more in the background, then keep loading 20 at a time
-// whenever the reader is within 10 stories of the end.
-const FIRST = 15, NEXT = 20, AHEAD = 10;
+// Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
+const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 const readSwr = (k) => {
   try {
@@ -251,14 +250,14 @@ export default function App() {
     loadPage(ids, shown, token.current, NEXT);
   };
 
-  // Load the next batch once the story AHEAD from the end comes into view. Right after the
-  // first 15 land, that story is already on screen, so the next 20 load in the background.
+  // Auto-load up to AUTO_MAX (30) stories when the reader is within AHEAD of the end; after that, a button lets them reach the footer.
   useEffect(() => {
-    if (loading || error || openId !== null || shown >= ids.length) return;
+    if (loading || error || openId !== null || shown >= Math.min(ids.length, AUTO_MAX)) return;
     const all = document.querySelectorAll('main:not([hidden]) article');
     const el = all[Math.max(0, all.length - AHEAD)];
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, NEXT), { rootMargin: '0px 0px 400px 0px' });
+    const batch = Math.min(NEXT, AUTO_MAX - shown);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, batch), { rootMargin: '0px 0px 400px 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [visible.length, shown, loading, error, ids, openId]);
@@ -359,6 +358,9 @@ export default function App() {
           : searching
           ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
+        {feed !== 'dissected' && !loading && !settling && !error && shown >= AUTO_MAX && shown < ids.length && (
+          <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current, NEXT)}>Load more stories</button></div>
+        )}
       </main>
 
       {help && (
