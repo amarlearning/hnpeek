@@ -79,10 +79,16 @@ export default function Rewind({ onBack, onOpen, read }) {
     history.replaceState(history.state, '', k ? `/rewind/${k}` : '/rewind');
     setTab(k);
   };
-  const jump = (y) => document.getElementById(`y${y}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const jump = (y) => {
+    const el = document.getElementById(`y${y}`);
+    if (!el) return;
+    const bar = document.querySelector('.tm-years') || document.querySelector('.rw-top');
+    const offset = (bar?.getBoundingClientRect().bottom ?? 60) + 8;
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - offset, behavior: 'smooth' });
+  };
   return (
     <section className="tm">
-      {/* one bar: back, title, tabs; then a one-line caption */}
+      {/* one bar: back, title, tabs; then a one-line caption and sticky year bar on Timeline */}
       <div className="disc-top rw-top">
         <button type="button" className="x" aria-label="Back to the feed" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
@@ -92,12 +98,12 @@ export default function Rewind({ onBack, onOpen, read }) {
       </div>
       <div className="tm-head">
         <p>{TABS.find(([k]) => k === tab)[2]}</p>
-        {tab === '' && (
-          <nav className="tm-years" aria-label="Jump to a year">
-            {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y}</button>)}
-          </nav>
-        )}
       </div>
+      {tab === '' && (
+        <nav className="tm-years" aria-label="Jump to a year">
+          {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y}</button>)}
+        </nav>
+      )}
       {tab === '' ? (
         <ol className="tm-list">
           {byYear.map(([y, list]) => (

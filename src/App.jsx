@@ -130,7 +130,12 @@ export default function App() {
     history.pushState(null, '', '/' + searchToQuery(query));
     setOpenId(null);
   };
-  const pickFeed = (k) => { localStorage.feed = k; setFeed(k); goFeed(k === 'dissected' || k === 'saved' ? BLANK : q); };
+  const pickFeed = (k) => {
+    if (openId === null && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    localStorage.feed = k;
+    setFeed(k);
+    goFeed(k === 'dissected' || k === 'saved' ? BLANK : q);
+  };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
     e.preventDefault();

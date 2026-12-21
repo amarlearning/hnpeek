@@ -82,8 +82,7 @@ h1, h2, h3, p { margin: 0; }
 .tool.rewind:hover, .tool.rewind[aria-current='page'] { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
 .tm-head { padding: 12px 24px; border-bottom: 1px solid var(--line); }
 .tm-head p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
-.tm-head .tm-years { margin-top: 10px; }
-.rw-top { gap: 8px; padding-right: 20px; }
+.rw-top { position: sticky; top: 60px; z-index: 3; gap: 8px; padding-right: 20px; background: var(--panel); }
 .rw-tabs { display: flex; gap: 4px; margin-left: auto; }
 .rw-tabs a { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
 .rw-tabs a:hover { color: var(--ink); background: var(--soft); }
@@ -119,12 +118,12 @@ h1, h2, h3, p { margin: 0; }
 .ar-out { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
 .ar-out a { margin-left: 4px; color: var(--orange-ink); }
 .c.hl > .text { margin-inline: -8px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 11%, transparent); }
-.tm-years { display: flex; flex-wrap: wrap; gap: 6px; }
-.tm-years button { height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: all .15s; }
+.tm-years { position: sticky; top: 112px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.tm-years button { flex: none; height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: all .15s; }
 .tm-years button:hover { color: var(--orange-ink); border-color: var(--orange); }
 .tm-list, .tm-list ol { margin: 0; padding: 0; list-style: none; }
 .tm-list { padding: 4px 24px 28px; }
-.tm-year { scroll-margin-top: 72px; }
+.tm-year { scroll-margin-top: 84px; }
 .tm-year h2 { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 8px; font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
 .tm-year h2 span { font: 12px var(--mono); letter-spacing: 0; color: var(--mute); }
 .tm-item { position: relative; display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin-left: 6px; padding: 9px 0 9px 18px; border-left: 2px solid color-mix(in srgb, var(--orange) 30%, var(--line)); }
@@ -567,7 +566,9 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .gem { padding: 14px; }
   .gem-q { font-size: 16px; }
   .gem-foot { flex-direction: column; gap: 8px; }
-  .rw-top { padding-right: 12px; }
+  .rw-top { top: 56px; padding-right: 12px; }
+  .tm-years { top: 108px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 16px; }
+  .tm-years::-webkit-scrollbar { display: none; }
   .rw-tabs { gap: 2px; }
   .rw-tabs a { padding: 0 9px; font-size: 13px; }
   .tm-item { grid-template-columns: 1fr; gap: 2px; }
