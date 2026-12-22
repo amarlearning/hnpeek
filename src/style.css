@@ -678,19 +678,24 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tm-year h2 { font-size: 28px; }
 }
 
+/* ---------- Installed desktop app: a solid top bar, so thumbnails don't tint it as they scroll under ---------- */
+@media (display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay) {
+  .bar { background: var(--page); backdrop-filter: none; }
+}
+
 /* ---------- Installed desktop app, title bar hidden (Chrome's window controls overlay) ----------
-   The top bar moves up beside the window buttons: same height as the title bar, kept clear of the
+   The top bar moves up beside the window buttons: 16px taller than the title bar so it doesn't touch the window's edge, kept clear of the
    buttons on both sides so it stays centred over the page column, and empty parts drag the window. */
 @media (display-mode: window-controls-overlay) {
-  :root { --bar: env(titlebar-area-height, 40px); --tool: min(30px, calc(var(--bar) - 6px)); }
+  :root { --bar: calc(env(titlebar-area-height, 40px) + 16px); }
   .bar { -webkit-app-region: drag; app-region: drag; border-bottom: 0; }
   .bar a, .bar button { -webkit-app-region: no-drag; app-region: no-drag; }
   .bar-in { --x: env(titlebar-area-x, 0px); padding: 0; width: min(var(--col), calc(100% - 2 * max(var(--x), 100% - var(--x) - env(titlebar-area-width, 100%)) - 16px)); }
   .mark { font-size: 15px; gap: 8px; }
   .mark svg { width: 22px; height: 22px; }
-  .tool { width: var(--tool); height: var(--tool); }
+  .tool { width: 30px; height: 30px; }
   .tool .ico { width: 16px; height: 16px; }
-  .feeds { padding-top: 12px; }
+  .feeds { padding-top: 4px; }
   .post, .crow { scroll-margin-top: calc(var(--bar) + 12px); }
   .tm-year { scroll-margin-top: calc(var(--bar) + 24px); }
   .thread, .c { scroll-margin-top: calc(var(--bar) + 70px); }
