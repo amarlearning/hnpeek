@@ -30,7 +30,8 @@ const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
-const ROOMY = matchMedia('(min-width: 1360px)'); // app only: enough width for the feed plus a reading pane
+const DESK = APP || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
+const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
 const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
 const BUILD = APP ? buildOf(document.head.innerHTML) : ''; // the version this window is running
 const readSwr = (k) => {
@@ -138,15 +139,15 @@ export default function App() {
   const [retry, setRetry] = useState(0); // bumping it reloads the feed
   const [online, setOnline] = useState(navigator.onLine);
   const [openId, setOpenId] = useState(itemFromPath);
-  // App only: a story opened from a feed gets a reading pane beside it (the history entry remembers that), if the window is wide enough.
+  // On computers, a story opened from a feed gets a reading pane beside it (the history entry remembers that), if the window is wide enough.
   const [roomy, setRoomy] = useState(ROOMY.matches);
   useEffect(() => {
-    if (!APP) return;
+    if (!DESK) return;
     const on = () => setRoomy(ROOMY.matches);
     ROOMY.addEventListener('change', on);
     return () => ROOMY.removeEventListener('change', on);
   }, []);
-  const split = APP && roomy && typeof openId === 'number' && feed !== 'dissected' && !!history.state?.pane;
+  const split = DESK && roomy && typeof openId === 'number' && feed !== 'dissected' && !!history.state?.pane;
   const splitRef = useRef(false);
   splitRef.current = split;
   const onFeed = openId === null || split; // the feed is on screen
@@ -207,23 +208,29 @@ export default function App() {
   };
   const openPage = (path, page, pane) => {
     if (onFeed) feedScroll.current = window.scrollY;
-    if (APP) history.scrollRestoration = pane ? 'manual' : 'auto'; // closing the pane must not jump the feed back to where it was opened
+    if (DESK) history.scrollRestoration = pane ? 'manual' : 'auto'; // closing the pane must not jump the feed back to where it was opened
     history.pushState(pane ? { inApp: true, pane } : { inApp: true }, '', path);
-    if (APP) history.scrollRestoration = 'auto'; // there is an HNPeek page behind this one
+    if (DESK) history.scrollRestoration = 'auto'; // there is an HNPeek page behind this one
     setOpenId(page);
   };
   useEffect(() => { const t = setTimeout(loadPages, 3000); return () => clearTimeout(t); }, []); // after the feed is up
   const openThread = (id, focus) => {
     Discussion.load(); tree(id).catch(() => {}); markRead([id]);
     const path = `/item/${id}${focus ? `#c${focus}` : ''}`;
-    if (!split) return openPage(path, id, APP && openId === null && feed !== 'dissected');
+    if (!split) return openPage(path, id, DESK && openId === null && feed !== 'dissected');
     history.replaceState(history.state, '', path); // another story in the open pane: one Back still closes it
     setOpenId(id);
+  };
+  // Where the reading pane is (and in the app at any width), a click anywhere on a story opens its thread; its links and buttons keep their own job.
+  const openRow = (e) => {
+    const link = e.target.closest('article')?.querySelector('.title-link');
+    if (!(APP || (DESK && roomy)) || !link || e.target.closest('a, button') || !getSelection().isCollapsed) return;
+    e.stopPropagation(); // a card's comment text opens the thread itself
+    openThread(+link.pathname.split('/').pop());
   };
   const wide = typeof openId === 'number' && !split; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
-    if (split) setSel(at);
     if (history.state?.inApp) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
     setOpenId(null);
@@ -241,7 +248,10 @@ export default function App() {
   const [sel, setSel] = useState(-1);
   const at = split ? visible.findIndex(({ s }) => s.id === openId) : sel; // with the pane open, the selection is the open story
   const [help, setHelp] = useState(false);
-  useEffect(() => setSel(-1), [feed]);
+  const paneAt = useRef(-1); // where j/k carry on from once the pane is closed: closing it leaves nothing highlighted
+  if (split) paneAt.current = at;
+  useEffect(() => { if (split) setSel(-1); }, [split]);
+  useEffect(() => { setSel(-1); paneAt.current = -1; }, [feed]);
   const onKey = useRef();
   onKey.current = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -250,14 +260,15 @@ export default function App() {
     if (!onFeed || feed === 'dissected') return;
     if (e.key === '/') { e.preventDefault(); return searchRef.current?.focus(); }
     if (split && e.repeat && /^[jk]$/.test(e.key)) return; // holding j would fetch every thread on the way
+    const from = at < 0 ? paneAt.current : at;
     const go = (i) => {
-      if (!split) setSel(i); else if (visible[i]) openThread(visible[i].s.id);
+      if (!split) { setSel(i); paneAt.current = -1; } else if (visible[i]) openThread(visible[i].s.id);
       document.querySelectorAll('main:not([hidden]):not(.pane) article')[i]?.scrollIntoView({ block: 'start' });
     };
     if (e.key === 'j') {
-      if (at + 1 < visible.length) go(at + 1);
+      if (from + 1 < visible.length) go(from + 1);
       else if (!loading && shown < ids.length) loadPage(ids, shown, token.current, NEXT);
-    } else if (e.key === 'k') go(Math.max(at - 1, 0));
+    } else if (e.key === 'k') go(Math.max(from - 1, 0));
     else if ((e.key === 'o' || e.key === 'c') && visible[at]) {
       const { s } = visible[at];
       const url = httpUrl(s.url);
@@ -457,7 +468,7 @@ export default function App() {
       {fresh && onFeed && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
-      <main className="panel" aria-live="polite" hidden={!onFeed}>
+      <main className="panel" aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
         {feed === 'dissected' && (
           <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>
             <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>
