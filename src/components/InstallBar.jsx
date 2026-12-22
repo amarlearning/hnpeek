@@ -13,24 +13,49 @@ if (!sessionStorage.counted) { sessionStorage.counted = '1'; localStorage.visits
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const iphone = () => /iP(hone|od|ad)/.test(navigator.userAgent);
 
-export default function InstallBar() {
+// can: the browser has an install prompt ready (never in the installed app). ask() shows it once and says whether it was accepted.
+const useInstall = () => {
   const [can, setCan] = useState(!!deferred);
-  const [how, setHow] = useState(false);
-  const [gone, setGone] = useState(!!localStorage.install);
   useEffect(() => {
     const on = () => setCan(true);
     addEventListener('hnpeek-installable', on);
     return () => removeEventListener('hnpeek-installable', on);
   }, []);
+  const ask = async () => {
+    const e = deferred;
+    deferred = null; // a prompt works once; the browser sends a new one if it can be offered again
+    setCan(false);
+    if (!e) return false; // already used by the other button
+    e.prompt();
+    const ok = (await e.userChoice).outcome === 'accepted';
+    if (ok) localStorage.install = 'done';
+    return ok;
+  };
+  return [can, ask];
+};
+
+// The line in Settings, on computers only, and only when the browser can install (Chrome, Edge).
+export const InstallRow = () => {
+  const [can, ask] = useInstall();
+  if (!can || !matchMedia('(hover: hover) and (pointer: fine)').matches) return null;
+  return (
+    <div className="set-row">
+      <div><b>Get HNPeek as an app</b><p className="fine">Its own window and icon, no app store.</p></div>
+      <button type="button" className="btn" onClick={ask}>Install</button>
+    </div>
+  );
+};
+
+export default function InstallBar() {
+  const [can, ask] = useInstall();
+  const [how, setHow] = useState(false);
+  const [gone, setGone] = useState(!!localStorage.install);
   if (gone || standalone() || +localStorage.visits < 2 || !matchMedia('(max-width: 700px)').matches || !(can || iphone())) return null;
 
   const close = () => { localStorage.install = 'dismissed'; setGone(true); };
   const install = async () => {
     if (!can) return setHow(true);
-    deferred.prompt();
-    const { outcome } = await deferred.userChoice;
-    deferred = null;
-    if (outcome === 'accepted') { localStorage.install = 'done'; setGone(true); } else setCan(false);
+    if (await ask()) setGone(true);
   };
 
   return (

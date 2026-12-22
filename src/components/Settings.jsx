@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { FEEDS } from '../hn.js';
 import { Icon, BACK } from './ui.jsx';
+import { InstallRow } from './InstallBar.jsx';
 
 // /settings: everything is saved in this browser's localStorage, nowhere else.
 export default function Settings({ start, setStart, compact, setDensity, themePref, setTheme, hidden, setHidden, onBack }) {
@@ -34,6 +35,7 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
         </label>
         {seg('Layout', compact ? 'compact' : 'cards', [['cards', 'Cards'], ['compact', 'Compact']], (v) => setDensity(v === 'compact'))}
         {seg('Theme', themePref, [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], setTheme)}
+        <InstallRow />
         <div className="set-block">
           <b>Hidden sites</b>
           {hidden.length

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ago, when, cleanTitle, color, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
+import { ago, when, cleanTitle, siteColor, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
@@ -70,7 +70,7 @@ export const Save = ({ m, className }) => (
 
 // Story source mark in Cards view: rounded square matching Compact's domain thumbnail (HN orange for text posts).
 const SourceMark = ({ dom, by }) => (
-  <span className={dom ? 'av mark-sq' : 'av mark-sq text-post'} style={dom ? { background: color(dom) } : undefined} aria-hidden="true">
+  <span className={dom ? 'av mark-sq' : 'av mark-sq text-post'} style={dom ? { background: siteColor(dom) } : undefined} aria-hidden="true">
     {(dom || by || '?')[0].toUpperCase()}
   </span>
 );

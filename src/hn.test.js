@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew, PALETTE, siteColor } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -150,6 +150,19 @@ test('item and tree cache responses with 60s and 45s TTLs', async () => {
     globalThis.fetch = origFetch;
     Date.now = origNow;
   }
+});
+
+test('every cover color is unique and keeps its text readable', () => {
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  assert.equal(new Set(PALETTE).size, PALETTE.length);
+  for (const c of PALETTE) assert.ok((lum('#F2F1E8') + 0.05) / (lum(c) + 0.05) >= 4.5, c);
+});
+
+test('siteColor never repeats among neighbours and stays put', () => {
+  const doms = Array.from({ length: 60 }, (_, i) => `site${i}.com`);
+  const cs = doms.map(siteColor);
+  cs.forEach((c, i) => assert.ok(!cs.slice(Math.max(0, i - 12), i).includes(c)));
+  assert.deepEqual(doms.map(siteColor), cs);
 });
 
 test('hasNew looks at the top n only and ignores reordering', () => {

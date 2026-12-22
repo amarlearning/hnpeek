@@ -9,8 +9,11 @@ export const FEEDS = [
   { key: 'askstories', label: 'Ask HN', icon: 'M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0 0 4.1 1.1zM10 9.6a2.1 2.1 0 1 1 3 1.9c-.6.3-1 .8-1 1.5M12 15.5h.01' },
 ];
 
-// Deep fields that keep white text above 4.5:1.
-const PALETTE = ['#3A44A6', '#1F1F1D', '#1F6B47', '#9A3B22', '#5E3A78', '#1C5A69', '#7A5A12', '#2D4F8E', '#8A2F4F', '#3F5A2A'];
+// Deep fields that keep the cover's off-white text above 4.5:1. See siteColor for how sites share them.
+export const PALETTE = [
+  '#3A44A6', '#1F1F1D', '#1F6B47', '#9A3B22', '#5E3A78', '#1C5A69', '#7A5A12', '#2D4F8E', '#8A2F4F', '#3F5A2A',
+  '#9B2C7E', '#6D3FC0', '#B81D3C', '#0F766E', '#4F5B6B', '#5B3A29', '#1B2A5C', '#1D6FA5', '#66690F', '#4A1D3F',
+];
 
 export const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
 
@@ -53,6 +56,18 @@ export const frontPage = cached(() => getJSON(`${AL}/search?tags=front_page&hits
 
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const color = (s) => PALETTE[hash(s) % PALETTE.length];
+// A site starts from its own color but skips the ones the last 12 new sites took, so stories next to
+// each other don't match. It then keeps that color until the page is reloaded.
+const given = new Map();
+export const siteColor = (dom) => {
+  if (!given.has(dom)) {
+    const recent = [...given.values()].slice(-12);
+    let i = hash(dom) % PALETTE.length;
+    while (recent.includes(PALETTE[i])) i = (i + 1) % PALETTE.length;
+    given.set(dom, PALETTE[i]);
+  }
+  return given.get(dom);
+};
 export const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 export const httpUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : undefined);
 // Age as 5m / 3h / 12d / 4mo / 14y; the full date goes in the hover title (when()).
@@ -186,7 +201,7 @@ export const coverOf = (s) => {
   const path = url.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
   const [owner, repo] = path.split('/').filter(Boolean);
   if (REPO_HOSTS.includes(dom) && repo) return { kind: 'repo', host: dom, owner, repo };
-  return { kind: 'domain', dom, path, color: color(dom) };
+  return { kind: 'domain', dom, path, color: siteColor(dom) };
 };
 
 // Search: Algolia over every HN story, scoped to the feed's kind. Filters run in Algolia;
