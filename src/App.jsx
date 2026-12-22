@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
 import { Logo, RewindEyes, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
+import LayoutHint from './components/LayoutHint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
@@ -134,6 +135,14 @@ export default function App() {
   const searchRef = useRef(null);
   const [compact, setCompact] = useState(localStorage.density !== 'cards'); // Compact unless the reader picked Cards
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
+  // Switching layout: the new list fades in while the switch glides, instead of popping.
+  const list = useRef(null);
+  const drawn = useRef(compact);
+  useLayoutEffect(() => {
+    if (drawn.current === compact) return;
+    drawn.current = compact;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) list.current.animate({ opacity: [0, 1] }, { duration: 350, easing: 'ease-out' });
+  }, [compact]);
   const [ids, setIds] = useState([]);
   const [shown, setShown] = useState(0); // ids consumed so far
   const [posts, setPosts] = useState([]);
@@ -457,6 +466,7 @@ export default function App() {
               <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
+            {compact && feed !== 'saved' && <LayoutHint ready={posts.length > 0 && !isSearch(f)} onTry={() => setDensity(false)} />}
           </div>
         )}
         {onFeed && feed !== 'dissected' && feed !== 'saved' && (
@@ -475,7 +485,7 @@ export default function App() {
       {fresh && onFeed && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
-      <main className="panel" aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
+      <main className="panel" ref={list} aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
         {feed === 'saved' && (
           <div className="saved-bar">
             <b>Saved</b>
