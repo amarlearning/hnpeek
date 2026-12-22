@@ -604,6 +604,21 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .install-how { flex: 1; font-size: 13px; line-height: 1.5; }
 .install-how ol { margin: 2px 0 0; padding-left: 18px; }
 .install-key { padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+/* Computers: the install pill, in the empty space beside the feed. The logo hides behind it, then peeks over the top edge. */
+.getapp { position: fixed; z-index: 4; right: 28px; bottom: 24px; isolation: isolate; animation: rise .35s var(--ease); }
+.getapp.off { visibility: hidden; }
+.getapp-peek { position: absolute; z-index: -1; left: 22px; top: -27px; animation: peek .6s .5s var(--ease) backwards; transition: transform .25s var(--ease); }
+.getapp-peek svg { display: block; width: 46px; height: 46px; }
+.getapp:hover .getapp-peek { transform: translateY(-5px); }
+.getapp-go { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 7px 0 22px; border-radius: 26px; background: var(--ink); color: var(--panel); font-size: 15px; font-weight: 620; letter-spacing: -.01em; box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
+.getapp-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: var(--orange); color: #121211; }
+.getapp-ic .ico { width: 19px; height: 19px; stroke-width: 2; }
+.getapp-x { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--panel); color: var(--mute); }
+.getapp-x:hover { color: var(--ink); border-color: var(--dot); }
+.getapp-x .ico { width: 12px; height: 12px; stroke-width: 2.2; }
+@media (max-width: 1260px) { :root:has(.getapp:not(.off)) .to-top { bottom: 96px; } }
+@media (max-width: 1119px) { .getapp { display: none; } :root:has(.getapp:not(.off)) .to-top { bottom: 24px; } } /* no room beside the stories, and it must not cover them */
+@keyframes peek { from { transform: translateY(30px); } }
 
 @media (max-width: 700px) {
   :root { --bar: 56px; }

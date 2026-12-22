@@ -3,7 +3,7 @@ import { FEEDS, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isS
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
-import InstallBar from './components/InstallBar.jsx';
+import InstallBar, { InstallPill } from './components/InstallBar.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -397,6 +397,7 @@ export default function App() {
       </nav>
 
       <InstallBar />
+      <InstallPill off={openId !== null} />
       {fresh && openId === null && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
