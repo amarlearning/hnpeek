@@ -27,6 +27,13 @@ export const Logo = () => (
     <circle cx="13" cy="17.6" r="2.5" fill="#121211" /><circle cx="23.4" cy="17.6" r="2.5" fill="#121211" />
   </svg>
 );
+// HN Rewind's googly eyes, looking back and rolling backwards (motion in style.css).
+export const RewindEyes = () => (
+  <svg className="ico rw-eyes" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="6.4" cy="12" r="5.4" fill="#fff" /><circle cx="17.6" cy="12" r="5.4" fill="#fff" />
+    <circle className="rw-pupil" cx="3.9" cy="12" r="2.6" fill="#121211" /><circle className="rw-pupil" cx="15.1" cy="12" r="2.6" fill="#121211" />
+  </svg>
+);
 // The logo's eyes in other moods, for the picks and search messages: intrigued, up, mad, sly or sad. Never the logo's own glance.
 const PUPILS = { intrigued: [0, .4], up: [1.2, -2.2], mad: [0, .8], sly: [-2.4, .8], sad: [0, 2.2] };
 export const Face = ({ mood }) => {

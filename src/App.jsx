@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
+import { Logo, RewindEyes, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
@@ -422,7 +422,7 @@ export default function App() {
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11l-8-5.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg></a>
+            <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>

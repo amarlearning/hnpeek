@@ -88,9 +88,17 @@ h1, h2, h3, p { margin: 0; }
 .feed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the pills already say which feed; shown on phones */
 
 /* HN Rewind: a filled way in, then a timeline, oldest first */
-/* HN Rewind button: the one filled button in the bar, HN orange with a white rewind mark */
+/* HN Rewind button: the one filled button in the bar, HN orange with googly eyes */
 .tool.rewind { background: var(--orange); border-color: var(--orange); color: #fff; }
 .tool.rewind:hover, .tool.rewind[aria-current='page'] { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
+/* Googly eyes that keep rolling backwards, one faster than the other, with a short wobble between rolls.
+   They hold still under the pointer, on the Rewind page and for reduced motion. */
+.tool .rw-eyes { width: 34px; height: 34px; }
+.rw-pupil { --roll: -1080deg; transform-origin: 6.4px 12px; animation: rw-roll 5s infinite; }
+.rw-pupil + .rw-pupil { --roll: -1440deg; transform-origin: 17.6px 12px; }
+.tool.rewind:is(:hover, :focus-visible) .rw-pupil { animation-play-state: paused; }
+.tool.rewind[aria-current='page'] .rw-pupil { animation: none; }
+@keyframes rw-roll { 0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 82% { transform: rotate(calc(var(--roll) - 40deg)); animation-timing-function: ease-in-out; } 89% { transform: rotate(calc(var(--roll) + 18deg)); animation-timing-function: ease-in-out; } 95%, 100% { transform: rotate(var(--roll)); } }
 .tm-head { padding: 12px 24px; border-bottom: 1px solid var(--line); }
 .tm-head p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
 .rw-top { position: sticky; top: var(--bar); z-index: 3; gap: 8px; padding-right: 20px; background: var(--panel); }
@@ -800,7 +808,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tool { width: 32px; height: 32px; border-color: transparent; background: none; }
   /* Rewind keeps its fill, but as a smaller disc inside the same 32px tap area, so it doesn't loom over the bare icons */
   .tool.rewind { padding: 3px; border: 0; background-clip: content-box; }
-  .tool.rewind .ico { width: 15px; height: 15px; }
+  .tool.rewind .ico { width: 26px; height: 26px; }
   /* Phones: floating frosted glass pill dock at the bottom with gliding orange active pill */
   .pills { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 0; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); overflow: visible; }
   :root[data-theme='dark'] .pills { border-color: rgb(255 255 255 / .12); box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
