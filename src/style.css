@@ -13,9 +13,9 @@
   --ink-2: #3A3A37;      /* body copy, a step under ink */
   --tint: #FFEBDD;       /* orange wash: AI pill, selection */
   --dot: #D6D6CC;
-  --threads-bg: #F6F6EF;
+  --threads-bg: #EAEADF; /* behind the comment cards: a step darker than the page, so the thread has an edge */
   --thread-card: #FFFFFF;
-  --thread-border: #E4E4DA;
+  --thread-border: #DCDCD0;
   --peek-bg: #F4F4EE;
   --sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -39,7 +39,7 @@
   --ink-2: #CFCFC6;
   --tint: #3B2414;
   --dot: #44443E;
-  --threads-bg: #11110F;
+  --threads-bg: #080807;
   --thread-card: #22221D;
   --thread-border: #36362F;
   --peek-bg: #2C2C26;
