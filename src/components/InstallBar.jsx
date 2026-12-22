@@ -40,7 +40,7 @@ export const InstallRow = () => {
   const [can, ask] = useInstall();
   if (!can || !computer()) return null;
   return (
-    <div className="set-row">
+    <div className="set set-row">
       <div><b>Get HNPeek as an app</b><p className="fine">Its own window and icon, no app store.</p></div>
       <button type="button" className="btn" onClick={ask}>Install</button>
     </div>

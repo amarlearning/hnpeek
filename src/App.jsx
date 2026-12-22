@@ -511,7 +511,7 @@ export default function App() {
         <main className="panel">
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} counts={{ saved: saved.length, read: read.size }} onBack={closeThread} />
             </Suspense>
           </ErrorBoundary>
         </main>

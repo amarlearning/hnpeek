@@ -109,8 +109,8 @@ test('all core views and components render without throwing', async () => {
   assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
-    themePref: 'system', setTheme: noop, hidden: [], setHidden: noop, onBack: noop,
-  })), /Settings/);
+    themePref: 'system', setTheme: noop, hidden: ['medium.com'], setHidden: noop, counts: { saved: 3, read: 5 }, onBack: noop,
+  })), /name="theme" checked="" value="system"|value="system" checked=""/);
   assert.match(renderToStaticMarkup(createElement(Rewind, { onBack: noop, onOpen: noop, read: new Set() })), /HN Rewind/);
   const discHtml = renderToStaticMarkup(createElement(Discussion, { id: 1, known: SAMPLE_STORY, saved: true, onSave: noop, onBack: noop }));
   assert.match(discHtml, /Thread/);
