@@ -153,6 +153,9 @@ h1, h2, h3, p { margin: 0; }
 .tm-year > h2 span { font: 12px var(--mono); letter-spacing: 0; color: var(--mute); }
 .tm-item { position: relative; display: grid; grid-template-columns: 58px 1fr; align-items: baseline; gap: 12px; margin-left: 6px; padding: 9px 0 9px 18px; border-left: 2px solid color-mix(in srgb, var(--orange) 30%, var(--line)); }
 .tm-item::before { content: ''; position: absolute; left: -7px; top: 15px; width: 8px; height: 8px; border-radius: 6px; border: 2px solid var(--orange); background: var(--panel); }
+/* A sticker in place of the dot, centred on the line, with a white die-cut edge in both themes (Sticker.jsx) */
+.stk { position: absolute; left: -17px; top: 5px; width: 32px; height: 32px; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
+.tm-item:has(.stk)::before { content: none; }
 .tm-day { padding-top: 3px; font: 12px var(--mono); color: var(--mute); }
 .tm-item .title { font-size: 16px; }
 

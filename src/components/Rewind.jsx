@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK, Eyes, EASE } from './ui.jsx';
 import { Title } from './Post.jsx';
+import Sticker from './Sticker.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
 
@@ -137,6 +138,7 @@ export default function Rewind({ onBack, onOpen, read }) {
                   const url = httpUrl(s.url);
                   return (
                     <li key={s.id} className="tm-item">
+                      <Sticker id={s.id} />
                       <time className="tm-day" dateTime={new Date(s.time * 1000).toISOString()}>{day(s.time)}</time>
                       <div>
                         <Title s={s} onOpen={() => open(s.id)} read={read.has(s.id)} />

@@ -137,6 +137,12 @@ test('all core views and components render without throwing', async () => {
   assert.match(nfHtml, /\[dead\]/);
 });
 
+test('every Rewind sticker sits on a story, at most one a year', async () => {
+  const [{ STICKERS }, { default: stories }] = await Promise.all([load('/src/components/Sticker.jsx'), load('/src/rewind.json')]);
+  const years = Object.keys(STICKERS).map((id) => new Date(stories.find((s) => s.id === Number(id)).time * 1000).getUTCFullYear());
+  assert.equal(new Set(years).size, years.length);
+});
+
 test('ErrorBoundary renders children normally and shows recovery UI after an error', async () => {
   const { ErrorBoundary } = await load('/src/components/ui.jsx');
 
