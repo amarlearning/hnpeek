@@ -735,7 +735,9 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .c { padding-bottom: 8px; scroll-margin-top: 130px; }
 .top-c { padding-bottom: 0; }
 .c-head { display: flex; align-items: center; gap: 9px; }
-.c-head .who { font-size: 13.5px; }
+.c-head .who { min-width: 0; font-size: 13.5px; }
+.c-head .who a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-head .who .t { flex: none; }
 .c-head .who a, .c-head .who b { font-weight: 620; }
 .c-head .who .t { font-size: 12px; }
 .c-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
@@ -782,13 +784,23 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .replies-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--mute); }
 .replies-bar button { font-weight: 620; color: var(--orange-ink); }
 .replies-bar button:hover { text-decoration: underline; }
-.replies-list { padding-left: 14px; border-left: 2px solid var(--line); display: grid; gap: 6px; }
-.branch { display: flex; margin-top: 6px; }
-.rail-hit { position: relative; width: 22px; flex: none; padding: 0; }
-.rail-hit::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 4px; width: 2px; border-radius: 2px; background: var(--dot); transition: background .15s, width .15s; }
-.rail-hit:hover::before, .rail-hit:focus-visible::before { background: var(--orange); width: 3px; }
-.branch-kids { flex: 1; min-width: 0; padding-top: 2px; }
-.branch.d6 .branch-kids { padding-top: 4px; }
+.replies-list { --rail: 16px; padding-left: var(--rail); display: grid; gap: 6px; }
+.branch { margin-top: 6px; }
+.rail-hit { position: absolute; left: 0; top: 24px; bottom: 0; width: 22px; padding: 0; } /* the strip under the avatar, beside its text and replies */
+.branch-kids { --rail: 12px; margin-left: 22px; padding-top: 2px; }
+.branch.flat > .branch-kids { margin-left: 0; padding-top: 4px; }
+/* The line to replies: from under the parent's avatar, past its text (.text), then each reply draws its own stretch and the last one curves into its avatar */
+.replies-list { --thread-line: color-mix(in srgb, var(--ink) 24%, var(--thread-card)); }
+.replies-list > .c, .branch-kids > .c, .c > .text:has(+ .branch) { position: relative; }
+.replies-list > .c::before, .branch-kids > .c::before, .c > .text:has(+ .branch)::before { content: ''; position: absolute; left: calc(-1 * var(--rail)); top: -2px; bottom: 0; width: calc(var(--rail) - 3px); border: 0 solid var(--thread-line); border-left-width: 1px; pointer-events: none; transition: border-color .15s; }
+.c > .text:has(+ .branch)::before { left: -21px; top: -4px; bottom: -6px; }
+.replies-list > .c::before { bottom: -4px; }
+.replies-list > .c:last-child::before, .branch-kids > .c:last-child::before { bottom: auto; height: 14px; border-bottom-width: 1px; border-bottom-left-radius: 9px; }
+.replies-list > .c:last-child:has(> .c-folded)::before, .branch-kids > .c:last-child:has(> .c-folded)::before { height: 20px; }
+.rail-hit:is(:hover, :focus-visible) + .branch-kids > .c::before, .c > .text:has(+ .branch > .rail-hit:is(:hover, :focus-visible))::before { border-color: var(--orange); }
+.branch.flat > .branch-kids > .c::before, .c > .text:has(+ .branch.flat)::before { content: none; }
+.c-to { display: none; margin: 1px 0 -3px 31px; font-size: 12px; color: var(--mute); }
+.branch.flat > .branch-kids > .c > .c-to { display: block; }
 /* New stories: floats under the top bar until it's tapped */
 .fresh { position: fixed; z-index: 4; top: calc(var(--bar) + 12px); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; animation: rise .25s var(--ease); }
 .fresh button { pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 12px; border-radius: 18px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); }
@@ -888,12 +900,15 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .dpost { margin: 12px; border-radius: 16px; }
   .cnav { display: none; }
   .branch.d3 .rail-hit { display: none; }
+  .branch.d3 > .branch-kids { margin-left: 0; }
+  .branch.d3 > .branch-kids > .c > .c-to { display: block; }
+  .branch.d3 > .branch-kids > .c::before, .c > .text:has(+ .branch.d3)::before { content: none; }
   .threads { padding: 4px 10px 16px; }
   .thread { padding: 14px 14px 12px; border-radius: 14px; }
   .c .top-text { margin-left: 0; }
   .reply-peek { width: 100%; margin-left: 0; }
   .replies-drawer { margin-left: 0; }
-  .replies-list { padding-left: 10px; }
+  .replies-list { --rail: 12px; }
   .c-reply span { display: none; }
   .to-top { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }

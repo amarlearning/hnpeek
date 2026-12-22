@@ -5,7 +5,8 @@ import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, EASE, State, Skel } 
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
-const CAP = 6;
+// Past it replies line up (.flat), so each one names who it answers (.c-to).
+const CAP = 10;
 
 const hasComment = (n, targetId) => {
   if (!n || !targetId) return false;
@@ -43,13 +44,13 @@ const ease = (els, change) => {
     ghost.style.width = `${box.width}px`;
     el.append(ghost);
     ghost.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' });
-    el.animate({ height: [`${Math.min(box.height, cap)}px`, `${Math.min(now, cap)}px`], overflow: ['clip', 'clip'] }, { duration: 350, easing: EASE })
+    el.animate({ height: [`${Math.min(box.height, cap)}px`, `${Math.min(now, cap)}px`], overflowY: ['clip', 'clip'] }, { duration: 350, easing: EASE })
       .finished.then(() => ghost.remove(), () => ghost.remove());
   });
 };
 
 // Nested reply node inside an expanded top-level thread. Clicking the fold button or guide rail collapses its branch.
-const Node = ({ n, op, depth = 1 }) => {
+const Node = ({ n, op, to, depth = 1 }) => {
   const [folded, setFolded] = useState(false);
   const box = useRef(null);
   const fold = (v) => () => ease([box.current], () => setFolded(v));
@@ -85,15 +86,16 @@ const Node = ({ n, op, depth = 1 }) => {
           </button>
         </div>
       </div>
+      {to && <p className="c-to">Replying to {to}</p>}
       {/* clean() keeps only p, blockquote.q, i, pre, code and http(s) links */}
       <div className="text" dangerouslySetInnerHTML={{ __html: clean(n.text) }} />
       {kids.length > 0 && (
-        <div className={`branch${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
+        <div className={`branch${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' flat' : ''}`}>
           {depth + 1 < CAP && (
             <button type="button" className="rail-hit" aria-label={`Collapse ${n.author}'s branch`} title="Click line to collapse branch" onClick={fold(true)} />
           )}
           <div className="branch-kids">
-            {kids.map((k) => <Node key={k.id} n={k} op={op} depth={depth + 1} />)}
+            {kids.map((k) => <Node key={k.id} n={k} op={op} to={n.author} depth={depth + 1} />)}
           </div>
         </div>
       )}
