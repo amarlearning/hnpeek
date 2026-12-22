@@ -13,7 +13,7 @@ Live at **https://hnpeek.com**. Unofficial, not affiliated with Hacker News or Y
 - **Discussion pages (`/item/<id>`)**: Full comment trees with `Top`, `Most discussed`, and `Newest` sorts, collapsible branches, Author badges, and a direct `HN` link
 - **HN Rewind (`/rewind`)**: Hand-picked defining HN threads since 2007, plus **Forgotten gems** and **Predictions**
 - **Dissected**: short teardowns of the biggest threads, generated with the help of AI, with every quote checked against the real comments
-- **Search, filters & preferences**: Algolia-powered title search, period/score/comment/site filters, one-tap site hiding, dark mode, keyboard shortcuts (`j`/`k`/`o`/`c`/`s`/`/`/`?`), and installable PWA
+- **Search, filters & preferences**: Algolia-powered title search, period/score/comment/site filters, one-tap picks (Today's best, Big arguments, Quiet gems), one-tap site hiding, dark mode, keyboard shortcuts (`j`/`k`/`o`/`c`/`s`/`/`/`?`), and installable PWA
 
 ## Run locally
 

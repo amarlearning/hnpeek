@@ -27,6 +27,21 @@ export const Logo = () => (
     <circle cx="13" cy="17.6" r="2.5" fill="#121211" /><circle cx="23.4" cy="17.6" r="2.5" fill="#121211" />
   </svg>
 );
+// The logo's eyes in other moods, for the picks and search messages: intrigued, up, mad, sly or sad. Never the logo's own glance.
+const PUPILS = { intrigued: [0, .4], up: [1.2, -2.2], mad: [0, .8], sly: [-2.4, .8], sad: [0, 2.2] };
+export const Face = ({ mood }) => {
+  const [x, y] = PUPILS[mood], mad = mood === 'mad' ? 1.6 : 0; // mad eyes turn in
+  return (
+    <svg className="face" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#FF6600" />
+      <circle cx="10.8" cy="17" r="5.2" fill="#fff" /><circle cx="21.2" cy="17" r="5.2" fill="#fff" />
+      <circle cx={10.8 + x + mad} cy={17 + y} r="2.5" fill="#121211" /><circle cx={21.2 + x - mad} cy={17 + y} r="2.5" fill="#121211" />
+      {mad > 0 && <><path d="M4 10l11 5.5V9zM28 10l-11 5.5V9z" fill="#FF6600" /><path d="M6 11l8.5 4M26 11l-8.5 4" stroke="#121211" strokeWidth="2" strokeLinecap="round" /></>}
+      {mood === 'intrigued' && <path d="M6.2 10.6h8.6M17 7.6q4.4-3 8.6.2" fill="none" stroke="#121211" strokeWidth="2" strokeLinecap="round" />}
+      {mood === 'sly' && <><path d="M5 11h22v5H5z" fill="#FF6600" /><path d="M5.8 16h10M16.2 16h10" stroke="#121211" strokeWidth="1.6" strokeLinecap="round" /></>}
+    </svg>
+  );
+};
 export const INFO = 'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM12 16v-4M12 8h.01';
 export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const DOWN = 'M12 4v11M7 10.5l5 5 5-5M5 20h14';

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
-import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
+import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
@@ -76,6 +76,7 @@ const startFeed = () => {
   if (pathNow() === '/dissected') return 'dissected';
   const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
   const base = FEED_KEYS.includes(k) ? k : 'topstories';
+  if (initialSearch().pick) return 'topstories'; // the picks live on Home
   return isSearch(initialSearch()) && (base === 'dissected' || base === 'saved') ? 'topstories' : base;
 };
 const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
@@ -193,7 +194,8 @@ export default function App() {
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
     setFeed(k);
-    goFeed(k === 'dissected' || k === 'saved' ? BLANK : q);
+    if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
+    goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q);
   };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
@@ -451,7 +453,7 @@ export default function App() {
           </div>
         )}
         {onFeed && feed !== 'dissected' && feed !== 'saved' && (
-          <Search f={f} setF={setF} busy={isSearch(f) && (settling || loading)} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
+          <Search f={f} setF={setF} busy={isSearch(f) && (settling || (loading && !posts.length))} inputRef={searchRef} n={ids.length} picks={feed === 'topstories'} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
         )}
       </nav>
 
@@ -495,7 +497,7 @@ export default function App() {
         {feed !== 'dissected' && !loading && !settling && !error && !ids.length && !posts.length && (feed === 'saved'
           ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
           : searching
-          ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
+          ? <State title={<><Face mood="sad" />Nothing to peek at</>}><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
         {feed !== 'dissected' && !loading && !settling && !error && shown >= AUTO_MAX && shown < ids.length && (
           <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current, NEXT)}>Load more stories</button></div>

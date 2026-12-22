@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -30,8 +30,9 @@ test('searchUrl sends filters to Algolia', () => {
   assert.equal(u.searchParams.get('restrictSearchableAttributes'), 'title');
   assert.equal(u.searchParams.get('numericFilters'), `points>=100,created_at_i>${1e9 - 7 * 86400}`);
   const s = new URL(searchUrl({ ...BLANK, q: 'rust', site: 'https://www.GitHub.com/x' }, 'topstories'));
-  assert.equal(s.searchParams.get('query'), 'github.com');
-  assert.equal(s.searchParams.get('restrictSearchableAttributes'), 'url');
+  assert.equal(s.searchParams.get('query'), 'github.com rust');
+  assert.equal(s.searchParams.get('restrictSearchableAttributes'), 'title,url');
+  assert.equal(new URL(searchUrl({ ...BLANK, site: 'github.com' }, 'topstories')).searchParams.get('restrictSearchableAttributes'), 'url');
 });
 
 test('rankHits matches the site and sorts', () => {
@@ -42,18 +43,49 @@ test('rankHits matches the site and sorts', () => {
   ];
   assert.deepEqual(rankHits(hits, { ...BLANK, site: 'github.com', q: 'rust' }), [1]);
   assert.deepEqual(rankHits(hits, { ...BLANK, site: 'github.com', sort: 'top' }), [2, 1]);
+  assert.deepEqual(rankHits(hits, { ...BLANK, site: 'github', sort: 'top' }), [2, 1]);
+  const posts = ['https://x.com/a/status/1', 'https://twitter.com/b/status/2', 'https://blog.x.company/c'].map((url, i) => ({ objectID: `${i + 1}`, title: 'Rust is a fast compiler', url }));
+  assert.deepEqual(rankHits(posts, { ...BLANK, site: 'x.com', q: 'rust compiler' }), [1, 2]);
+  assert.deepEqual(rankHits(posts, { ...BLANK, site: 'twitter.com' }), [1, 2]);
   assert.deepEqual(rankHits(hits, { ...BLANK, sort: 'discussed' }), [1, 3, 2]);
   assert.equal(isSearch(BLANK), false);
   assert.equal(isSearch({ ...BLANK, points: 100 }), true);
 });
 
 test('searchFromQuery and searchToQuery round-trip valid search params', () => {
-  const f = { q: 'rust', days: 7, points: 100, comments: 50, sort: 'top', site: 'github.com' };
+  const f = { q: 'rust', days: 7, points: 100, comments: 50, sort: 'top', site: 'github.com', pick: '' };
   const qs = searchToQuery(f);
   assert.equal(qs, '?q=rust&days=7&points=100&comments=50&sort=top&site=github.com');
   assert.deepEqual(searchFromQuery(qs), f);
   assert.equal(searchToQuery(BLANK), '');
   assert.deepEqual(searchFromQuery('?days=999&points=12&sort=bogus&q=hi'), { ...BLANK, q: 'hi' });
+});
+
+test('picks keep their extra rule in the search and in the link', () => {
+  const gems = withPick('gems'), args = withPick('arguments');
+  const u = new URL(searchUrl(gems, 'topstories', 1e12));
+  assert.equal(u.searchParams.get('numericFilters'), `points>=50,created_at_i>${1e9 - 7 * 86400},num_comments<=20,created_at_i<${1e9 - 86400}`);
+  const hits = [{ objectID: '1', points: 900, num_comments: 300 }, { objectID: '2', points: 200, num_comments: 210 }, { objectID: '3', points: 100, num_comments: 400 }];
+  assert.deepEqual(rankHits(hits, args), [3, 2]);
+  assert.equal(searchToQuery(args), '?pick=arguments');
+  for (const { key } of PICKS) {
+    assert.deepEqual(searchFromQuery(searchToQuery(withPick(key))), withPick(key));
+    const more = { ...withPick(key), q: 'rust', sort: 'best', site: 'github.com' };
+    assert.deepEqual(searchFromQuery(searchToQuery(more)), more);
+  }
+  assert.deepEqual(searchFromQuery('?pick=nope'), BLANK);
+});
+
+test('change: filtering the plain feed means the past week, and editing a pick lets go of its rule', () => {
+  assert.equal(change(BLANK, { points: 100 }).days, 7);
+  assert.equal(change(BLANK, { sort: 'new' }).days, 7);
+  assert.equal(change(BLANK, { q: 'rust' }).days, 0);
+  assert.equal(change(BLANK, { site: 'github.com' }).days, 0);
+  assert.equal(change({ ...BLANK, q: 'rust' }, { points: 100 }).days, 0);
+  assert.equal(change({ ...BLANK, days: 7, points: 100 }, { days: 0 }).days, 0);
+  assert.equal(change(BLANK, { days: 0 }).sort, 'top');
+  assert.equal(change(withPick('gems'), { sort: 'new' }).pick, 'gems');
+  assert.equal(change(withPick('gems'), { points: 100 }).pick, '');
 });
 
 test('ago shortens old ages to months and years', () => {

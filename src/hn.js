@@ -208,67 +208,94 @@ export const coverOf = (s) => {
 };
 
 // Search: Algolia over every HN story, scoped to the feed's kind. Filters run in Algolia;
-// the site match and the Top / Most discussed sorts run here on the hits it returns.
-export const BLANK = { q: '', days: 0, points: 0, comments: 0, sort: 'best', site: '' };
-export const PERIODS = [[0, 'Any time'], [1, '24h'], [7, 'Week'], [30, 'Month'], [365, 'Year']];
-export const MIN_POINTS = [0, 100, 300, 500];
-export const MIN_COMMENTS = [0, 50, 100, 300];
-export const SEARCH_SORTS = [['best', 'Best match'], ['new', 'Newest'], ['top', 'Top'], ['discussed', 'Most discussed']];
+// the site match, the Big arguments rule and the points / comments sorts run here on the hits it returns.
+export const BLANK = { q: '', days: 0, points: 0, comments: 0, sort: 'best', site: '', pick: '' };
+export const PERIODS = [[1, '24h', 'Past 24 hours'], [7, 'Week', 'Past week'], [30, 'Month', 'Past month'], [365, 'Year', 'Past year'], [0, 'All', 'All time']];
+export const STEPS = [0, 50, 100, 200, 300, 500, 1000]; // the points and comments sliders
+export const SEARCH_SORTS = ['best', 'new', 'top', 'discussed'];
+// One-tap picks on Home. Two carry a rule no filter can say: more comments than points, and few comments on a story over a day old.
+export const PICKS = [
+  { key: 'today', label: 'Today’s best', about: 'Most points in 24 hours', mood: 'up', f: { days: 1, sort: 'top' } },
+  { key: 'arguments', label: 'Big arguments', about: 'More comments than points', mood: 'mad', f: { days: 7, comments: 100, sort: 'discussed' } },
+  { key: 'gems', label: 'Quiet gems', about: 'Good posts, few comments', mood: 'sly', f: { days: 7, points: 50, sort: 'top' } },
+];
+export const GEM_MAX = 20; // comments
+const pickOf = (key) => PICKS.find((p) => p.key === key);
+export const withPick = (key) => ({ ...BLANK, ...pickOf(key).f, pick: key });
 const TAGS = { showstories: 'show_hn', askstories: 'ask_hn' };
 export const isSearch = (f) => Boolean(f.q.trim() || f.site.trim() || f.days || f.points || f.comments || f.sort !== 'best');
 export const siteOf = (s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 
+// HN files most x.com links under twitter.com, so either name means both. "github" is enough for github.com.
+const sitesOf = (site) => (/^(x|twitter)(\.com)?$/.test(site) ? ['twitter.com', 'x.com'] : [site]);
+const onSite = (d, site) => sitesOf(site).some((s) => d === s || d.endsWith('.' + s) || (!s.includes('.') && d.split('.').includes(s)));
+
+// One change to the filters. Filtering the plain feed starts with the past week, or old favourites would bury today's stories
+// (words and a site search all time). A pick keeps its extra rule until the time, points or comments change.
+export const change = (f, o) => {
+  const next = { ...f, ...o };
+  if ('days' in o || 'points' in o || 'comments' in o) next.pick = '';
+  if (!isSearch(f) && (o.points || o.comments || (o.sort && o.sort !== 'best'))) next.days = 7;
+  if (o.days === 0 && !isSearch(next)) next.sort = 'top'; // "All" on its own: the feed has no all-time order, so most points
+  return next;
+};
+
 const VALID_DAYS = new Set(PERIODS.map(([v]) => v));
-const VALID_POINTS = new Set(MIN_POINTS);
-const VALID_COMMENTS = new Set(MIN_COMMENTS);
-const VALID_SORTS = new Set(SEARCH_SORTS.map(([v]) => v));
+const VALID_STEPS = new Set(STEPS);
+const VALID_SORTS = new Set(SEARCH_SORTS);
 
 export const searchFromQuery = (qs = '') => {
   const p = new URLSearchParams(qs);
-  const days = Number(p.get('days') || 0);
-  const points = Number(p.get('points') || 0);
-  const comments = Number(p.get('comments') || 0);
-  const sort = p.get('sort') || 'best';
+  const base = pickOf(p.get('pick')) ? withPick(p.get('pick')) : BLANK;
+  const num = (k, ok) => { const v = Number(p.get(k) || 0); return !base.pick && ok.has(v) ? v : base[k]; };
   return {
     q: p.get('q') || '',
-    days: VALID_DAYS.has(days) ? days : 0,
-    points: VALID_POINTS.has(points) ? points : 0,
-    comments: VALID_COMMENTS.has(comments) ? comments : 0,
-    sort: VALID_SORTS.has(sort) ? sort : 'best',
+    days: num('days', VALID_DAYS),
+    points: num('points', VALID_STEPS),
+    comments: num('comments', VALID_STEPS),
+    sort: VALID_SORTS.has(p.get('sort')) ? p.get('sort') : base.sort,
     site: p.get('site') || '',
+    pick: base.pick,
   };
 };
 
 export const searchToQuery = (f) => {
   const p = new URLSearchParams();
+  const base = f.pick ? withPick(f.pick) : BLANK;
   if (f.q.trim()) p.set('q', f.q.trim());
-  if (f.days) p.set('days', String(f.days));
-  if (f.points) p.set('points', String(f.points));
-  if (f.comments) p.set('comments', String(f.comments));
-  if (f.sort && f.sort !== 'best') p.set('sort', f.sort);
+  if (f.pick) p.set('pick', f.pick);
+  for (const k of ['days', 'points', 'comments', 'sort']) if (f[k] !== base[k]) p.set(k, String(f[k]));
   if (f.site.trim()) p.set('site', f.site.trim());
   const s = p.toString();
   return s ? `?${s}` : '';
 };
 
 export const searchUrl = (f, feed, now = Date.now()) => {
-  const site = siteOf(f.site);
-  const nf = [f.points && `points>=${f.points}`, f.comments && `num_comments>=${f.comments}`, f.days && `created_at_i>${Math.floor(now / 1000) - f.days * 86400}`].filter(Boolean);
-  // ponytail: one page of 100 hits; with a site set, the words only filter titles inside those 100.
-  const p = new URLSearchParams({ tags: TAGS[feed] || 'story', hitsPerPage: '100', query: site || f.q.trim(), attributesToRetrieve: 'title,url,points,num_comments' });
+  const site = siteOf(f.site), t = Math.floor(now / 1000);
+  const nf = [f.points && `points>=${f.points}`, f.comments && `num_comments>=${f.comments}`, f.days && `created_at_i>${t - f.days * 86400}`,
+    ...(f.pick === 'gems' ? [`num_comments<=${GEM_MAX}`, `created_at_i<${t - 86400}`] : [])].filter(Boolean);
+  // ponytail: one page of 100 hits.
+  // Big arguments drops most hits in rankHits, so it asks for the whole week's busy threads (~200).
+  const p = new URLSearchParams({ tags: TAGS[feed] || 'story', hitsPerPage: f.pick === 'arguments' ? '300' : '100', query: `${site} ${f.q.trim()}`.trim(), attributesToRetrieve: 'title,url,points,num_comments' });
   // Titles only, no typo matching: with Top / Most discussed, 'trust' hits for 'rust' would sort above real matches.
-  p.set('restrictSearchableAttributes', site ? 'url' : 'title');
+  p.set('restrictSearchableAttributes', !site ? 'title' : f.q.trim() ? 'title,url' : 'url');
   p.set('typoTolerance', 'false');
   if (nf.length) p.set('numericFilters', nf.join(','));
   return `${AL}/${f.sort === 'new' ? 'search_by_date' : 'search'}?${p}`;
 };
 
 export const rankHits = (hits, f) => {
-  const site = siteOf(f.site), q = f.q.trim().toLowerCase();
-  let h = hits;
-  if (site) h = h.filter((x) => { const d = domainOf(x.url || ''); return (d === site || d.endsWith('.' + site)) && (!q || x.title.toLowerCase().includes(q)); });
+  const site = siteOf(f.site), words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let h = f.pick === 'arguments' ? hits.filter((x) => x.num_comments > x.points) : hits;
+  if (site) h = h.filter((x) => { const d = domainOf(x.url || ''); return onSite(d, site) && words.every((w) => x.title.toLowerCase().includes(w)); });
   if (f.sort === 'top') h = [...h].sort((a, b) => b.points - a.points);
   if (f.sort === 'discussed') h = [...h].sort((a, b) => b.num_comments - a.num_comments);
   return h.map((x) => Number(x.objectID));
 };
-export const searchIds = (f, feed) => getJSON(searchUrl(f, feed)).then((r) => rankHits(r.hits || [], f));
+export const searchIds = async (f, feed) => {
+  const sites = sitesOf(siteOf(f.site));
+  const pages = await Promise.all(sites.map((site) => getJSON(searchUrl({ ...f, site }, feed))));
+  const hits = pages.flatMap((r) => r.hits || []);
+  if (sites.length > 1) hits.sort((a, b) => (f.sort === 'new' ? b.objectID - a.objectID : b.points - a.points)); // two lists become one; ids grow with time
+  return rankHits(hits, f);
+};
