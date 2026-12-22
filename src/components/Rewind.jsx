@@ -10,6 +10,7 @@ import ARCHIVES from '../archives.json';
 // /rewind/gems and /rewind/predictions: comments picked by hand (src/archives.json); every quote is word for word,
 // every prediction outcome has a source. Edit the files by hand.
 const YEARS = [...new Set(STORIES.map((s) => new Date(s.time * 1000).getUTCFullYear()))];
+const THIS_YEAR = new Date().getUTCFullYear();
 const byYear = YEARS.map((y) => [y, STORIES.filter((s) => new Date(s.time * 1000).getUTCFullYear() === y)]);
 const day = (t) => new Date(t * 1000).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const oldest = (list) => [...list].sort((a, b) => a.year - b.year);
@@ -101,14 +102,14 @@ export default function Rewind({ onBack, onOpen, read }) {
       </div>
       {tab === '' && (
         <nav className="tm-years" aria-label="Jump to a year">
-          {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y}</button>)}
+          {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y === THIS_YEAR ? `${y} · so far` : y}</button>)}
         </nav>
       )}
       {tab === '' ? (
         <ol className="tm-list">
           {byYear.map(([y, list]) => (
             <li key={y} id={`y${y}`} className="tm-year">
-              <h2>{y}<span>{list.length} {list.length === 1 ? 'story' : 'stories'}</span></h2>
+              <h2>{y}<span>{y === THIS_YEAR ? 'so far · ' : ''}{list.length} {list.length === 1 ? 'story' : 'stories'}</span></h2>
               <ol>
                 {list.map((s) => {
                   const url = httpUrl(s.url);
