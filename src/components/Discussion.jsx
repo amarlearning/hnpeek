@@ -114,17 +114,6 @@ const ThreadCard = ({ n, op, open, onToggle }) => {
   );
 };
 
-// Find the first top-level comment that starts below the sticky sort bar.
-const findNext = (list) => {
-  const sorts = document.querySelector('.disc .sorts');
-  if (!list || !sorts) return null;
-  const edge = sorts.getBoundingClientRect().bottom;
-  return [...list.querySelectorAll('.thread')].find((t) => t.getBoundingClientRect().top > edge + 8) || null;
-};
-const atBottom = (box) => box
-  ? box.scrollTop + box.clientHeight >= box.scrollHeight - 8
-  : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
-
 // The discussion page at /item/<id>: the post, then top-level comment cards with expandable replies.
 // pane: shown beside the feed in the desktop app, where the pane scrolls instead of the window.
 export default function Discussion({ id, known, saved = false, onSave, onBack, pane = false }) {
@@ -135,16 +124,13 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
   const [sort, setSort] = useState('top');
   const [openMap, setOpenMap] = useState({}); // top-level comment id -> boolean
   const [expandAll, setExpandAll] = useState(false);
-  const [hasNext, setHasNext] = useState(false);
-  const list = useRef(null);
   const root = useRef(null);
-  const box = () => (pane ? root.current?.closest('.pane') : null);
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
   useEffect(() => {
     if (!known || !known.kids) item(id).then((s) => (s && !s.deleted && !s.dead ? setStory(s) : !known && setStory(null)), () => {});
   }, [id]);
-  useEffect(() => { (box() || window).scrollTo(0, 0); }, [id, pane]);
+  useEffect(() => { ((pane && root.current?.closest('.pane')) || window).scrollTo(0, 0); }, [id, pane]);
 
   // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
   useEffect(() => {
@@ -185,16 +171,6 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
     el.classList.add('hl');
     requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
   }, [t, openMap]);
-
-  useEffect(() => {
-    if (kids.length < 2) return setHasNext(false);
-    const check = () => setHasNext(!atBottom(box()) && Boolean(findNext(list.current)));
-    const raf = requestAnimationFrame(check);
-    const target = box() || window;
-    target.addEventListener('scroll', check, { passive: true });
-    addEventListener('resize', check, { passive: true });
-    return () => { cancelAnimationFrame(raf); target.removeEventListener('scroll', check); removeEventListener('resize', check); };
-  }, [kids.length, sort, expandAll, openMap, pane]);
 
   return (
     <section className="disc" aria-label="Discussion" ref={root}>
@@ -237,7 +213,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
               )}
             </div>
           )}
-          <div className="threads" ref={list}>
+          <div className="threads">
             {t === null && (
               <>
                 {slow && <p className="loading">Algolia is slow today. Still trying… <a href={onHN} target="_blank" rel="noopener">Read on HN ↗</a></p>}
@@ -257,9 +233,6 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
               ? kids.map((n) => <ThreadCard key={n.id} n={n} op={story?.by} open={isOpen(n.id)} onToggle={() => toggleOne(n.id)} />)
               : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
           </div>
-          {hasNext && (
-            <button type="button" className="jump" onClick={() => findNext(list.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Next comment ↓</button>
-          )}
         </>
       )}
     </section>

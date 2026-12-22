@@ -579,14 +579,12 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .rail-hit:hover::before, .rail-hit:focus-visible::before { background: var(--orange); width: 3px; }
 .branch-kids { flex: 1; min-width: 0; padding-top: 2px; }
 .branch.d6 .branch-kids { padding-top: 4px; }
-.jump { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 150px)); bottom: 24px; z-index: 3; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); transition: transform .15s; }
-.jump:hover { transform: translateY(-1px); }
 /* New stories: floats under the top bar until it's tapped */
 .fresh { position: fixed; z-index: 4; top: calc(var(--bar) + 12px); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; animation: rise .25s var(--ease); }
 .fresh button { pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 12px; border-radius: 18px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .18); }
 .fresh .ico { width: 16px; height: 16px; }
 .to-top { position: fixed; right: max(20px, calc(50vw - var(--col) / 2 - 64px)); bottom: 24px; z-index: 3; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; border: 0; background: var(--orange); color: #fff; box-shadow: 0 4px 16px rgb(255 102 0 / .28); transition: transform .15s, background .15s; animation: rise .2s var(--ease); }
-.to-top.wide { --col: 880px; bottom: 74px; }
+.to-top.wide { --col: 880px; }
 .to-top:hover { background: color-mix(in srgb, var(--orange) 86%, #000); transform: translateY(-1px); }
 .to-top[data-tip]::after { top: auto; bottom: calc(100% + 6px); right: 0; }
 
@@ -667,9 +665,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .replies-drawer { margin-left: 0; }
   .replies-list { padding-left: 10px; }
   .c-reply span { display: none; }
-  .jump { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
   .to-top { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .to-top.wide { bottom: calc(142px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .saved-top b { display: none; } /* the feed row above already says Saved */
   .saved-head { padding-top: 10px; }
@@ -729,5 +725,4 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .pane .disc-top { position: sticky; top: 0; z-index: 3; background: var(--panel); }
 .pane .sorts { top: 52px; }
 .pane .thread, .pane .c { scroll-margin-top: 124px; }
-.pane .jump { right: calc(var(--edge) + 20px); bottom: 36px; }
 @keyframes pane-in { from { opacity: 0; translate: 32px 0; } }

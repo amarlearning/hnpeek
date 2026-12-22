@@ -20,7 +20,7 @@ export default function About({ onBack }) {
         <h3>What's different</h3>
         <ul>
           <li>Top comments under each story, in HN's own order. HN publishes no comment scores, so none are invented.</li>
-          <li>Threads with nested replies you can fold, a Next comment jump, and three sorts: Top, Most discussed, Newest.</li>
+          <li>Threads with nested replies you can fold, and three sorts: Top, Most discussed, Newest.</li>
           <li>Dissected: a map of HN's biggest discussions (the main arguments, where people disagree, the best counterpoint, claims worth checking, open questions) to help you read the thread, not replace it. It is the only place AI is used: each one is written once, every quote is checked word for word, and every point links back to the comments it quotes.</li>
           <li>Cards or a compact list, dark mode, and keyboard shortcuts (press ? on the feed).</li>
         </ul>
