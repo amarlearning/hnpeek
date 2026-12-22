@@ -5,14 +5,25 @@ import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import InstallBar from './components/InstallBar.jsx';
 
-const loadDiscussion = () => import('./components/Discussion.jsx');
-const Discussion = lazy(loadDiscussion);
-const About = lazy(() => import('./components/About.jsx'));
-const Settings = lazy(() => import('./components/Settings.jsx'));
-const Rewind = lazy(() => import('./components/Rewind.jsx'));
-const Dissected = lazy(() => import('./components/Dissected.jsx'));
-const DissectedItem = lazy(() => import('./components/Dissected.jsx').then((m) => ({ default: m.DissectedItem })));
-const NotFound = lazy(() => import('./components/NotFound.jsx'));
+// A page in its own file. Once that file is here the page opens at once; going through lazy() even then
+// makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
+const page = (load, name = 'default') => {
+  let ready;
+  const get = () => load().then((m) => { ready = m[name]; return { default: ready }; });
+  const Lazy = lazy(get);
+  const Page = (props) => { const [C] = useState(() => ready ?? Lazy); return <C {...props} />; };
+  Page.load = () => { get().catch(() => {}); };
+  return Page;
+};
+const Discussion = page(() => import('./components/Discussion.jsx'));
+const About = page(() => import('./components/About.jsx'));
+const Settings = page(() => import('./components/Settings.jsx'));
+const Rewind = page(() => import('./components/Rewind.jsx'));
+const Dissected = page(() => import('./components/Dissected.jsx'));
+const DissectedItem = page(() => import('./components/Dissected.jsx'), 'DissectedItem');
+const NotFound = page(() => import('./components/NotFound.jsx'));
+// A deploy removes the old page files, so a window left open fetches them all early and never needs them again.
+const loadPages = () => [Discussion, About, Settings, Rewind, Dissected, DissectedItem, NotFound].forEach((p) => p.load());
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
 const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
@@ -184,7 +195,8 @@ export default function App() {
     history.pushState({ inApp: true }, '', path); // there is an HNPeek page behind this one
     setOpenId(page);
   };
-  const openThread = (id, focus) => { loadDiscussion(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
+  useEffect(() => { const t = setTimeout(loadPages, 3000); return () => clearTimeout(t); }, []); // after the feed is up
+  const openThread = (id, focus) => { Discussion.load(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
@@ -318,7 +330,7 @@ export default function App() {
   const prefetch = (id, eager) => {
     const c = navigator.connection;
     if (c?.saveData || /2g/.test(c?.effectiveType || '')) return;
-    loadDiscussion();
+    Discussion.load();
     if (eager && id != null) tree(id).catch(() => {});
   };
   const selId = openId === null && sel >= 0 ? visible[sel]?.s.id : null;
