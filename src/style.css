@@ -1,4 +1,4 @@
-@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
 @import '@fontsource-variable/geist-mono/wght.css';
 
 :root {
@@ -17,7 +17,7 @@
   --thread-card: #FFFFFF;
   --thread-border: #DCDCD0;
   --peek-bg: #F4F4EE;
-  --sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --col: 800px; /* feed */
   --bar: 60px;  /* top bar height; everything sticky sits under it */
@@ -372,7 +372,7 @@ time[data-tip]::after { left: 0; }
 .set-stats div { display: flex; flex-direction: column-reverse; font-size: 13.5px; color: var(--mute); }
 .set-stats dd { margin: 0; font: 560 27px/1.2 var(--mono); letter-spacing: -.04em; color: var(--ink); }
 .set-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.set-foot .fine { max-width: 50ch; }
+.set-foot .fine { max-width: 54ch; }
 .set-sure { display: flex; flex: none; gap: 8px; }
 .btn.set-wipe, .btn.set-wipe:hover { background: #B3261E; border-color: #B3261E; color: #fff; }
 
@@ -402,8 +402,8 @@ time[data-tip]::after { left: 0; }
 .dx-read { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--orange-ink); cursor: pointer; }
 .dx-read:hover { text-decoration: underline; }
 .dx-intro { padding: 24px 20px 20px; border-bottom: 1px solid var(--line); }
-.dx-intro h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 620; letter-spacing: -.02em; }
-.dx-intro p { margin-top: 8px; color: var(--ink-2); max-width: 60ch; }
+.dx-intro h1 { display: flex; align-items: center; gap: 10px; font-size: min(24px, 6.1vw); font-weight: 620; letter-spacing: -.02em; }
+.dx-intro p { margin-top: 8px; color: var(--ink-2); max-width: 65ch; }
 .dx-rule { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .dx-rule span { height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--mute); }
 .dx-rule b { color: var(--ink); font-weight: 600; margin: 0 4px; }
@@ -581,7 +581,7 @@ time[data-tip]::after { left: 0; }
 .about-hero > svg { flex: none; width: 42px; height: 42px; margin-top: 2px; }
 .about-hero-copy { min-width: 0; }
 .about-hero h1 { font-size: 24px; font-weight: 640; letter-spacing: -.02em; line-height: 1.18; color: var(--ink); }
-.about-hero p { margin-top: 8px; font-size: 14.5px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; }
+.about-hero p { margin-top: 8px; font-size: 14.5px; line-height: 1.62; color: var(--ink-2); max-width: 65ch; }
 .about-body { padding: 22px 24px 26px; display: grid; gap: 24px; color: var(--ink-2); line-height: 1.6; }
 .about-sec { display: grid; gap: 12px; }
 .about-sec + .about-sec { padding-top: 22px; border-top: 1px solid var(--line); }
@@ -690,7 +690,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* Empty, error and offline */
 .state { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 24px; text-align: center; color: var(--mute); font-size: 14px; line-height: 1.5; }
 .state b { color: var(--ink); font-size: 16px; font-weight: 620; }
-.state span { max-width: 40ch; }
+.state span { max-width: 44ch; }
 .state a { color: var(--orange-ink); }
 .state .btn { margin-top: 8px; text-decoration: none; color: var(--ink); }
 .state-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -754,7 +754,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (hover: none) { .tops { scrollbar-width: none; } }
 .c-reply:hover { color: var(--orange-ink); }
 .c-reply .ico { width: 13px; height: 13px; }
-.c .text { margin: 8px 0 0 31px; font-size: 14.5px; font-weight: 410; line-height: 1.66; color: var(--ink-2); overflow-wrap: anywhere; max-width: 65ch; }
+.c .text { margin: 8px 0 0 31px; font-size: 14.5px; font-weight: 410; line-height: 1.66; color: var(--ink-2); overflow-wrap: anywhere; max-width: 71ch; }
 .c .top-text { margin: 10px 0 0 41px; font-size: 15px; line-height: 1.68; color: var(--ink); }
 .c .text p { margin-top: 10px; }
 .c .text p:first-child, .c .text blockquote:first-child { margin-top: 0; }
