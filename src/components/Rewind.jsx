@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
-import { Icon, BACK } from './ui.jsx';
+import { Icon, BACK, Eyes } from './ui.jsx';
 import { Title } from './Post.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
@@ -19,6 +19,7 @@ const PREDICTIONS = oldest(ARCHIVES.predictions);
 const VERDICT = { 'came true': ['yes', 'Came true'], partly: ['part', 'Partly'], "didn't happen": ['no', 'Didn’t happen'] };
 
 // Tab key, label, and the one-line caption under the bar.
+const LOOKS = { '': 'back', gems: 'shiny', predictions: 'ahead' };
 const TABS = [
   ['', 'Classics', `The threads that defined HN, year by year since ${YEARS[0]}. Picked by hand.`],
   ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
@@ -94,7 +95,7 @@ export default function Rewind({ onBack, onOpen, read }) {
         <button type="button" className="x" aria-label="Back" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
         <nav className="rw-tabs" aria-label="HN Rewind sections">
-          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}</a>)}
+          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}><Eyes mood={LOOKS[k]} />{l}</a>)}
         </nav>
       </div>
       <div className="tm-head">

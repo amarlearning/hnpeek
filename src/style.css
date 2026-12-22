@@ -103,9 +103,10 @@ h1, h2, h3, p { margin: 0; }
 .tm-head p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
 .rw-top { position: sticky; top: var(--bar); z-index: 3; gap: 8px; padding-right: 20px; background: var(--panel); }
 .rw-tabs { display: flex; gap: 4px; margin-left: auto; }
-.rw-tabs a { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
-.rw-tabs a:hover { color: var(--ink); background: var(--soft); }
+.rw-tabs a { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 6px; border-radius: 999px; font-size: 14px; font-weight: 560; background: var(--tint); color: var(--orange-ink); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+.rw-tabs a:hover { background: color-mix(in srgb, var(--orange) 14%, var(--tint)); }
 .rw-tabs a[aria-current] { color: #fff; background: var(--orange); }
+.eyes { flex: none; box-sizing: content-box; width: 24px; height: 13px; padding: 4px; border-radius: 999px; background: var(--orange); } /* their own bit of orange; on the open tab it melts into the pill */
 .ar-list { margin: 0; padding: 16px 24px 32px; list-style: none; display: grid; gap: 12px; }
 .gem { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; }
 .gem-top { display: flex; align-items: center; gap: 10px; }
@@ -887,11 +888,13 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .gem { padding: 14px; }
   .gem-q { font-size: 16px; }
   .gem-foot { flex-direction: column; gap: 8px; }
-  .rw-top { padding-right: 12px; }
+  /* One row: the back arrow and the tabs. The title stays for screen readers only. */
+  .rw-top { gap: 4px; padding: 0 12px 0 4px; }
+  .rw-top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rw-tabs { flex: 1; margin: 0; }
+  .rw-tabs a { flex: auto; justify-content: center; gap: 4px; height: 36px; padding: 0 9px 0 4px; font-size: 13.5px; }
   .tm-years { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 16px; }
   .tm-years::-webkit-scrollbar { display: none; }
-  .rw-tabs { gap: 2px; }
-  .rw-tabs a { padding: 0 9px; font-size: 13px; }
   .tm-item { grid-template-columns: 1fr; gap: 2px; }
   .tm-year h2 { font-size: 28px; }
 }
@@ -945,3 +948,5 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (max-width: 1460px) { :root:has(.getapp.pull) .to-top { bottom: 96px; } }
 @media (max-width: 2080px) { :root:has(.pull) .pane .threads { padding-bottom: 96px; } :root:has(.pane) .pull .getapp-peek { display: none; } :root:has(.pane) .pull .getapp-go::after { bottom: calc(100% + 8px); } } /* no room beside the pane: the pill floats over it, and the last comment can scroll clear */
 @media (max-width: 700px) { .getapp.pull { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); } :root:has(.getapp.pull) .to-top { bottom: calc(156px + env(safe-area-inset-bottom)); } }
+/* The narrowest phones only have room for the open tab's eyes. */
+@media (max-width: 350px) { .rw-tabs a:not([aria-current]) { padding: 0 9px; } .rw-tabs a:not([aria-current]) .eyes { display: none; } }

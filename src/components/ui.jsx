@@ -49,6 +49,21 @@ export const Face = ({ mood }) => {
     </svg>
   );
 };
+// Just the eyes, small enough to sit before a word: HN Rewind's tabs. Classics look back, gems shine, predictions look ahead.
+export const Eyes = ({ mood }) => {
+  const [x, y] = { back: [-2.2, 0], shiny: [0, 0], ahead: [1.5, -1.7] }[mood];
+  return (
+    <svg className="eyes" viewBox="0 0 24 13" aria-hidden="true">
+      {[6.5, 17.5].map((cx) => (
+        <g key={cx} transform={`translate(${cx} 6.5)`}>
+          <circle r="5.2" fill="#fff" />
+          <circle cx={x} cy={y} r={mood === 'shiny' ? 3.9 : 2.5} fill="#121211" />
+          {mood === 'shiny' && <><circle cx="1.3" cy="-1.4" r="1.35" fill="#fff" /><circle cx="-1.4" cy="1.5" r=".7" fill="#fff" /></>}
+        </g>
+      ))}
+    </svg>
+  );
+};
 export const INFO = 'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM12 16v-4M12 8h.01';
 export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const DOWN = 'M12 4v11M7 10.5l5 5 5-5M5 20h14';
