@@ -4,7 +4,7 @@
 
 Hacker News with the comments up front — top comments under every post, readable nested threads, HN Rewind, and AI-mapped teardowns of the biggest discussions.
 
-Live at **https://hnpeek.com** (also https://hnpeek.amarpandey.workers.dev).
+Live at **https://hnpeek.com**.
 
 ## What's inside
 
