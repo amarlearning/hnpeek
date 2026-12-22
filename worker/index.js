@@ -125,6 +125,10 @@ const PAGE_META = {
     title: 'About · HNPeek',
     description: 'HNPeek shows Hacker News with the comments up front: top comments under every post, readable threads, and Dissected maps of the biggest discussions.',
   },
+  '/dissected': {
+    title: 'Dissected · HNPeek',
+    description: 'Short AI maps of Hacker News’s biggest discussions — main arguments, disagreements, counterpoints, and word-for-word receipts.',
+  },
   '/rewind': {
     title: 'HN Rewind · HNPeek',
     description: 'The threads that defined Hacker News, year by year since 2007. Hand-picked classics, forgotten gems, and predictions.',
@@ -207,6 +211,25 @@ const renderMeta = async (req, env, url) => {
     .transform(asset);
 };
 
+const STATIC_ROUTES = ['/', '/dissected', '/rewind', '/rewind/gems', '/rewind/predictions', '/about'];
+// Dynamic /sitemap.xml: core static routes plus all published /dissected/<id> teardowns from D1.
+const sitemap = async (env) => {
+  const entries = STATIC_ROUTES.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`);
+  if (env.DB) {
+    try {
+      const { results } = await env.DB.prepare(
+        `SELECT id, created_at FROM dissected WHERE slides != '[]' ORDER BY created_at DESC LIMIT 1000`,
+      ).all();
+      for (const r of results) {
+        const mod = r.created_at ? `<lastmod>${new Date(r.created_at * 1000).toISOString().slice(0, 10)}</lastmod>` : '';
+        entries.push(`  <url><loc>${ORIGIN}/dissected/${r.id}</loc>${mod}</url>`);
+      }
+    } catch {}
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
+  return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+};
+
 export default {
   fetch: (req, env) => {
     const url = new URL(req.url);
@@ -214,6 +237,7 @@ export default {
       url.hostname = 'hnpeek.com';
       return Response.redirect(url.toString(), 301);
     }
+    if (req.method === 'GET' && url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname.startsWith('/api/')) {
       if (req.method === 'GET' && url.pathname === '/api/dissected') return list(url, env);
       const dm = req.method === 'GET' && url.pathname.match(/^\/api\/dissected\/(\d+)$/);

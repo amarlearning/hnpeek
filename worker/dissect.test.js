@@ -44,6 +44,8 @@ test('verify keeps slides whose quotes are real, drops the rest', () => {
 
 test('pageMeta builds per-route title, description, and canonical url', () => {
   assert.equal(pageMeta('/about').title, 'About · HNPeek');
+  assert.equal(pageMeta('/dissected').title, 'Dissected · HNPeek');
+  assert.equal(pageMeta('/dissected').url, 'https://hnpeek.com/dissected');
   assert.equal(pageMeta('/rewind/gems').url, 'https://hnpeek.com/rewind/gems');
   assert.deepEqual(pageMeta('/item/42', { id: 42, title: 'SQLite', score: 1, descendants: 1 }), {
     title: 'SQLite · HNPeek',
