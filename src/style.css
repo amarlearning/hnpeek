@@ -716,3 +716,18 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .thread, .c { scroll-margin-top: calc(var(--bar) + 70px); }
 }
 @media (display-mode: window-controls-overlay) and (max-width: 700px) { .mark span { display: none; } .tools { gap: 0; } }
+
+/* ---------- Installed desktop app, wide windows: the reading pane ----------
+   .pane exists only there (App.jsx). Opening a story slides the feed left, same width as before, and the thread gets the rest. */
+:root { --edge: max(16px, 50vw - 808px); } /* outside the feed (720) + gap (16) + pane (up to 880) */
+@media (display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay) {
+  .feeds, .panel, .foot, .fresh { transition: translate .35s var(--ease); }
+}
+:root:has(.pane) :is(.feeds, .panel:not(.pane), .foot, .fresh) { translate: calc(-1 * min(50vw - 376px, 448px)) 0; }
+:root:has(.pane) .bar { --col: 1616px; }
+.panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 16px; left: calc(var(--edge) + 736px); right: var(--edge); width: auto; margin: 0; overflow: hidden auto; overscroll-behavior: contain; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
+.pane .disc-top { position: sticky; top: 0; z-index: 3; background: var(--panel); }
+.pane .sorts { top: 52px; }
+.pane .thread, .pane .c { scroll-margin-top: 124px; }
+.pane .jump { right: calc(var(--edge) + 20px); bottom: 36px; }
+@keyframes pane-in { from { opacity: 0; translate: 32px 0; } }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clean, item, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, BACK, OUT, REPLY, State, Skel } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, State, Skel } from './ui.jsx';
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
@@ -121,10 +121,13 @@ const findNext = (list) => {
   const edge = sorts.getBoundingClientRect().bottom;
   return [...list.querySelectorAll('.thread')].find((t) => t.getBoundingClientRect().top > edge + 8) || null;
 };
-const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
+const atBottom = (box) => box
+  ? box.scrollTop + box.clientHeight >= box.scrollHeight - 8
+  : window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
 
 // The discussion page at /item/<id>: the post, then top-level comment cards with expandable replies.
-export default function Discussion({ id, known, saved = false, onSave, onBack }) {
+// pane: shown beside the feed in the desktop app, where the pane scrolls instead of the window.
+export default function Discussion({ id, known, saved = false, onSave, onBack, pane = false }) {
   const [story, setStory] = useState(known); // undefined: loading, null: missing
   const [t, setT] = useState(null); // comment tree. null: loading, false: failed
   const [slow, setSlow] = useState(false);
@@ -134,12 +137,14 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
   const [expandAll, setExpandAll] = useState(false);
   const [hasNext, setHasNext] = useState(false);
   const list = useRef(null);
+  const root = useRef(null);
+  const box = () => (pane ? root.current?.closest('.pane') : null);
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
   useEffect(() => {
     if (!known || !known.kids) item(id).then((s) => (s && !s.deleted && !s.dead ? setStory(s) : !known && setStory(null)), () => {});
-    window.scrollTo(0, 0);
   }, [id]);
+  useEffect(() => { (box() || window).scrollTo(0, 0); }, [id, pane]);
 
   // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
   useEffect(() => {
@@ -183,17 +188,18 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
 
   useEffect(() => {
     if (kids.length < 2) return setHasNext(false);
-    const check = () => setHasNext(!atBottom() && Boolean(findNext(list.current)));
+    const check = () => setHasNext(!atBottom(box()) && Boolean(findNext(list.current)));
     const raf = requestAnimationFrame(check);
-    addEventListener('scroll', check, { passive: true });
+    const target = box() || window;
+    target.addEventListener('scroll', check, { passive: true });
     addEventListener('resize', check, { passive: true });
-    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', check); removeEventListener('resize', check); };
-  }, [kids.length, sort, expandAll, openMap]);
+    return () => { cancelAnimationFrame(raf); target.removeEventListener('scroll', check); removeEventListener('resize', check); };
+  }, [kids.length, sort, expandAll, openMap, pane]);
 
   return (
-    <section className="disc" aria-label="Discussion">
+    <section className="disc" aria-label="Discussion" ref={root}>
       <div className="disc-top">
-        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
+        <button type="button" className="x" aria-label={pane ? 'Close thread' : 'Back'} onClick={onBack}><Icon d={pane ? CLOSE : BACK} /></button>
         <h1>Thread</h1>
         {story !== null && (
           <a className="disc-hn" href={onHN} target="_blank" rel="noopener" aria-label="View on Hacker News">

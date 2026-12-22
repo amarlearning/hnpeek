@@ -30,6 +30,7 @@ const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
+const ROOMY = matchMedia('(min-width: 1360px)'); // app only: enough width for the feed plus a reading pane
 const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
 const readSwr = (k) => {
   try {
@@ -136,6 +137,18 @@ export default function App() {
   const [retry, setRetry] = useState(0); // bumping it reloads the feed
   const [online, setOnline] = useState(navigator.onLine);
   const [openId, setOpenId] = useState(itemFromPath);
+  // App only: a story opened from a feed gets a reading pane beside it (the history entry remembers that), if the window is wide enough.
+  const [roomy, setRoomy] = useState(ROOMY.matches);
+  useEffect(() => {
+    if (!APP) return;
+    const on = () => setRoomy(ROOMY.matches);
+    ROOMY.addEventListener('change', on);
+    return () => ROOMY.removeEventListener('change', on);
+  }, []);
+  const split = APP && roomy && typeof openId === 'number' && feed !== 'dissected' && !!history.state?.pane;
+  const splitRef = useRef(false);
+  splitRef.current = split;
+  const onFeed = openId === null || split; // the feed is on screen
   const [showTop, setShowTop] = useState(false);
   const [upvoted, setUpvoted] = useState(false);
   const feedScroll = useRef(0);
@@ -144,7 +157,7 @@ export default function App() {
     const sync = () => {
       const next = itemFromPath();
       setOpenId(next);
-      if (next === null) {
+      if (next === null && !splitRef.current) { // closing the pane keeps the search as it is now
         const s = searchFromQuery(location.search);
         setF(s); setQ(s);
       }
@@ -159,12 +172,12 @@ export default function App() {
     if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
   }, [qKey, openId, feed]);
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 500);
+    const onScroll = () => { setShowTop(window.scrollY > 500); if (splitRef.current) feedScroll.current = window.scrollY; };
     addEventListener('scroll', onScroll, { passive: true });
     return () => removeEventListener('scroll', onScroll);
   }, []);
   // Coming back to the feed restores where the reader was.
-  useEffect(() => { if (!openId) window.scrollTo(0, feedScroll.current); }, [openId]);
+  useEffect(() => { if (onFeed) window.scrollTo(0, feedScroll.current); }, [onFeed]);
 
   const goFeed = (query = q) => {
     if (openId === null) return;
@@ -172,7 +185,7 @@ export default function App() {
     setOpenId(null);
   };
   const pickFeed = (k) => {
-    if (openId === null && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
     setFeed(k);
     goFeed(k === 'dissected' || k === 'saved' ? BLANK : q);
@@ -184,22 +197,32 @@ export default function App() {
     setF(BLANK); setQ(BLANK);
     localStorage.feed = 'topstories';
     setFeed('topstories');
+    if (split) window.scrollTo(0, 0);
     if (openId !== null) goFeed(BLANK);
     else {
       if (location.search) history.replaceState(history.state, '', '/');
       window.scrollTo(0, 0);
     }
   };
-  const openPage = (path, page) => {
-    if (openId === null) feedScroll.current = window.scrollY;
-    history.pushState({ inApp: true }, '', path); // there is an HNPeek page behind this one
+  const openPage = (path, page, pane) => {
+    if (onFeed) feedScroll.current = window.scrollY;
+    if (APP) history.scrollRestoration = pane ? 'manual' : 'auto'; // closing the pane must not jump the feed back to where it was opened
+    history.pushState(pane ? { inApp: true, pane } : { inApp: true }, '', path);
+    if (APP) history.scrollRestoration = 'auto'; // there is an HNPeek page behind this one
     setOpenId(page);
   };
   useEffect(() => { const t = setTimeout(loadPages, 3000); return () => clearTimeout(t); }, []); // after the feed is up
-  const openThread = (id, focus) => { Discussion.load(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
-  const wide = typeof openId === 'number'; // the discussion page uses the wider column
+  const openThread = (id, focus) => {
+    Discussion.load(); tree(id).catch(() => {}); markRead([id]);
+    const path = `/item/${id}${focus ? `#c${focus}` : ''}`;
+    if (!split) return openPage(path, id, APP && openId === null && feed !== 'dissected');
+    history.replaceState(history.state, '', path); // another story in the open pane: one Back still closes it
+    setOpenId(id);
+  };
+  const wide = typeof openId === 'number' && !split; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
+    if (split) setSel(at);
     if (history.state?.inApp) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
     setOpenId(null);
@@ -215,6 +238,7 @@ export default function App() {
 
   // Keyboard: j/k move the selection, o opens the link, c the comments, Esc goes back, ? shows the list.
   const [sel, setSel] = useState(-1);
+  const at = split ? visible.findIndex(({ s }) => s.id === openId) : sel; // with the pane open, the selection is the open story
   const [help, setHelp] = useState(false);
   useEffect(() => setSel(-1), [feed]);
   const onKey = useRef();
@@ -222,19 +246,23 @@ export default function App() {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (e.key === 'Escape') return help ? setHelp(false) : openId !== null ? closeThread() : setSel(-1);
     if (e.key === '?' || (e.key === '/' && e.shiftKey)) return setHelp(!help);
-    if (openId !== null || feed === 'dissected') return;
+    if (!onFeed || feed === 'dissected') return;
     if (e.key === '/') { e.preventDefault(); return searchRef.current?.focus(); }
-    const go = (i) => { setSel(i); document.querySelectorAll('main:not([hidden]) article')[i]?.scrollIntoView({ block: 'start' }); };
+    if (split && e.repeat && /^[jk]$/.test(e.key)) return; // holding j would fetch every thread on the way
+    const go = (i) => {
+      if (!split) setSel(i); else if (visible[i]) openThread(visible[i].s.id);
+      document.querySelectorAll('main:not([hidden]):not(.pane) article')[i]?.scrollIntoView({ block: 'start' });
+    };
     if (e.key === 'j') {
-      if (sel + 1 < visible.length) go(sel + 1);
+      if (at + 1 < visible.length) go(at + 1);
       else if (!loading && shown < ids.length) loadPage(ids, shown, token.current, NEXT);
-    } else if (e.key === 'k') go(Math.max(sel - 1, 0));
-    else if ((e.key === 'o' || e.key === 'c') && visible[sel]) {
-      const { s } = visible[sel];
+    } else if (e.key === 'k') go(Math.max(at - 1, 0));
+    else if ((e.key === 'o' || e.key === 'c') && visible[at]) {
+      const { s } = visible[at];
       const url = httpUrl(s.url);
       if (e.key === 'o' && url) { markRead([s.id]); window.open(url, '_blank', 'noopener'); }
       else openThread(s.id);
-    } else if (e.key === 's' && visible[sel]) toggleSave(visible[sel].s.id);
+    } else if (e.key === 's' && visible[at]) toggleSave(visible[at].s.id);
     else return;
     e.preventDefault();
   };
@@ -309,15 +337,15 @@ export default function App() {
 
   // Auto-load up to AUTO_MAX (30) stories when the reader is within AHEAD of the end; after that, a button lets them reach the footer.
   useEffect(() => {
-    if (loading || error || openId !== null || shown >= Math.min(ids.length, AUTO_MAX)) return;
-    const all = document.querySelectorAll('main:not([hidden]) article');
+    if (loading || error || !onFeed || shown >= Math.min(ids.length, AUTO_MAX)) return;
+    const all = document.querySelectorAll('main:not([hidden]):not(.pane) article');
     const el = all[Math.max(0, all.length - AHEAD)];
     if (!el) return;
     const batch = Math.min(NEXT, AUTO_MAX - shown);
     const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, batch), { rootMargin: '0px 0px 400px 0px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [visible.length, shown, loading, error, ids, openId]);
+  }, [visible.length, shown, loading, error, ids, onFeed]);
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
     addEventListener('online', on); addEventListener('offline', off);
@@ -345,7 +373,7 @@ export default function App() {
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11l-8-5.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg></a>
-            <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && openId === null ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
+            <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
             <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
             <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} data-tip="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
@@ -355,9 +383,9 @@ export default function App() {
         </div>
       </header>
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
-        <div className="pills" style={{ '--i': Math.max(0, openId === null ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
-          <span className={openId === null && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />
-          <button type="button" className="fp dx-pill" aria-current={openId === null && feed === 'dissected' ? 'true' : undefined} onClick={() => pickFeed('dissected')}>
+        <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
+          <span className={onFeed && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />
+          <button type="button" className="fp dx-pill" aria-current={onFeed && feed === 'dissected' ? 'true' : undefined} onClick={() => pickFeed('dissected')}>
             <Icon d={DX} />
             <span className="dx-word">Dissected
               {/* hand-drawn underline so the one AI section gets noticed */}
@@ -369,10 +397,10 @@ export default function App() {
             <AiBadge />
           </button>
           {FEEDS.map((f) => (
-            <button key={f.key} type="button" className="fp" aria-current={openId === null && f.key === feed ? 'true' : undefined} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
+            <button key={f.key} type="button" className="fp" aria-current={onFeed && f.key === feed ? 'true' : undefined} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
           ))}
         </div>
-        {openId === null && feed !== 'dissected' && (
+        {onFeed && feed !== 'dissected' && (
           <div className="feeds-row">
             <h1 className="feed-name">{feed === 'topstories' ? 'Top stories' : feed === 'saved' ? 'Saved' : FEEDS.find((f) => f.key === feed)?.label}</h1>
             <div className="seg" role="group" aria-label="Layout">
@@ -381,7 +409,7 @@ export default function App() {
             </div>
           </div>
         )}
-        {openId === null && feed === 'saved' && (
+        {onFeed && feed === 'saved' && (
           <div className="saved-head">
             <div className="saved-top">
               <b>Saved stories</b>
@@ -391,25 +419,25 @@ export default function App() {
             <p>Kept in this browser only. They don’t sync to your other devices.</p>
           </div>
         )}
-        {openId === null && feed !== 'dissected' && feed !== 'saved' && (
+        {onFeed && feed !== 'dissected' && feed !== 'saved' && (
           <Search f={f} setF={setF} busy={isSearch(f) && (settling || loading)} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
         )}
       </nav>
 
       <InstallBar />
       <InstallPill off={openId !== null} />
-      {fresh && openId === null && (
+      {fresh && onFeed && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
-      <main className="panel" aria-live="polite" hidden={openId !== null}>
+      <main className="panel" aria-live="polite" hidden={!onFeed}>
         {feed === 'dissected' && (
           <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>
             <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>
           </ErrorBoundary>
         )}
         {visible.map(({ s }, i) => compact
-          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
-          : <Post key={s.id} s={s} m={marks(s)} sel={i === sel} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
+          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
+          : <Post key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
         {(loading || (isSearch(f) && settling)) && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
@@ -471,23 +499,23 @@ export default function App() {
       )}
 
       {typeof openId === 'number' && (
-        <main className="panel wide">
+        <main className={split ? 'panel pane' : 'panel wide'} role={split ? 'complementary' : undefined} aria-label={split ? 'Reading pane' : undefined}>
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Discussion key={openId} id={openId} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread} />
+              <Discussion key={openId} id={openId} pane={split} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread} />
             </Suspense>
           </ErrorBoundary>
         </main>
       )}
 
-      {showTop && (
+      {showTop && !split && (
         <button type="button" className={wide ? 'to-top wide' : 'to-top'} aria-label="Back to top" data-tip="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Icon d="M12 19V5M5 12l7-7 7 7" />
         </button>
       )}
 
-      {!(openId === null && feed !== 'dissected' && loading && !posts.length) && (
+      {!(onFeed && feed !== 'dissected' && loading && !posts.length) && (
         <footer className={wide ? 'foot wide' : 'foot'}>
           <div className="foot-top">
             <button type="button" className={upvoted ? 'foot-btn up on' : 'foot-btn up'} aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}>
