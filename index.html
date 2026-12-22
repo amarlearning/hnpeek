@@ -15,6 +15,36 @@
     document.head.appendChild(s);
   });
 </script>
+<!-- For a short while after a deploy some Cloudflare servers still have the old version, so this page's own files
+     can come back missing and leave it blank. Try again until they're there. Only while nothing is on screen:
+     never reload on a reader. -->
+<script>
+  (function () {
+    var failed = false;
+    function retry() {
+      if (failed) return;
+      failed = true;
+      var n = (+sessionStorage.retry || 0) + 1, more = n <= 12;
+      sessionStorage.retry = more ? n : 0;
+      setTimeout(function () {
+        document.getElementById('root').innerHTML = '<p style="margin:30vh 16px;text-align:center;font:16px system-ui,sans-serif">' + (more ? 'HNPeek is updating…' : 'HNPeek couldn’t load. Please reload in a minute.') + '</p>';
+      }, 300);
+      if (more) setTimeout(function () { location.reload(); }, Math.min(n, 5) * 1000);
+    }
+    function ours(t, tag) { return t && t.tagName === tag && (t.src || t.href || '').indexOf(location.origin + '/assets/') === 0; }
+    addEventListener('error', function (e) {
+      var root = document.getElementById('root');
+      if (ours(e.target, 'SCRIPT') && !(root && root.firstChild)) retry();
+    }, true);
+    // A stylesheet answered with a web page counts as loaded, only empty. Checked during the first load only.
+    function css(e) {
+      if (document.readyState !== 'complete' && ours(e.target, 'LINK') && e.target.rel === 'stylesheet' && !(e.target.sheet && e.target.sheet.cssRules.length)) retry();
+    }
+    document.addEventListener('load', css, true);
+    document.addEventListener('error', css, true);
+    addEventListener('load', function () { if (!failed) sessionStorage.removeItem('retry'); });
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HNPeek</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
