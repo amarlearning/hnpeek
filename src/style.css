@@ -764,7 +764,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* ---------- Installed desktop app: a solid top bar, so thumbnails don't tint it as they scroll under ---------- */
 @media (display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay) {
   .bar { background: var(--page); backdrop-filter: none; }
-  .crow, .post { cursor: pointer; }
 }
 
 /* ---------- Installed desktop app, title bar hidden (Chrome's window controls overlay) ----------
@@ -792,7 +791,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (hover: hover) and (pointer: fine) {
   .feeds, .panel, .foot, .fresh { transition: translate .35s var(--ease); }
 }
-@media (hover: hover) and (pointer: fine) and (min-width: 1360px) { .crow, .post { cursor: pointer; } } /* a click anywhere on a story opens it (openRow in App.jsx) */
+.crow, .post { cursor: pointer; } /* a click or tap anywhere on a story opens it (openRow in App.jsx) */
 :root:has(.pane) :is(.feeds, .panel:not(.pane), .foot, .fresh) { translate: calc(-1 * min(50vw - 376px, 448px)) 0; }
 :root:has(.pane) .bar { --col: 1616px; }
 .panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 0; border-bottom: 0; border-radius: 28px 28px 0 0; left: calc(var(--edge) + 736px); right: var(--edge); width: auto; margin: 0; overflow: hidden auto; overscroll-behavior: contain; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */

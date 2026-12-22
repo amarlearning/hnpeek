@@ -221,10 +221,10 @@ export default function App() {
     history.replaceState(history.state, '', path); // another story in the open pane: one Back still closes it
     setOpenId(id);
   };
-  // Where the reading pane is (and in the app at any width), a click anywhere on a story opens its thread; its links and buttons keep their own job.
+  // Clicking or tapping anywhere on a story opens its thread; its links and buttons keep their own job.
   const openRow = (e) => {
     const link = e.target.closest('article')?.querySelector('.title-link');
-    if (!(APP || (DESK && roomy)) || !link || e.target.closest('a, button') || !getSelection().isCollapsed) return;
+    if (!link || e.target.closest('a, button') || !getSelection().isCollapsed) return;
     e.stopPropagation(); // a card's comment text opens the thread itself
     openThread(+link.pathname.split('/').pop());
   };
