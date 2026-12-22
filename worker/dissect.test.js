@@ -51,5 +51,10 @@ test('pageMeta builds per-route title, description, and canonical url', () => {
     url: 'https://hnpeek.com/item/42',
   });
   assert.deepEqual(pageMeta('/item/42', { id: 42, deleted: true }), { url: 'https://hnpeek.com/item/42' });
+  assert.deepEqual(pageMeta('/dissected/42', { id: 42, title: 'SQLite', slides: [{ body: 'Two sides split on fsync.' }] }), {
+    title: 'Dissected: SQLite · HNPeek',
+    description: 'Two sides split on fsync.',
+    url: 'https://hnpeek.com/dissected/42',
+  });
   assert.equal(pageMeta('/'), null);
 });

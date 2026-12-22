@@ -250,6 +250,12 @@ time[data-tip]::after { left: 0; }
 .dpost + .dpost { margin-top: 20px; } /* each teardown is its own rounded card */
 .dpost-body { padding: 4px 18px 16px; }
 .dpost-body .actions { margin-top: 0; }
+.dx-share { margin-left: auto; color: var(--mute); }
+.dx-x { color: var(--mute); }
+.dx-x .x-ico { width: 15px; height: 15px; }
+.dx-share:hover, .dx-x:hover { color: var(--ink); }
+.dx-share[data-tip]::after, .dx-x[data-tip]::after { right: 0; }
+.dx-single .disc-top h1 { display: flex; align-items: center; gap: 7px; }
 .cap { margin-top: 4px; font-size: 15px; }
 .cap b { font-weight: 600; }
 .note { margin-top: 4px; font-size: 13px; color: var(--mute); }

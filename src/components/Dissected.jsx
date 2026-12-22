@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { getJSON, item } from '../hn.js';
-import { Icon, UP, BUBBLE, OUT, AiBadge, State, Skel } from './ui.jsx';
+import { Icon, UP, BUBBLE, OUT, SHARE, BACK, AiBadge, State, Skel } from './ui.jsx';
 
 const PREV = 'M15 6l-6 6 6 6';
 const NEXT = 'M9 6l6 6-6 6';
+const ORIGIN = 'https://hnpeek.com';
+
+const XMark = () => (
+  <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 // Instagram-style carousel: a cover slide, then one slide per part. Native scroll-snap does the swiping.
 const Carousel = ({ d }) => {
@@ -50,7 +57,103 @@ const Carousel = ({ d }) => {
   );
 };
 
+// Copy link / native share + direct X share for a Dissected teardown permalink (/dissected/<id>).
+const TeardownShare = ({ d }) => {
+  const [copied, setCopied] = useState(false);
+  const url = `${ORIGIN}/dissected/${d.id}`;
+  const xText = `${d.title} — Dissected on HNPeek`;
+  const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(url)}`;
+  const copy = () => {
+    if (navigator.share) return navigator.share({ title: xText, url }).catch(() => {});
+    navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
+  };
+  return (
+    <>
+      <button type="button" className="act dx-share" onClick={copy} aria-label="Copy Dissected link" data-tip="Copy Dissected link">
+        <Icon d={SHARE} />{copied && <span className="copied">Link copied</span>}
+      </button>
+      <a className="act dx-x" href={xUrl} target="_blank" rel="noopener" aria-label="Share on X" data-tip="Share on X">
+        <XMark />
+      </a>
+    </>
+  );
+};
+
+const TeardownCard = ({ d, s, onOpen }) => (
+  <article className="dpost">
+    <Carousel d={d} />
+    <div className="dpost-body">
+      <div className="actions">
+        <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>
+        <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{s?.descendants ?? d.comments}</span></button>
+        <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News" data-tip="Open on HN"><Icon d={OUT} /></a>
+        <TeardownShare d={d} />
+      </div>
+      <p className="cap"><b>{d.title}</b></p>
+      <p className="note">AI map of the discussion, quotes checked against the real comments. <button type="button" className="dx-read" onClick={() => onOpen(d.id)}>Read the full thread →</button></p>
+    </div>
+  </article>
+);
+
 const AHEAD = 3, AUTO_MAX = 20; // auto-load up to 20 teardowns on scroll, then show a Load more button so the footer is reachable
+
+// Single-teardown permalink view at /dissected/<id>.
+export function DissectedItem({ id, onOpen, onBack }) {
+  const [d, setD] = useState(null);
+  const [stat, setStat] = useState(null);
+  const [state, setState] = useState('loading'); // loading | ready | missing | error
+
+  const load = () => {
+    setState('loading');
+    fetch(`/api/dissected/${id}`).then(async (r) => {
+      if (r.status === 404) return setState('missing');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const { item: row } = await r.json();
+      setD(row);
+      setState('ready');
+      item(row.id).then((s) => s && setStat(s), () => {});
+    }, () => setState('error'));
+  };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    load();
+  }, [id]);
+
+  useEffect(() => {
+    if (d?.title) document.title = `Dissected: ${d.title} · HNPeek`;
+    return () => { document.title = 'HNPeek'; };
+  }, [d?.title]);
+
+  return (
+    <section className="dx-single" aria-label="Dissected teardown">
+      <div className="disc-top">
+        <button type="button" className="x" aria-label="All Dissected teardowns" onClick={onBack}><Icon d={BACK} /></button>
+        <h1>Dissected <AiBadge /></h1>
+        <a className="disc-hn" href={`https://news.ycombinator.com/item?id=${id}`} target="_blank" rel="noopener" aria-label="View on Hacker News">
+          <Icon d={OUT} /><span>HN</span>
+        </a>
+      </div>
+      {state === 'loading' && <Skel kind="card" />}
+      {state === 'ready' && d && <TeardownCard d={d} s={stat} onOpen={onOpen} />}
+      {state === 'missing' && (
+        <State title="This teardown isn’t here">
+          <span>We haven’t dissected this thread yet — you can still read the discussion directly.</span>
+          <div className="state-btns">
+            <button type="button" className="btn" onClick={() => onOpen(id)}>Read the thread</button>
+            <button type="button" className="btn" onClick={onBack}>All Dissected</button>
+          </div>
+        </State>
+      )}
+      {state === 'error' && (
+        <State title="Couldn’t load this teardown">
+          <span>The HNPeek server didn’t answer.</span>
+          <button type="button" className="btn" onClick={load}>Try again</button>
+        </State>
+      )}
+    </section>
+  );
+}
 
 export default function Dissected({ onOpen }) {
   const [list, setList] = useState([]);
@@ -99,23 +202,7 @@ export default function Dissected({ onOpen }) {
         </div>
       </div>
 
-      {list.map((d) => {
-        const s = stats[d.id];
-        return (
-          <article className="dpost" key={d.id}>
-            <Carousel d={d} />
-            <div className="dpost-body">
-              <div className="actions">
-                <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>
-                <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{s?.descendants ?? d.comments}</span></button>
-                <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News"><Icon d={OUT} /></a>
-              </div>
-              <p className="cap"><b>{d.title}</b></p>
-              <p className="note">AI map of the discussion, quotes checked against the real comments. <button type="button" className="dx-read" onClick={() => onOpen(d.id)}>Read the full thread →</button></p>
-            </div>
-          </article>
-        );
-      })}
+      {list.map((d) => <TeardownCard key={d.id} d={d} s={stats[d.id]} onOpen={onOpen} />)}
 
       {state === 'loading' && <Skel kind="card" />}
       {state === 'error' && (

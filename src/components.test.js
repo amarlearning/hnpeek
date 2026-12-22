@@ -56,11 +56,14 @@ const SAMPLE_STORY = {
 };
 
 test('Dissected renders with AiBadge and clean intro', async () => {
-  const { default: Dissected } = await load('/src/components/Dissected.jsx');
+  const { default: Dissected, DissectedItem } = await load('/src/components/Dissected.jsx');
   const html = renderToStaticMarkup(createElement(Dissected, { onOpen: noop }));
   assert.match(html, /Understand the big threads/);
   assert.match(html, /<span class="ai"[^>]*>AI<\/span>/);
   assert.match(html, /From HN’s best list/);
+  const single = renderToStaticMarkup(createElement(DissectedItem, { id: 42, onOpen: noop, onBack: noop }));
+  assert.match(single, /Dissected/);
+  assert.match(single, /news\.ycombinator\.com\/item\?id=42/);
 });
 
 test('all core views and components render without throwing', async () => {

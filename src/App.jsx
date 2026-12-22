@@ -11,6 +11,7 @@ const About = lazy(() => import('./components/About.jsx'));
 const Settings = lazy(() => import('./components/Settings.jsx'));
 const Rewind = lazy(() => import('./components/Rewind.jsx'));
 const Dissected = lazy(() => import('./components/Dissected.jsx'));
+const DissectedItem = lazy(() => import('./components/Dissected.jsx').then((m) => ({ default: m.DissectedItem })));
 const NotFound = lazy(() => import('./components/NotFound.jsx'));
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
@@ -43,6 +44,8 @@ const itemFromPath = () => {
   if (p === '/') return null;
   if (/^\/rewind\/(gems|predictions)$/.test(p)) return 'rewind'; // Rewind's tabs
   if (PAGES.includes(p)) return p.slice(1);
+  const dm = p.match(/^\/dissected\/(\d+)$/);
+  if (dm) return `dissected:${dm[1]}`;
   const m = p.match(/^\/item\/(\d+)$/);
   return m ? Number(m[1]) : '404';
 };
@@ -384,6 +387,16 @@ export default function App() {
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
               <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} onBack={closeThread} />
+            </Suspense>
+          </ErrorBoundary>
+        </main>
+      )}
+
+      {typeof openId === 'string' && openId.startsWith('dissected:') && (
+        <main className="panel">
+          <ErrorBoundary resetKey={openId} onReset={() => pickFeed('dissected')}>
+            <Suspense fallback={<Skel kind="card" />}>
+              <DissectedItem id={Number(openId.slice(10))} onOpen={openThread} onBack={() => pickFeed('dissected')} />
             </Suspense>
           </ErrorBoundary>
         </main>
