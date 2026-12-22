@@ -338,27 +338,32 @@ export default function App() {
     addEventListener('focus', on); document.addEventListener('visibilitychange', on);
     return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
   }, []);
-  // Installed apps, phones included: has a newer HNPeek gone live since this window loaded? Offers a reload, never reloads by itself.
+  // Installed apps, phones included: has a newer HNPeek gone live since this window loaded?
+  // Checks on return (focus, visibility, online) and on feed navigation, at most once a minute; offers a reload on the feed, never reloads by itself.
   const [update, setUpdate] = useState(false);
+  const checkUpdate = useRef(() => {});
   useEffect(() => {
     if (!BUILD || update) return;
-    let last = Date.now();
+    let last = Date.now(), busy = false;
     const check = async () => {
-      if (document.hidden || Date.now() - last < STALE) return;
-      last = Date.now();
+      if (document.hidden || busy || Date.now() - last < 60_000) return;
+      busy = true;
       try {
         const r = await fetch('/', { cache: 'no-store' });
         const live = r.ok ? buildOf(await r.text()) : '';
+        last = Date.now();
         if (!live || live === BUILD) return;
         // Right after a deploy the new files can still be missing on some servers: offer it once they're really there.
         const js = await fetch(live.split(' ').find((f) => f.endsWith('.js')), { method: 'HEAD', cache: 'no-store' });
         if (/javascript/.test(js.headers.get('content-type'))) setUpdate(true); else last = 0;
-      } catch {} // offline: the next check will do
+      } catch {} // offline: keep last as-is so coming back online can retry right away
+      finally { busy = false; }
     };
-    const t = setInterval(check, 60_000); // looks every minute, asks the server at most every 10
-    addEventListener('focus', check); document.addEventListener('visibilitychange', check);
-    return () => { clearInterval(t); removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
+    checkUpdate.current = check;
+    addEventListener('focus', check); addEventListener('online', check); document.addEventListener('visibilitychange', check);
+    return () => { checkUpdate.current = () => {}; removeEventListener('focus', check); removeEventListener('online', check); document.removeEventListener('visibilitychange', check); };
   }, [update]);
+  useEffect(() => { if (onFeed) checkUpdate.current(); }, [feed, onFeed]);
   const showFresh = () => { setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
@@ -459,7 +464,7 @@ export default function App() {
 
       <InstallBar />
       <InstallPill off={openId !== null} />
-      {update && (
+      {update && onFeed && (
         <div className="getapp pull" role="status">
           <span className="getapp-peek"><Logo /></span>
           <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
