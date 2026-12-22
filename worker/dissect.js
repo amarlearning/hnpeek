@@ -15,8 +15,15 @@ export const toText = (html = '') => html
     : ENTITIES[e] ?? m)
   .trim();
 
-// Quotes are compared after evening out whitespace and curly quotes, nothing else.
-const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+// The prompt marks what HN users wrote with <thread> and <c>. Typed by a user, those tags get ‹ instead of <,
+// so nobody can close the block early and pass their words off as ours.
+const fence = (s = '') => s.replace(/<(?=\s*\/?\s*(?:thread|c)\b)/gi, '‹');
+
+// The user message for the model: everything from HN, title and post text included, inside one <thread>.
+export const promptOf = (story, thread) => `<thread>\nTitle: ${fence(story.title)}\nURL: ${fence(story.url || '(text post)')}\nPoints: ${story.score}\n${story.text ? `Post text: ${fence(toText(story.text))}\n` : ''}\n${thread}\n</thread>`;
+
+// Quotes are compared after evening out whitespace, curly quotes and fence()'s ‹, nothing else.
+const norm = (s) => s.replace(/‹/g, '<').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 // Flatten the tree: id -> { by, text, replies }, in thread order, plus the prompt text.
 export const readThread = (story) => {
@@ -27,7 +34,7 @@ export const readThread = (story) => {
       if (!c.text || !c.author) { walk(c, depth + 1); continue; }
       const text = toText(c.text);
       comments.set(c.id, { by: c.author, text, replies: (c.children || []).filter((k) => k.text).length });
-      lines.push(`<c id="${c.id}" by="${c.author}" depth="${depth}" replies="${comments.get(c.id).replies}">\n${text}\n</c>`);
+      lines.push(`<c id="${c.id}" by="${c.author}" depth="${depth}" replies="${comments.get(c.id).replies}">\n${fence(text)}\n</c>`);
       walk(c, depth + 1);
     }
   };
