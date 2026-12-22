@@ -91,7 +91,7 @@ export default function Rewind({ onBack, onOpen, read }) {
     <section className="tm">
       {/* one bar: back, title, tabs; then a one-line caption and sticky year bar on Timeline */}
       <div className="disc-top rw-top">
-        <button type="button" className="x" aria-label="Back to the feed" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
+        <button type="button" className="x" aria-label="Back" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
         <nav className="rw-tabs" aria-label="HN Rewind sections">
           {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>{l}</a>)}

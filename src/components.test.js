@@ -98,6 +98,14 @@ test('all core views and components render without throwing', async () => {
   const appHtml = renderToStaticMarkup(createElement(App));
   assert.match(appHtml, /HNPeek/);
   assert.doesNotMatch(appHtml, /<footer class="foot">/); // hidden while initial feed is loading so it doesn't flash mid-screen
+  const { pathname } = globalThis.location;
+  for (const p of ['/dissected', '/dissected/']) { // the bare link opens the Dissected feed, not the 404 page
+    globalThis.location.pathname = p;
+    const html = renderToStaticMarkup(createElement(App));
+    assert.match(html, /class="fp dx-pill" aria-current="true"/);
+    assert.match(html, /<main class="panel" aria-live="polite">/);
+  }
+  globalThis.location.pathname = pathname;
   assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,

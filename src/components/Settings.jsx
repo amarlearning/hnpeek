@@ -20,7 +20,7 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
   return (
     <section className="about">
       <div className="disc-top">
-        <button type="button" className="x" aria-label="Back to the feed" onClick={onBack}><Icon d={BACK} /></button>
+        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
         <h1>Settings</h1>
       </div>
       <div className="settings">

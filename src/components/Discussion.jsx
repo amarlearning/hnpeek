@@ -193,7 +193,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
   return (
     <section className="disc" aria-label="Discussion">
       <div className="disc-top">
-        <button type="button" className="x" aria-label="Back to the feed" onClick={onBack}><Icon d={BACK} /></button>
+        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
         <h1>Thread</h1>
         {story !== null && (
           <a className="disc-hn" href={onHN} target="_blank" rel="noopener" aria-label="View on Hacker News">
@@ -204,7 +204,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack })
       {story === null ? (
         <State title="This story isn’t here">
           <span>It was deleted, flagged, or never existed.</span>
-          <button type="button" className="btn" onClick={onBack}>Back to the feed</button>
+          <button type="button" className="btn" onClick={onBack}>Go back</button>
         </State>
       ) : (
         <>

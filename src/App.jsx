@@ -34,14 +34,15 @@ const ThemeToggle = ({ dark, onFlip }) => (
   </button>
 );
 
-const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Back to the feed'], ['?', 'Show or hide this list']];
+const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
 
-// /item/<id> is the discussion page, /about, /settings and /rewind their pages; / is the feed; anything else is 404.
+// /item/<id> is the discussion page, /about, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
 const PAGES = ['/about', '/settings', '/rewind'];
+const pathNow = () => location.pathname.replace(/\/+$/, '') || '/';
 const itemFromPath = () => {
-  const p = location.pathname.replace(/\/+$/, '') || '/';
+  const p = pathNow();
   if (p === '/time-machine') { history.replaceState(history.state, '', '/rewind'); return 'rewind'; } // the page's old name
-  if (p === '/') return null;
+  if (p === '/' || p === '/dissected') return null;
   if (/^\/rewind\/(gems|predictions)$/.test(p)) return 'rewind'; // Rewind's tabs
   if (PAGES.includes(p)) return p.slice(1);
   const dm = p.match(/^\/dissected\/(\d+)$/);
@@ -55,6 +56,7 @@ const itemFromPath = () => {
 const FEED_KEYS = ['dissected', 'saved', ...FEEDS.map((f) => f.key)];
 const initialSearch = () => (location.pathname === '/' ? searchFromQuery(location.search) : BLANK);
 const startFeed = () => {
+  if (pathNow() === '/dissected') return 'dissected';
   const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
   const base = FEED_KEYS.includes(k) ? k : 'topstories';
   return isSearch(initialSearch()) && (base === 'dissected' || base === 'saved') ? 'topstories' : base;
@@ -122,8 +124,8 @@ export default function App() {
   }, []);
   // Keep settled search/filters in the URL so searches can be refreshed or shared.
   useEffect(() => {
-    if (openId !== null || feed === 'dissected' || feed === 'saved') return;
-    const next = '/' + searchToQuery(q);
+    if (openId !== null || feed === 'dissected') return;
+    const next = '/' + (feed === 'saved' ? '' : searchToQuery(q));
     if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
   }, [qKey, openId, feed]);
   useEffect(() => {
@@ -159,16 +161,15 @@ export default function App() {
     }
   };
   const openPage = (path, page) => {
-    const fromFeed = openId === null;
-    if (fromFeed) feedScroll.current = window.scrollY;
-    history.pushState({ fromFeed }, '', path);
+    if (openId === null) feedScroll.current = window.scrollY;
+    history.pushState({ inApp: true }, '', path); // there is an HNPeek page behind this one
     setOpenId(page);
   };
   const openThread = (id, focus) => { loadDiscussion(); tree(id).catch(() => {}); markRead([id]); openPage(`/item/${id}${focus ? `#c${focus}` : ''}`, id); }; // #c<id> scrolls to that comment
   const wide = typeof openId === 'number'; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
   const closeThread = () => {
-    if (history.state?.fromFeed) return history.back(); // popstate syncs the state
+    if (history.state?.inApp) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
     setOpenId(null);
   };
@@ -232,7 +233,7 @@ export default function App() {
 
   useEffect(() => {
     const t = ++token.current;
-    const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' && retry === 0 ? readSwr(feed) : null;
+    const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' ? readSwr(feed) : null;
     setIds([]); setPosts(swr || []); setShown(0); setError(false); setLoading(feed !== 'dissected' && !swr);
     if (feed === 'dissected') return;
     (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : feedIds(feed))
@@ -246,9 +247,9 @@ export default function App() {
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
 
-  // A failed first load reloads the feed; a failed Load more retries just that page.
+  // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
   const tryAgain = () => {
-    if (!posts.length) return setRetry((r) => r + 1);
+    if (!ids.length || !posts.length) return setRetry((r) => r + 1);
     setError(false);
     loadPage(ids, shown, token.current, NEXT);
   };
@@ -357,7 +358,7 @@ export default function App() {
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
-        {feed !== 'dissected' && !loading && !settling && !error && !ids.length && (feed === 'saved'
+        {feed !== 'dissected' && !loading && !settling && !error && !ids.length && !posts.length && (feed === 'saved'
           ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
           : searching
           ? <State title="No stories match"><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
