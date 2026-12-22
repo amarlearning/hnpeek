@@ -1,6 +1,9 @@
 import { Component } from 'react';
 import { color } from '../hn.js';
 
+// The glide of every switch, and of replies opening. Also in style.css (.seg).
+export const EASE = 'cubic-bezier(.35, .1, .15, 1)';
+
 // One hand-drawn set: 24px grid, 1.7 stroke, round joins.
 export const UP = 'M12 3.5 20 12h-4.5v7.5h-7V12H4z';
 export const BUBBLE = 'M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0 0 4.1 1.1z';

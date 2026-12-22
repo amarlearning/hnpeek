@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { clean, item, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, State, Skel } from './ui.jsx';
+import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, EASE, State, Skel } from './ui.jsx';
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
@@ -12,17 +13,54 @@ const hasComment = (n, targetId) => {
   return (n.children || []).some((c) => hasComment(c, targetId));
 };
 
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scroller = (el) => el.closest('.pane .disc-body') || window;
+const barEnd = () => document.querySelector('.sorts')?.getBoundingClientRect().bottom ?? 60; // the sticky bar the comments scroll under
+
+// Opens or closes replies (change) inside the given comments. The comment at the top of the screen stays where it is,
+// or moves down under the bar if its start was already scrolled past; each one in view eases to its new height
+// while what it showed before (a copy) fades out and the new part fades in.
+const ease = (els, change) => {
+  const seen = els.map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.bottom > barEnd() && box.top < innerHeight)
+    .map((s) => {
+      s.el.querySelector(':scope > .ghost')?.remove();
+      return { ...s, had: new Set(s.el.children), ghost: still() ? null : s.el.cloneNode(true) };
+    });
+  flushSync(change);
+  if (!seen.length) return;
+  const top = Math.max(seen[0].box.top, barEnd() + 12);
+  scroller(seen[0].el).scrollBy({ top: seen[0].el.getBoundingClientRect().top - (seen[0].box.top < barEnd() ? top : seen[0].box.top), behavior: 'instant' });
+  if (still()) return;
+  seen.map((s) => {
+    s.el.getAnimations().forEach((a) => a.cancel());
+    return { ...s, now: s.el.offsetHeight };
+  }).forEach(({ el, box, had, ghost, now }) => {
+    const cap = Math.min(box.height, now) + innerHeight; // past the screen's end nobody sees it move
+    [...el.children].filter((k) => !had.has(k)).forEach((k) => k.animate({ opacity: [0, 1] }, { duration: 350, easing: EASE }));
+    ghost.classList.add('ghost');
+    ghost.removeAttribute('id');
+    ghost.inert = true;
+    ghost.style.width = `${box.width}px`;
+    el.append(ghost);
+    ghost.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-out', fill: 'forwards' });
+    el.animate({ height: [`${Math.min(box.height, cap)}px`, `${Math.min(now, cap)}px`], overflow: ['clip', 'clip'] }, { duration: 350, easing: EASE })
+      .finished.then(() => ghost.remove(), () => ghost.remove());
+  });
+};
+
 // Nested reply node inside an expanded top-level thread. Clicking the fold button or guide rail collapses its branch.
 const Node = ({ n, op, depth = 1 }) => {
   const [folded, setFolded] = useState(false);
+  const box = useRef(null);
+  const fold = (v) => () => ease([box.current], () => setFolded(v));
   const kids = (n.children || []).filter(valid);
   const count = size(n);
   const isOp = n.author === op;
   if (folded) {
     const total = count + 1;
     return (
-      <div className="c" id={`c${n.id}`}>
-        <button type="button" className="c-folded" aria-expanded="false" onClick={() => setFolded(false)}>
+      <div className="c" id={`c${n.id}`} ref={box}>
+        <button type="button" className="c-folded" aria-expanded="false" onClick={fold(false)}>
           <span className="c-plus" aria-hidden="true">+</span>
           <Avatar name={n.author} small />
           <span className="c-f-who">{n.author}</span>
@@ -34,7 +72,7 @@ const Node = ({ n, op, depth = 1 }) => {
     );
   }
   return (
-    <div className="c" id={`c${n.id}`}>
+    <div className="c" id={`c${n.id}`} ref={box}>
       <div className="c-head">
         <Avatar name={n.author} small />
         <Who name={n.author} op={isOp} time={n.created_at_i} />
@@ -42,7 +80,7 @@ const Node = ({ n, op, depth = 1 }) => {
           <a className="c-reply" href={`https://news.ycombinator.com/item?id=${n.id}`} target="_blank" rel="noopener">
             <Icon d={REPLY} /><span>Reply on HN</span>
           </a>
-          <button type="button" className="fold" aria-expanded="true" onClick={() => setFolded(true)}>
+          <button type="button" className="fold" aria-expanded="true" onClick={fold(true)}>
             – {count > 0 ? `${count} ${count === 1 ? 'reply' : 'replies'}` : 'fold'}
           </button>
         </div>
@@ -52,7 +90,7 @@ const Node = ({ n, op, depth = 1 }) => {
       {kids.length > 0 && (
         <div className={`branch${depth + 1 >= 3 ? ' d3' : ''}${depth + 1 >= CAP ? ' d6' : ''}`}>
           {depth + 1 < CAP && (
-            <button type="button" className="rail-hit" aria-label={`Collapse ${n.author}'s branch`} title="Click line to collapse branch" onClick={() => setFolded(true)} />
+            <button type="button" className="rail-hit" aria-label={`Collapse ${n.author}'s branch`} title="Click line to collapse branch" onClick={fold(true)} />
           )}
           <div className="branch-kids">
             {kids.map((k) => <Node key={k.id} n={k} op={op} depth={depth + 1} />)}
@@ -150,11 +188,24 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
   const kids = t ? sortComments(t, story || {}, sort) : [];
   const hasAnyReplies = kids.some((n) => size(n) > 0);
   const isOpen = (cid) => (cid in openMap ? openMap[cid] : expandAll);
-  const toggleOne = (cid) => setOpenMap((m) => ({ ...m, [cid]: !(cid in m ? m[cid] : expandAll) }));
-  const toggleAll = () => {
-    const next = !expandAll;
-    setExpandAll(next);
+  const toggleOne = (cid) => ease([document.getElementById(`c${cid}`)], () => setOpenMap((m) => ({ ...m, [cid]: !(cid in m ? m[cid] : expandAll) })));
+  const toggleAll = () => ease([...root.current.querySelectorAll('.thread')], () => {
+    setExpandAll(!expandAll);
     setOpenMap({});
+  });
+  // The white button glides to the new sort and the comments fade in, from the first one if the bar was already stuck.
+  const pickSort = (k) => {
+    if (k === sort) return;
+    const pill = () => root.current.querySelector('.seg-pill');
+    const was = pill().getBoundingClientRect();
+    flushSync(() => setSort(k));
+    const list = root.current.querySelector('.threads');
+    const past = list.getBoundingClientRect().top - barEnd();
+    if (past < 0) scroller(list).scrollBy({ top: past, behavior: 'instant' });
+    if (still()) return;
+    const now = pill().getBoundingClientRect();
+    pill().animate({ left: [`${was.left - now.left}px`, '0px'], width: [`${was.width}px`, `${now.width}px`] }, { duration: 400, easing: EASE });
+    list.animate({ opacity: [0, 1] }, { duration: 350, easing: 'ease-out' });
   };
 
   // /item/<id>#c<comment>: auto-expand the containing top-level thread, then scroll to and highlight the comment.
@@ -168,6 +219,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
     }
     const el = document.getElementById(`c${targetId}`);
     if (!el) return;
+    el.closest('.thread')?.getAnimations().forEach((a) => a.finish()); // its final height, so the scroll lands right
     el.classList.add('hl');
     requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
   }, [t, openMap]);
@@ -205,8 +257,10 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
             </div>
           ) : t === null && <div className="op"><Skel kind="op" /></div>}
           {kids.length > 0 && (
-            <div className="sorts" role="group" aria-label="Sort comments">
-              {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => setSort(k)}>{l}</button>)}
+            <div className="sorts">
+              <div className="seg" role="group" aria-label="Sort comments">
+                {SORTS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === sort} onClick={() => pickSort(k)}>{k === sort && <i className="seg-pill" />}{l}</button>)}
+              </div>
               {hasAnyReplies && (
                 <button type="button" className="sorts-all" onClick={toggleAll}>
                   {expandAll ? 'Collapse all' : 'Expand all'}

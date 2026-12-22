@@ -713,11 +713,12 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .op .body-text p { margin-top: 8px; }
 .op .body-text a { color: var(--orange-ink); }
 .sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: var(--bar); background: var(--panel); z-index: 2; }
-.sorts button { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--mute); transition: all .15s; }
-.sorts button:hover { color: var(--ink); }
-.sorts button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
-.sorts .sorts-all { margin-left: auto; border-color: transparent; background: var(--soft); padding: 0 12px; font-size: 12.5px; }
-.sorts .sorts-all:hover { background: var(--line); color: var(--ink); }
+.sorts .seg { isolation: isolate; grid-template-columns: repeat(3, auto); }
+.sorts .seg::before { content: none; } /* the words differ in width, so the white button is a real element that glides (pickSort) */
+.seg-pill { position: absolute; z-index: -1; inset: 0; border-radius: 9px; background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+:root[data-theme='dark'] .seg-pill { background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
+.sorts-all { height: 32px; margin-left: auto; padding: 0 12px; border-radius: 16px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--mute); transition: all .15s; }
+.sorts-all:hover { background: var(--line); color: var(--ink); }
 .loading { padding: 20px; color: var(--mute); font-size: 14px; }
 .threads .loading { padding: 12px 4px 0; }
 .loading a { color: var(--orange-ink); }
@@ -770,6 +771,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .peek-cta { font-size: 13px; font-weight: 620; color: var(--orange-ink); }
 
 /* Expanded inline reply drawer */
+/* a copy of what a comment showed before its replies opened or closed, fading out over it (ease in Discussion.jsx) */
+.thread:has(> .ghost), .c:has(> .ghost) { position: relative; }
+.ghost { position: absolute; top: 0; left: 0; margin: 0; pointer-events: none; content-visibility: visible; }
+.thread > .ghost { top: -1px; left: -1px; border-color: transparent; background: none; box-shadow: none; }
 .replies-drawer { margin: 16px 0 0 41px; padding-top: 14px; border-top: 1px solid var(--line); }
 .replies-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--mute); }
 .replies-bar button { font-weight: 620; color: var(--orange-ink); }
@@ -956,7 +961,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* the narrower feed: layout switch as icons, tighter pills and picks */
 :root:has(.pane) :is(.feeds, .feeds-row) { gap: 8px; }
 :root:has(.pane) .fp { padding: 0 11px; }
-:root:has(.pane) .seg button { gap: 0; font-size: 0; }
+:root:has(.pane) .feeds-row .seg button { gap: 0; font-size: 0; }
 :root:has(.pane) .pick { gap: 9px; height: 50px; padding: 0 10px; }
 :root:has(.pane) .pick .face { width: 30px; height: 30px; }
 :root:has(.pane) .pick :is(b, small) { white-space: nowrap; }

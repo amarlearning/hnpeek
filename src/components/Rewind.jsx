@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
-import { Icon, BACK, Eyes } from './ui.jsx';
+import { Icon, BACK, Eyes, EASE } from './ui.jsx';
 import { Title } from './Post.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
@@ -68,7 +68,6 @@ const Pick = ({ p, open }) => {
 };
 
 // Switching tabs: the white button glides to the new tab with the eyes riding on it, the words slide aside, the list fades in.
-const EASE = 'cubic-bezier(.35, .1, .15, 1)';
 const spots = (page) => Object.fromEntries([...page.querySelectorAll('[data-glide]')].map((el) => [el.dataset.glide, el.getBoundingClientRect()]));
 const glide = (page, was) => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
