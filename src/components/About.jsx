@@ -52,9 +52,9 @@ export default function About({ onBack }) {
           <h2>Privacy &amp; how data flows</h2>
           <ul className="about-list">
             <li><b>No accounts, read-only:</b> HNPeek never asks you to sign in. To upvote or reply, every story and comment links straight back to Hacker News.</li>
-            <li><b>Direct official APIs:</b> Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia’s HN search</a>, and sends your searches only to Algolia.</li>
+            <li><b>Direct official APIs:</b> Your browser loads stories straight from the official <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia’s HN search</a>, and sends your searches to Algolia.</li>
             <li><b>Public Dissected generation:</b> Dissected teardowns come from HNPeek’s own server, which sends public HN threads (never anything about you) to Cloudflare’s AI service once per thread.</li>
-            <li><b>Local preferences &amp; analytics:</b> Your settings, hidden sites, saved stories, and read markers stay in your browser only and don’t sync between devices. HNPeek uses Google Tag Manager to count visits, which loads Google’s scripts and may set cookies.</li>
+            <li><b>Local preferences &amp; analytics:</b> Your settings, hidden sites, saved stories, and read markers stay in your browser only and don’t sync between devices. Visits are counted with Google Analytics, which may set cookies and see searches, and Umami, which doesn’t.</li>
           </ul>
         </div>
 

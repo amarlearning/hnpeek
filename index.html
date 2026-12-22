@@ -15,6 +15,12 @@
     document.head.appendChild(s);
   });
 </script>
+<!-- Umami counts visits, on hnpeek.com only. What people search for stays out of it: the address loses its ?q=… and
+     search pages, whose title says what was searched, are sent as "Search". async, so a slow Umami never holds up the page. -->
+<script>
+  function umamiClean(type, data) { return /[?&]q=/.test(location.search) ? Object.assign({}, data, { title: 'Search' }) : data; }
+</script>
+<script async src="https://cloud.umami.is/script.js" data-website-id="7025ef44-d4d1-4b17-931c-8665d8ac10d2" data-domains="hnpeek.com" data-exclude-search="true" data-before-send="umamiClean"></script>
 <!-- For a short while after a deploy some Cloudflare servers still have the old version, so this page's own files
      can come back missing and leave it blank. Try again until they're there. Only while nothing is on screen:
      never reload on a reader. -->
