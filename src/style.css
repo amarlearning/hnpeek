@@ -708,7 +708,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .post { padding: 14px 14px 12px; }
   /* Comments as a strip of cards to swipe, each in its commenter's colour, ending in an orange "View all" card */
   .post-main { display: flex; flex-direction: column; }
-  .tops { order: 1; display: flex; gap: 10px; margin: 6px -14px 0 -58px; padding: 0 14px 0 58px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 14px 0 58px; } /* 58px: runs edge to edge, first card lines up with the cover */
+  .tops { order: 1; display: flex; gap: 10px; margin: 6px -14px 0 -58px; padding: 0 14px 0 58px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 14px 0 58px; } /* 58px: runs edge to edge, first card lines up with the cover. hidden: sideways only, or a swipe drags the cards up and down */
+  .tops [data-tip]::after { display: none; } /* the invisible date tip hung below the cards and made them scroll */
   .tc, .tc:nth-child(n + 3) { flex: 0 0 min(82%, 340px); scroll-snap-align: start; display: grid; grid-template: 'text text' 1fr 'av who' auto / 24px minmax(0, 1fr); align-items: center; gap: 12px 8px; padding: 15px 16px 13px; border-radius: 18px; background: color-mix(in oklab, var(--c, var(--line)) 13%, var(--panel)); }
   :root[data-theme='dark'] .tc { background: color-mix(in oklab, var(--c, var(--line)) 42%, var(--panel)); }
   .tc-bub { display: contents; }
