@@ -58,7 +58,7 @@ export const Share = ({ id, title }) => {
 
 // Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
 // One tap stops showing a site; App shows an Undo note and Settings lists what's hidden.
-const Hide = ({ dom, onHide, className }) => dom && (
+const Hide = ({ dom, onHide, className }) => dom && onHide && (
   <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} data-tip={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
 );
 
@@ -174,7 +174,7 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
           )}
           <Share id={s.id} title={s.title} />
           <Hide dom={url && domainOf(url)} onHide={onHide} className="act hide" />
-          <Save m={m} className={url ? 'act save' : 'act save hide'} />
+          <Save m={m} className={url && onHide ? 'act save' : 'act save hide'} />
         </div>
 
       </div>

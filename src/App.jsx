@@ -108,8 +108,12 @@ export default function App() {
   }, [themePref]);
   const [hidden, setHiddenS] = useState(() => readList('hidden'));
   const [saved, setSavedS] = useState(() => readList('saved')); // newest first
+  const [savedFilter, setSavedFilter] = useState('all'); // 'all' | 'unread' on Saved
+  const [undo, setUndo] = useState(null); // { kind: 'hide', d } | { kind: 'unsave', id, idx }
   const toggleSave = (id) => setSavedS((v) => {
-    const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v];
+    const idx = v.indexOf(id);
+    const next = idx >= 0 ? v.filter((x) => x !== id) : [id, ...v];
+    if (idx >= 0 && feed === 'saved') setUndo({ kind: 'unsave', id, idx });
     localStorage.saved = JSON.stringify(next);
     return next;
   });
@@ -117,8 +121,7 @@ export default function App() {
   // ponytail: keeps the last 2000 read ids; older stories just stop looking read.
   const markRead = (more) => setReadS((r) => { const all = [...new Set([...r, ...more])].slice(-2000); localStorage.read = JSON.stringify(all); return new Set(all); });
   const setHidden = (h) => { localStorage.hidden = JSON.stringify(h); setHiddenS(h); };
-  const [undo, setUndo] = useState(null); // the site just hidden, for the Undo note
-  const hide = (d) => { setHidden([...hidden, d]); setUndo(d); };
+  const hide = (d) => { setHidden([...hidden, d]); setUndo({ kind: 'hide', d }); };
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(t); }, [undo]);
   // Search: f follows the inputs; q is the settled copy (300ms) that drives fetching and URL sync.
   const [f, setF] = useState(initialSearch);
@@ -239,7 +242,7 @@ export default function App() {
 
   // Hidden sites drop out of feeds (not of Saved); on Saved, an unsaved story drops out without a reload.
   const visible = feed === 'saved'
-    ? posts.filter(({ s }) => saved.includes(s.id))
+    ? posts.filter(({ s }) => saved.includes(s.id) && (savedFilter === 'all' || !read.has(s.id)))
     : posts.filter(({ s }) => !hidden.includes(domainOf(s.url || '')));
   const unread = saved.filter((id) => !read.has(id)).length;
   const marks = (s) => ({ saved: saved.includes(s.id), onSave: () => toggleSave(s.id), read: read.has(s.id), dot: feed === 'saved' && !read.has(s.id), onRead: () => markRead([s.id]) });
@@ -447,16 +450,6 @@ export default function App() {
             </div>
           </div>
         )}
-        {onFeed && feed === 'saved' && (
-          <div className="saved-head">
-            <div className="saved-top">
-              <b>Saved stories</b>
-              <span>{saved.length} saved · {unread} unread</span>
-              {unread > 0 && <button type="button" onClick={() => markRead(saved)}>Mark all read</button>}
-            </div>
-            <p>Kept in this browser only. They don’t sync to your other devices.</p>
-          </div>
-        )}
         {onFeed && feed !== 'dissected' && feed !== 'saved' && (
           <Search f={f} setF={setF} busy={isSearch(f) && (settling || loading)} inputRef={searchRef} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
         )}
@@ -474,18 +467,31 @@ export default function App() {
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
       <main className="panel" aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
+        {feed === 'saved' && (
+          <div className="saved-bar">
+            <b>Saved</b>
+            <div className="saved-seg" role="group" aria-label="Filter saved stories">
+              <button type="button" aria-pressed={savedFilter === 'all'} onClick={() => setSavedFilter('all')}>All <span>{saved.length}</span></button>
+              <button type="button" aria-pressed={savedFilter === 'unread'} onClick={() => setSavedFilter('unread')}>Unread <span>{unread}</span></button>
+            </div>
+            {unread > 0 && <button type="button" className="saved-mark" onClick={() => markRead(saved)}>Mark all read</button>}
+          </div>
+        )}
         {feed === 'dissected' && (
           <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>
             <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>
           </ErrorBoundary>
         )}
         {visible.map(({ s }, i) => compact
-          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />
-          : <Post key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={hide} onPrefetch={prefetch} />)}
+          ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={feed === 'saved' ? undefined : hide} onPrefetch={prefetch} />
+          : <Post key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={feed === 'saved' ? undefined : hide} onPrefetch={prefetch} />)}
         {(loading || (isSearch(f) && settling)) && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
+        {feed === 'saved' && !loading && !error && saved.length > 0 && savedFilter === 'unread' && visible.length === 0 && (
+          <State title="All caught up"><span>No unread saved stories left.</span><button type="button" className="btn" onClick={() => setSavedFilter('all')}>Show all {saved.length}</button></State>
+        )}
         {feed !== 'dissected' && !loading && !settling && !error && !ids.length && !posts.length && (feed === 'saved'
           ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
           : searching
@@ -493,6 +499,12 @@ export default function App() {
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
         {feed !== 'dissected' && !loading && !settling && !error && shown >= AUTO_MAX && shown < ids.length && (
           <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current, NEXT)}>Load more stories</button></div>
+        )}
+        {feed === 'saved' && saved.length > 0 && (
+          <div className="saved-foot">
+            <Icon d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" />
+            <span>Kept in this browser only · doesn’t sync between devices.</span>
+          </div>
         )}
       </main>
 
@@ -505,8 +517,12 @@ export default function App() {
 
       {undo && (
         <div className="toast" role="status">
-          <span>Hiding stories from <b>{undo}</b></span>
-          <button type="button" onClick={() => { setHidden(hidden.filter((x) => x !== undo)); setUndo(null); }}>Undo</button>
+          <span>{undo.kind === 'hide' ? <>Hiding stories from <b>{undo.d}</b></> : 'Removed from saved'}</span>
+          <button type="button" onClick={() => {
+            if (undo.kind === 'hide') setHidden(hidden.filter((x) => x !== undo.d));
+            else setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
+            setUndo(null);
+          }}>Undo</button>
         </div>
       )}
 
