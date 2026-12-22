@@ -587,7 +587,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 
 /* ---------- Small screens ---------- */
 /* Phone install bar, just above the bottom tab bar (InstallBar.jsx renders it on phones only) */
-.install { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; padding: 8px 4px 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .1); animation: rise .2s ease-out; }
+.install { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; padding: 8px 4px 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .1); animation: rise .2s ease-out; }
 .install .x { width: 32px; height: 32px; flex: none; }
 @media (max-width: 350px) { .install-ic { display: none; } }
 .install-ic svg { display: block; width: 34px; height: 34px; }
@@ -602,7 +602,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 
 @media (max-width: 700px) {
   body { background: var(--panel); }
-  body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
   .bar { height: 56px; background: color-mix(in srgb, var(--panel) 90%, transparent); border-bottom: 1px solid var(--line); }
   .bar-in, .feeds { width: 100%; padding: 0 12px; }
   .tools { gap: 2px; }
@@ -611,7 +611,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tool.rewind { padding: 3px; border: 0; background-clip: content-box; }
   .tool.rewind .ico { width: 15px; height: 15px; }
   /* Phones: floating frosted glass pill dock at the bottom with gliding orange active pill */
-  .pills { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 0; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); overflow: visible; }
+  .pills { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 0; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); overflow: visible; }
   :root[data-theme='dark'] .pills { border-color: rgb(255 255 255 / .12); box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
   .pills-glide { display: block; position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 999px; background: var(--orange); pointer-events: none; opacity: 0; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .18s; will-change: transform; }
   .pills-glide.on { opacity: 1; }
@@ -626,7 +626,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .feeds-row { flex: 1; margin: 0; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .feed-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 15px; font-weight: 620; }
   .about-body { padding: 4px 16px 24px; }
-  #root { min-height: calc(100dvh - 82px - env(safe-area-inset-bottom)); }
+  #root { min-height: calc(100dvh - 94px - env(safe-area-inset-bottom)); }
   .panel { width: 100%; border: 0; border-radius: 0; margin: 0; }
   .foot { width: 100%; margin: auto 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 14px 22px; }
   .foot-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -646,10 +646,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .replies-drawer { margin-left: 0; }
   .replies-list { padding-left: 10px; }
   .c-reply span { display: none; }
-  .jump { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .to-top { right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .to-top.wide { bottom: calc(130px + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .jump { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .to-top { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .to-top.wide { bottom: calc(142px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .saved-top b { display: none; } /* the feed row above already says Saved */
   .saved-head { padding-top: 10px; }
   .search { padding-top: 2px; }
