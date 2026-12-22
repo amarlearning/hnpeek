@@ -9,3 +9,6 @@ dist/
 .impeccable/questions/
 .impeccable/review/
 .dev.vars
+AGENTS.md
+CLAUDE.md
+ROADMAP.md
