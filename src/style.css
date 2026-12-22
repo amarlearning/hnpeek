@@ -426,7 +426,7 @@ time[data-tip]::after { left: 0; }
 /* Compact view: one row per story, cover shrunk to a square thumbnail */
 .crow { display: flex; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 92px; }
 .crow-body { flex: 1; min-width: 0; }
-.crow-dom { display: block; font: 12px var(--mono); color: var(--mute); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crow-dom { display: block; margin-right: 4px; font: 12px var(--mono); color: var(--mute); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crow-dom:hover { color: var(--orange-ink); }
 .crow .title { margin-top: 1px; font-size: 15px; line-height: 1.3; }
 .crow-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 6px; font: 12px var(--mono); color: var(--mute); }
@@ -629,9 +629,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .foot-sub { flex-direction: column; align-items: flex-start; gap: 4px; }
   .post { padding: 14px 14px 4px; }
   .crow { padding: 10px 14px; }
-  .crow-top { gap: 4px; margin: -6px 0 -2px; }
-  .crow-act { width: 44px; height: 44px; border-radius: 22px; }
-  .crow-act .ico { width: 16px; height: 16px; }
   .cs { min-height: 390px; padding: 18px 18px 20px; gap: 16px; }
   .dpost { margin: 12px; border-radius: 16px; }
   .cnav { display: none; }
