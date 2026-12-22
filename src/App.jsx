@@ -302,7 +302,8 @@ export default function App() {
         </div>
       </header>
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
-        <div className="pills">
+        <div className="pills" style={{ '--i': Math.max(0, openId === null ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
+          <span className={openId === null && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />
           <button type="button" className="fp dx-pill" aria-current={openId === null && feed === 'dissected' ? 'true' : undefined} onClick={() => pickFeed('dissected')}>
             <Icon d={DX} />
             <span className="dx-word">Dissected
