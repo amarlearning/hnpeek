@@ -1,4 +1,4 @@
-![HNPeek: Hacker News, comments first](.github/readme.png)
+![HNPeek: the good part of Hacker News is the comments](public/og.png)
 
 # HNPeek
 
