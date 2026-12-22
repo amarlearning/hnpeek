@@ -12,7 +12,16 @@ const XMark = () => (
   </svg>
 );
 
-// Instagram-style carousel: a cover slide, then one slide per part. Native scroll-snap does the swiping.
+const Progress = ({ at, total }) => (
+  <div className="cs-prog" aria-hidden="true">
+    {Array.from({ length: total }, (_, i) => <i key={i} className={i <= at ? 'on' : ''} />)}
+  </div>
+);
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const linesOf = (body) => String(body || '').split('\n').map((s) => s.trim()).filter(Boolean);
+
+// Instagram-style carousel: an orange cover slide, then one editorial slide per part with visible receipts.
 const Carousel = ({ d }) => {
   const track = useRef(null);
   const [at, setAt] = useState(0);
@@ -29,22 +38,51 @@ const Carousel = ({ d }) => {
       <div className="track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}
         role="region" aria-roledescription="carousel" aria-label={`Dissected: ${d.title}`}>
         <section className="cs first" aria-label={`Slide 1 of ${total}`}>
-          <span className="cs-top">Dissected <AiBadge /></span>
-          <h2>{d.title}</h2>
-        </section>
-        {d.slides.map((s, i) => (
-          <section className="cs part" key={s.kind} aria-label={`Slide ${i + 2} of ${total}: ${s.kind}`}>
-            <span className="cs-top">{s.kind}</span>
-            <div>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-              {/* Receipts: the comments this slide is drawn from, each linked on HN. */}
-              <p className="by">From {s.sources.map((c, j) => (
-                <span key={c.id}>{j > 0 && ' · '}<a href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" title={`“${c.quote}”`}>{c.by}</a></span>
-              ))}</p>
+          <div className="cs-hd">
+            <Progress at={0} total={total} />
+            <div className="cs-meta">
+              <span className="cs-top">Dissected <AiBadge /></span>
+              <span className="cs-idx">{pad2(1)} / {pad2(total)}</span>
             </div>
-          </section>
-        ))}
+          </div>
+          <div className="cs-mid">
+            <h2>{d.title}</h2>
+          </div>
+          <p className="cs-hint">{d.slides.length} {d.slides.length === 1 ? 'part' : 'parts'} · swipe or use arrows →</p>
+        </section>
+        {d.slides.map((s, i) => {
+          const lines = linesOf(s.body);
+          const lead = s.sources?.[0];
+          return (
+            <section className="cs part" key={s.kind} aria-label={`Slide ${i + 2} of ${total}: ${s.kind}`}>
+              <div className="cs-hd">
+                <Progress at={i + 1} total={total} />
+                <div className="cs-meta">
+                  <span className="cs-pill">{s.kind}</span>
+                  <span className="cs-idx">{pad2(i + 2)} / {pad2(total)}</span>
+                </div>
+              </div>
+              <div className="cs-mid">
+                <h3>{s.title}</h3>
+                {lines.length > 1 ? (
+                  <ol className="cs-list">
+                    {lines.map((l, k) => <li key={k}><span>{pad2(k + 1)}</span><p>{l}</p></li>)}
+                  </ol>
+                ) : <p className="cs-body">{s.body}</p>}
+              </div>
+              {/* Receipts: word-for-word quote + clickable comment links on HN. */}
+              <div className="cs-rcpt">
+                {lead?.quote && <blockquote className="cs-q">“{lead.quote}”</blockquote>}
+                <div className="by">
+                  <span className="by-lbl">Receipts:</span>
+                  {s.sources.map((c) => (
+                    <a key={c.id} href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" title={`“${c.quote}”`}>@{c.by} ↗</a>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })}
       </div>
       {at > 0 && <button type="button" className="cnav prev" aria-label="Previous slide" onClick={() => go(at - 1)}><Icon d={PREV} /></button>}
       {at < total - 1 && <button type="button" className="cnav next" aria-label="Next slide" onClick={() => go(at + 1)}><Icon d={NEXT} /></button>}
