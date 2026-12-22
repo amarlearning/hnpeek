@@ -123,7 +123,7 @@ const ORIGIN = 'https://hnpeek.com';
 const PAGE_META = {
   '/about': {
     title: 'About · HNPeek',
-    description: 'HNPeek shows Hacker News with the comments up front: top comments under every post, readable threads, and Dissected maps of the biggest discussions.',
+    description: 'HNPeek is for people who open Hacker News and go straight to the comments: readable threads, the big arguments mapped out, and the best of HN since 2007.',
   },
   '/dissected': {
     title: 'Dissected · HNPeek',

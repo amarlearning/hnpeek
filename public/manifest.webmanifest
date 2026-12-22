@@ -1,7 +1,7 @@
 {
   "name": "HNPeek",
   "short_name": "HNPeek",
-  "description": "Hacker News with the comments up front.",
+  "description": "Hacker News for people who go straight to the comments.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

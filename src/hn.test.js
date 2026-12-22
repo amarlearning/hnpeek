@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -74,6 +74,15 @@ test('picks keep their extra rule in the search and in the link', () => {
     assert.deepEqual(searchFromQuery(searchToQuery(more)), more);
   }
   assert.deepEqual(searchFromQuery('?pick=nope'), BLANK);
+});
+
+test('search links name their feed, and plain feeds stay clean', () => {
+  const f = { ...BLANK, q: 'kubernetes' };
+  assert.equal(searchToQuery(f, 'askstories'), '?q=kubernetes&in=ask');
+  assert.equal(searchToQuery(f, 'topstories'), '?q=kubernetes');
+  assert.equal(searchToQuery(BLANK, 'askstories'), '');
+  for (const k of ['topstories', 'newstories', 'showstories', 'askstories']) assert.equal(feedFromQuery(searchToQuery(f, k)), k);
+  assert.equal(feedFromQuery('?q=x&in=nope'), 'topstories');
 });
 
 test('change: filtering the plain feed means the past week, and editing a pick lets go of its rule', () => {

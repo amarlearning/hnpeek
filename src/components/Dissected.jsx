@@ -22,7 +22,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const linesOf = (body) => String(body || '').split('\n').map((s) => s.trim()).filter(Boolean);
 
 // Instagram-style carousel: an orange cover slide, then one editorial slide per part with visible receipts.
-const Carousel = ({ d }) => {
+const Carousel = ({ d, onOpen }) => {
   const track = useRef(null);
   const [at, setAt] = useState(0);
   const total = d.slides.length + 1;
@@ -70,13 +70,16 @@ const Carousel = ({ d }) => {
                   </ol>
                 ) : <p className="cs-body">{s.body}</p>}
               </div>
-              {/* Receipts: word-for-word quote + clickable comment links on HN. */}
+              {/* Receipts: word-for-word quote, each name opening that comment in HNPeek, with a small link to it on HN. */}
               <div className="cs-rcpt">
                 {lead?.quote && <blockquote className="cs-q">“{lead.quote}”</blockquote>}
                 <div className="by">
                   <span className="by-lbl">Receipts:</span>
                   {s.sources.map((c) => (
-                    <a key={c.id} href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" title={`“${c.quote}”`}>@{c.by} ↗</a>
+                    <span key={c.id} className="rc">
+                      <a href={`/item/${d.id}#c${c.id}`} title={`“${c.quote}”`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(d.id, c.id); }}>@{c.by}</a>
+                      <a className="rc-hn" href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" aria-label={`${c.by}’s comment on Hacker News`} title="Open on Hacker News"><Icon d={OUT} /></a>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -119,7 +122,7 @@ const TeardownShare = ({ d }) => {
 
 const TeardownCard = ({ d, s, onOpen }) => (
   <article className="dpost">
-    <Carousel d={d} />
+    <Carousel d={d} onOpen={onOpen} />
     <div className="dpost-body">
       <div className="actions">
         <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>

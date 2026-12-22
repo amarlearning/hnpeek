@@ -216,7 +216,7 @@ export default function Search({ f, setF, busy = false, label, inputRef, n = 0, 
         : on && (
           <div className="f-stat">
             <Face mood={busy || n ? 'intrigued' : 'sad'} />
-            <span role="status"><b>{busy ? 'Searching…' : stories(n)}</b> · {about}</span>
+            <span role="status"><b>{busy ? 'Searching…' : stories(n)}</b>{label !== 'Hacker News' && ` in ${label}`} · {about}</span>
             <button type="button" className="f-reset" onClick={() => { setMenu(null); setF(BLANK); }}><Icon d={CLOSE} />Clear{!phone && (!active ? ' search' : f.q.trim() ? ' all' : active > 1 ? ' filters' : ' filter')}</button>
           </div>
         )}

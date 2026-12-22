@@ -259,13 +259,18 @@ export const searchFromQuery = (qs = '') => {
   };
 };
 
-export const searchToQuery = (f) => {
+// A search link names its feed (?in=ask), so it finds the same stories for everyone. No name means Home.
+const FEED_IN = { newstories: 'new', showstories: 'show', askstories: 'ask' };
+export const feedFromQuery = (qs = '') => { const k = new URLSearchParams(qs).get('in'); return Object.keys(FEED_IN).find((x) => FEED_IN[x] === k) || 'topstories'; };
+
+export const searchToQuery = (f, feed) => {
   const p = new URLSearchParams();
   const base = f.pick ? withPick(f.pick) : BLANK;
   if (f.q.trim()) p.set('q', f.q.trim());
   if (f.pick) p.set('pick', f.pick);
   for (const k of ['days', 'points', 'comments', 'sort']) if (f[k] !== base[k]) p.set(k, String(f[k]));
   if (f.site.trim()) p.set('site', f.site.trim());
+  if (FEED_IN[feed] && isSearch(f)) p.set('in', FEED_IN[feed]);
   const s = p.toString();
   return s ? `?${s}` : '';
 };

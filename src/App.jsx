@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
+import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -76,8 +76,7 @@ const startFeed = () => {
   if (pathNow() === '/dissected') return 'dissected';
   const k = localStorage.start && localStorage.start !== 'last' ? localStorage.start : localStorage.feed;
   const base = FEED_KEYS.includes(k) ? k : 'topstories';
-  if (initialSearch().pick) return 'topstories'; // the picks live on Home
-  return isSearch(initialSearch()) && (base === 'dissected' || base === 'saved') ? 'topstories' : base;
+  return isSearch(initialSearch()) ? feedFromQuery(location.search) : base; // a search link opens the feed it names, not the reader's last one
 };
 const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
 
@@ -166,6 +165,7 @@ export default function App() {
       if (next === null && !splitRef.current) { // closing the pane keeps the search as it is now
         const s = searchFromQuery(location.search);
         setF(s); setQ(s);
+        if (isSearch(s)) setFeed(feedFromQuery(location.search));
       }
     };
     addEventListener('popstate', sync);
@@ -174,7 +174,7 @@ export default function App() {
   // Keep settled search/filters in the URL so searches can be refreshed or shared.
   useEffect(() => {
     if (openId !== null || feed === 'dissected') return;
-    const next = '/' + (feed === 'saved' ? '' : searchToQuery(q));
+    const next = '/' + (feed === 'saved' ? '' : searchToQuery(q, feed));
     if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
   }, [qKey, openId, feed]);
   useEffect(() => {
@@ -185,9 +185,9 @@ export default function App() {
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (onFeed) window.scrollTo(0, feedScroll.current); }, [onFeed]);
 
-  const goFeed = (query = q) => {
+  const goFeed = (query = q, to = feed) => {
     if (openId === null) return;
-    history.pushState(null, '', '/' + searchToQuery(query));
+    history.pushState(null, '', '/' + searchToQuery(query, to));
     setOpenId(null);
   };
   const pickFeed = (k) => {
@@ -195,7 +195,7 @@ export default function App() {
     localStorage.feed = k;
     setFeed(k);
     if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
-    goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q);
+    goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k);
   };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
@@ -408,6 +408,13 @@ export default function App() {
   useEffect(() => { if (selId) prefetch(selId, false); }, [selId]);
 
   const stories = posts.map((p) => p.s);
+  const feedName = feed === 'topstories' ? 'Top stories' : feed === 'saved' ? 'Saved' : FEEDS.find((x) => x.key === feed)?.label;
+  const found = searching && feed !== 'saved' && feed !== 'dissected' ? (q.q.trim() ? `“${q.q.trim()}”` : q.site.trim() || PICKS.find((p) => p.key === q.pick)?.label || 'Filtered stories') : '';
+  useEffect(() => {
+    if (!found || openId !== null) return;
+    document.title = `${found}${/^(show|ask)/.test(feed) ? ` in ${feedName}` : ''} · HNPeek`;
+    return () => { document.title = 'HNPeek'; };
+  }, [found, feed, openId]);
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
@@ -445,7 +452,7 @@ export default function App() {
         </div>
         {onFeed && feed !== 'dissected' && (
           <div className="feeds-row">
-            <h1 className="feed-name">{feed === 'topstories' ? 'Top stories' : feed === 'saved' ? 'Saved' : FEEDS.find((f) => f.key === feed)?.label}</h1>
+            <h1 className="feed-name">{found || feedName}</h1>
             <div className="seg" role="group" aria-label="Layout">
               <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>

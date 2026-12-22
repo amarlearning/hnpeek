@@ -2,7 +2,7 @@
 
 # HNPeek
 
-Hacker News with the comments up front — top comments under every post, readable nested threads, HN Rewind, and AI-mapped teardowns of the biggest discussions.
+Didn’t read the article, went straight to the comments? Same. Readable threads, the big arguments mapped out with the help of AI, and the best of Hacker News since 2007.
 
 Live at **https://hnpeek.com**. Unofficial, not affiliated with Hacker News or Y Combinator.
 
