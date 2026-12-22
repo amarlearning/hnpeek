@@ -3,6 +3,10 @@
   "name": "hnpeek",
   "account_id": "3bbc90375ce371fb325b240c365eef84", // not a secret; lets CI deploy with just an API token
   "main": "worker/index.js",
+  // hnpeek.com only: no second copy on workers.dev, which would skip any firewall rules on the domain.
+  // The custom domains are set in the Cloudflare dashboard; deploys leave them alone.
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   // Vite builds the frontend into dist/. Static files are served free and never run the Worker; only /api/* does.
   // Dissected: teardowns live in D1; a cron writes new ones with Workers AI (worker/index.js).
