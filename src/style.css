@@ -447,12 +447,26 @@ time[data-tip]::after { left: 0; }
 .sel { background: color-mix(in srgb, var(--orange) 7%, var(--panel)); }
 
 /* About page */
-.about-body { padding: 8px 24px 28px; max-width: 64ch; color: var(--ink-2); line-height: 1.6; }
-.about-body h2 { margin: 14px 0 8px; font-size: 22px; font-weight: 640; letter-spacing: -.015em; color: var(--ink); }
-.about-body h3 { margin: 22px 0 6px; font-size: 13px; font-weight: 620; color: var(--orange-ink); }
-.about-body ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.about-body a { color: var(--orange-ink); }
-.about-body .fine { margin-top: 24px; font-size: 13px; color: var(--mute); }
+.about-hero { display: flex; align-items: flex-start; gap: 16px; padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
+.about-hero > svg { flex: none; width: 42px; height: 42px; margin-top: 2px; }
+.about-hero-copy { min-width: 0; }
+.about-hero h1 { font-size: 24px; font-weight: 640; letter-spacing: -.02em; line-height: 1.18; color: var(--ink); }
+.about-hero p { margin-top: 8px; font-size: 14.5px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; }
+.about-body { padding: 22px 24px 26px; display: grid; gap: 24px; color: var(--ink-2); line-height: 1.6; }
+.about-sec { display: grid; gap: 12px; }
+.about-sec + .about-sec { padding-top: 22px; border-top: 1px solid var(--line); }
+.about-sec h2 { font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--orange-ink); }
+.about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.about-card { padding: 15px 16px; border-radius: 16px; background: var(--soft); display: grid; align-content: start; gap: 6px; }
+.about-card h3 { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 620; color: var(--ink); }
+.about-card p { font-size: 13.5px; line-height: 1.56; color: var(--ink-2); }
+.about-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.58; }
+.about-list b { color: var(--ink); font-weight: 600; }
+.about-body a { color: var(--orange-ink); text-decoration: none; }
+.about-body a:hover { text-decoration: underline; }
+.about-faq { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+.about-faq dt { font-size: 13.5px; font-weight: 620; color: var(--ink); }
+.about-faq dd { margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: var(--mute); }
 
 /* 404 page (fake dead HN post + 2-comment mini-thread) */
 .nf-code { margin-left: auto; font: 600 12px var(--mono); color: var(--mute); padding: 3px 8px; border-radius: 999px; background: var(--soft); }
@@ -557,7 +571,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 
 /* ---------- Discussion page (/item/<id>) ---------- */
 .disc-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 14px 0 8px; border-bottom: 1px solid var(--line); }
-.disc-top h1 { font-size: 15px; font-weight: 620; }
+.disc-top h1, .disc-top .disc-title { font-size: 15px; font-weight: 620; }
 .disc-hn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--orange); color: #fff; font: 600 12px var(--sans); text-decoration: none; transition: background .15s; }
 .disc-hn:hover { background: color-mix(in srgb, var(--orange) 86%, #000); }
 .disc-hn .ico { width: 14px; height: 14px; }
@@ -702,7 +716,11 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .fp[aria-current='true'] .ai { background: rgb(0 0 0 / .24); color: #fff; }
   .feeds-row { flex: 1; margin: 0; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .feed-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 15px; font-weight: 620; }
-  .about-body { padding: 4px 16px 24px; }
+  .about-hero { padding: 18px 16px 16px; gap: 12px; }
+  .about-hero > svg { width: 36px; height: 36px; }
+  .about-hero h1 { font-size: 21px; }
+  .about-body { padding: 18px 16px 22px; gap: 20px; }
+  .about-grid, .about-faq { grid-template-columns: 1fr; }
   #root { min-height: calc(100dvh - 94px - env(safe-area-inset-bottom)); }
   .panel { width: 100%; border: 0; border-radius: 0; margin: 0; }
   .foot { width: 100%; margin: auto 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 14px 22px; }
