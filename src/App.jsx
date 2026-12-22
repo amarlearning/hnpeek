@@ -569,7 +569,7 @@ export default function App() {
             <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">
               <Icon d={MAIL} /><span>Roast / Feedback</span>
             </a>
-            <a className="foot-btn" href="https://x.com/intent/tweet?text=Finally%20a%20Hacker%20News%20comment%20section%20I%20can%20actually%20read%20%E2%80%94%20HNPeek%20https%3A%2F%2Fhnpeek.com" target="_blank" rel="noopener">
+            <a className="foot-btn" href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener">
               <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
               <span>Share on X</span>
             </a>
