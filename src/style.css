@@ -103,13 +103,15 @@ h1, h2, h3, p { margin: 0; }
 .tm-head p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
 .rw-top { position: sticky; top: var(--bar); z-index: 3; gap: 8px; padding-right: 20px; background: var(--panel); }
 /* One grey switch, like Cards / Compact. Only the open tab has eyes. */
-.rw-tabs { display: flex; margin-left: auto; padding: 3px; border-radius: 13px; background: var(--soft); }
-.rw-tabs a { display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+.rw-tabs { display: flex; isolation: isolate; margin-left: auto; padding: 3px; border-radius: 13px; background: var(--soft); }
+.rw-tabs a { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
 .rw-tabs a:hover { color: var(--ink); }
-.rw-tabs a[aria-current] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-:root[data-theme='dark'] .rw-tabs a[aria-current] { background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
-.rw-tabs a:not([aria-current]) .eyes { display: none; }
-.eyes { flex: none; box-sizing: content-box; width: 24px; height: 13px; padding: 4px; border-radius: 999px; background: var(--orange); }
+/* The white button is its own element, so it can glide under the words while the eyes pass over them (glide in Rewind.jsx). */
+.rw-tabs a[aria-current] { color: var(--ink); }
+.rw-tabs span { display: block; }
+.rw-pill { position: absolute; z-index: -1; inset: 0; border-radius: 10px; background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+:root[data-theme='dark'] .rw-pill { background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
+.eyes { position: relative; z-index: 1; flex: none; box-sizing: content-box; width: 24px; height: 13px; padding: 4px; border-radius: 999px; background: var(--orange); }
 .ar-list { margin: 0; padding: 16px 24px 32px; list-style: none; display: grid; gap: 12px; }
 .gem { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; }
 .gem-top { display: flex; align-items: center; gap: 10px; }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK, Eyes } from './ui.jsx';
 import { Title } from './Post.jsx';
@@ -67,17 +67,36 @@ const Pick = ({ p, open }) => {
   );
 };
 
+// Switching tabs: the white button glides to the new tab with the eyes riding on it, the words slide aside, the list fades in.
+const EASE = 'cubic-bezier(.35, .1, .15, 1)';
+const spots = (page) => Object.fromEntries([...page.querySelectorAll('[data-glide]')].map((el) => [el.dataset.glide, el.getBoundingClientRect()]));
+const glide = (page, was) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const now = spots(page);
+  page.querySelectorAll('[data-glide]').forEach((el) => {
+    const k = el.dataset.glide, dx = was[k].left - now[k].left;
+    el.animate(k === 'pill' ? { left: [`${dx}px`, '0px'], width: [`${was[k].width}px`, `${now[k].width}px`] } : { transform: [`translateX(${dx}px)`, 'none'] }, { duration: 400, easing: EASE });
+  });
+  [...page.children].slice(1).forEach((el) => el.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 350, easing: EASE }));
+};
+
 export default function Rewind({ onBack, onOpen, read }) {
   const [tab, setTab] = useState(tabOf);
-  useEffect(() => {
-    window.scrollTo(0, lastY[tab] || 0);
+  const page = useRef(null);
+  const from = useRef(null); // where things were just before a switch, and how far to scroll so the bar stays put
+  useLayoutEffect(() => {
+    window.scrollTo(0, Math.max(lastY[tab] || 0, from.current?.y || 0));
+    if (from.current) glide(page.current, from.current.was);
     document.title = 'HN Rewind · HNPeek';
     return () => { document.title = 'HNPeek'; };
   }, [tab]);
   const open = (id, focus) => { lastY[tab] = window.scrollY; onOpen(id, focus); };
   const pick = (k) => (e) => {
     e.preventDefault();
+    if (k === tab) return;
     lastY[tab] = window.scrollY;
+    const stuck = page.current.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(page.current.firstElementChild).top);
+    from.current = { was: spots(page.current), y: Math.min(window.scrollY, Math.ceil(stuck)) };
     history.replaceState(history.state, '', k ? `/rewind/${k}` : '/rewind');
     setTab(k);
   };
@@ -89,13 +108,16 @@ export default function Rewind({ onBack, onOpen, read }) {
     window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - offset, behavior: 'smooth' });
   };
   return (
-    <section className="tm">
+    <section className="tm" ref={page}>
       {/* one bar: back, title, tabs; then a one-line caption and sticky year bar on Timeline */}
       <div className="disc-top rw-top">
         <button type="button" className="x" aria-label="Back" onClick={() => { delete lastY[tab]; onBack(); }}><Icon d={BACK} /></button>
         <h1>HN Rewind</h1>
         <nav className="rw-tabs" aria-label="HN Rewind sections">
-          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}><Eyes mood={LOOKS[k]} />{l}</a>)}
+          {TABS.map(([k, l]) => <a key={k} href={k ? `/rewind/${k}` : '/rewind'} aria-current={k === tab ? 'page' : undefined} onClick={pick(k)}>
+            {k === tab && <><i className="rw-pill" data-glide="pill" /><Eyes mood={LOOKS[k]} /></>}
+            <span data-glide={l}>{l}</span>
+          </a>)}
         </nav>
       </div>
       <div className="tm-head">
