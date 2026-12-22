@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew, PALETTE, siteColor } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -169,6 +169,13 @@ test('hasNew looks at the top n only and ignores reordering', () => {
   assert.equal(hasNew([2, 1, 9], [1, 2, 3], 2), false);
   assert.equal(hasNew([9, 1, 2], [1, 2, 3], 2), true);
   assert.equal(hasNew([], [1], 2), false);
+});
+
+test('buildOf names the main files, in any order, and nothing else', () => {
+  const a = '<script type="module" src="/assets/index-Dw-5_p.js"></script><link href="/assets/index-Cr8.css">';
+  assert.equal(buildOf(a), '/assets/index-Cr8.css /assets/index-Dw-5_p.js');
+  assert.equal(buildOf('<link href="/assets/index-Cr8.css"><link href="/assets/About-x1.js">' + a), buildOf(a));
+  assert.equal(buildOf('<script src="/src/main.jsx"></script>'), '');
 });
 
 test('hitToPost maps Algolia front_page hit to story shape', () => {

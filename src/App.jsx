@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
+import { FEEDS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -32,6 +32,7 @@ const SWR_MAX = 600_000;
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
 const ROOMY = matchMedia('(min-width: 1360px)'); // app only: enough width for the feed plus a reading pane
 const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
+const BUILD = APP ? buildOf(document.head.innerHTML) : ''; // the version this window is running
 const readSwr = (k) => {
   try {
     const v = JSON.parse(sessionStorage.getItem('swr:' + k) || 'null');
@@ -326,6 +327,27 @@ export default function App() {
     addEventListener('focus', on); document.addEventListener('visibilitychange', on);
     return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
   }, []);
+  // App only: has a newer HNPeek gone live since this window loaded? Offers a reload, never reloads by itself.
+  const [update, setUpdate] = useState(false);
+  useEffect(() => {
+    if (!BUILD || update) return;
+    let last = Date.now();
+    const check = async () => {
+      if (document.hidden || Date.now() - last < STALE) return;
+      last = Date.now();
+      try {
+        const r = await fetch('/', { cache: 'no-store' });
+        const live = r.ok ? buildOf(await r.text()) : '';
+        if (!live || live === BUILD) return;
+        // Right after a deploy the new files can still be missing on some servers: offer it once they're really there.
+        const js = await fetch(live.split(' ').find((f) => f.endsWith('.js')), { method: 'HEAD', cache: 'no-store' });
+        if (/javascript/.test(js.headers.get('content-type'))) setUpdate(true); else last = 0;
+      } catch {} // offline: the next check will do
+    };
+    const t = setInterval(check, 60_000); // looks every minute, asks the server at most every 10
+    addEventListener('focus', check); document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(t); removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
+  }, [update]);
   const showFresh = () => { setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
@@ -426,6 +448,12 @@ export default function App() {
 
       <InstallBar />
       <InstallPill off={openId !== null} />
+      {update && (
+        <div className="getapp pull" role="status">
+          <span className="getapp-peek"><Logo /></span>
+          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
+        </div>
+      )}
       {fresh && onFeed && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}

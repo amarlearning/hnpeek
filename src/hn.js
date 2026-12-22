@@ -38,6 +38,9 @@ export const feedIds = cached((feed) => getJSON(`${FB}/${feed}.json`), 10, 45_00
 // Has the top of a feed changed since the reader loaded it? now and seen are id lists, n is how far down to look.
 export const hasNew = (now, seen, n) => now.slice(0, n).some((id) => !seen.includes(id));
 
+// Which build a page belongs to: its main script and stylesheet, whose names change with every code change.
+export const buildOf = (html) => [...new Set(html.match(/\/assets\/index-[\w-]+\.(?:js|css)/g))].sort().join(' ');
+
 // Single-request front page via Algolia: 30 stories in 1 HTTP round-trip instead of 1 + 15 Firebase calls.
 export const hitToPost = (h) => ({
   s: {
