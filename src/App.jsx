@@ -3,7 +3,7 @@ import { FEEDS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, B
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
-import InstallBar, { InstallPill } from './components/InstallBar.jsx';
+import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -33,7 +33,7 @@ const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (point
 const DESK = APP || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
 const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
-const BUILD = APP ? buildOf(document.head.innerHTML) : ''; // the version this window is running
+const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
 const readSwr = (k) => {
   try {
     const v = JSON.parse(sessionStorage.getItem('swr:' + k) || 'null');
@@ -338,7 +338,7 @@ export default function App() {
     addEventListener('focus', on); document.addEventListener('visibilitychange', on);
     return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
   }, []);
-  // App only: has a newer HNPeek gone live since this window loaded? Offers a reload, never reloads by itself.
+  // Installed apps, phones included: has a newer HNPeek gone live since this window loaded? Offers a reload, never reloads by itself.
   const [update, setUpdate] = useState(false);
   useEffect(() => {
     if (!BUILD || update) return;

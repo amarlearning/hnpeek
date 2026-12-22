@@ -10,7 +10,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = 
 addEventListener('appinstalled', () => { localStorage.install = 'done'; deferred = null; dispatchEvent(new Event('hnpeek-installable')); });
 if (!sessionStorage.counted) { sessionStorage.counted = '1'; localStorage.visits = String((+localStorage.visits || 0) + 1); }
 
-const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const computer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const iphone = () => /iP(hone|od|ad)/.test(navigator.userAgent);
 
