@@ -945,15 +945,22 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (display-mode: window-controls-overlay) and (max-width: 700px) { .mark span { display: none; } .tools { gap: 0; } }
 
 /* ---------- Computers (website and app), wide windows: the reading pane ----------
-   .pane exists only there (App.jsx). Opening a story slides the feed left, same width as before, and the thread gets the rest. */
-:root { --edge: max(16px, 50vw - (var(--col) + 896px) / 2); --pane-x: calc(var(--edge) + var(--col) + 16px); } /* outside the feed + gap (16) + pane (up to 880) */
-@media (min-width: 1360px) and (max-width: 1439px) { :root { --col: 720px; } } /* just enough room for the pane: a wider feed would squeeze it */
+   .pane exists only there (App.jsx). Opening a story slides the feed left and narrows it to 40%; the thread gets 60%. */
+:root:has(.pane) { --both: min(100vw - 32px, 1696px); --edge: calc(50vw - var(--both) / 2); --col: calc((var(--both) - 16px) * .4); --pane-x: calc(var(--edge) + var(--col) + 16px); }
 @media (hover: hover) and (pointer: fine) {
-  .feeds, .panel, .foot, .fresh { transition: translate .35s var(--ease); }
+  .feeds, .panel, .foot, .fresh { transition: translate .35s var(--ease), width .35s var(--ease); }
 }
 .crow, .post { cursor: pointer; } /* a click or tap anywhere on a story opens it (openRow in App.jsx) */
 :root:has(.pane) :is(.feeds, .panel:not(.pane), .foot, .fresh) { translate: calc(var(--edge) - 50vw + var(--col) / 2) 0; }
 :root:has(.pane) .bar { --col: 1696px; }
+/* the narrower feed: layout switch as icons, tighter pills and picks */
+:root:has(.pane) :is(.feeds, .feeds-row) { gap: 8px; }
+:root:has(.pane) .fp { padding: 0 11px; }
+:root:has(.pane) .seg button { gap: 0; font-size: 0; }
+:root:has(.pane) .pick { gap: 9px; height: 50px; padding: 0 10px; }
+:root:has(.pane) .pick .face { width: 30px; height: 30px; }
+:root:has(.pane) .pick :is(b, small) { white-space: nowrap; }
+:root:has(.pane) .pick:not([aria-pressed='true']) small, :root:has(.pane) .pick .ico { display: none; }
 .panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 0; border-bottom: 0; border-radius: 28px 28px 0 0; left: var(--pane-x); right: var(--edge); width: auto; margin: 0; overflow: hidden; display: flex; flex-direction: column; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
 .pane .disc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pane .disc-top { flex: none; background: var(--panel); }

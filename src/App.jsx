@@ -32,6 +32,26 @@ const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
 const DESK = APP || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
+// A story's place on screen (the first one in view if that one isn't), and keeping it there while the feed changes width.
+const holdRow = (i) => {
+  if (scrollY < 200) return null; // at the top the feed's own header stays put instead
+  const rows = [...document.querySelectorAll('main:not([hidden]):not(.pane) article')].map((el) => ({ el, top: el.getBoundingClientRect().top, end: el.getBoundingClientRect().bottom }));
+  const inView = (r) => r && r.end > 60 && r.top < innerHeight;
+  return inView(rows[i]) ? rows[i] : rows.find(inView) || null;
+};
+const keepRow = ({ el, top }) => {
+  const until = performance.now() + 450; // just past the .35s the feed takes (style.css)
+  let raf;
+  const stop = () => cancelAnimationFrame(raf);
+  const step = () => {
+    if (!el.offsetParent) return;
+    window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
+    if (performance.now() < until) raf = requestAnimationFrame(step);
+  };
+  step();
+  ['wheel', 'keydown'].forEach((t) => addEventListener(t, stop, { once: true, passive: true })); // the reader scrolls: let go
+  return stop;
+};
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
 const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
 const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
@@ -161,6 +181,7 @@ export default function App() {
   }, []);
   const split = DESK && roomy && typeof openId === 'number' && feed !== 'dissected' && !!history.state?.pane;
   const splitRef = useRef(false);
+  const resized = splitRef.current !== split; // the pane is opening or closing
   splitRef.current = split;
   const onFeed = openId === null || split; // the feed is on screen
   const [showTop, setShowTop] = useState(false);
@@ -264,6 +285,14 @@ export default function App() {
   const [help, setHelp] = useState(false);
   const paneAt = useRef(-1); // where j/k carry on from once the pane is closed: closing it leaves nothing highlighted
   if (split) paneAt.current = at;
+  // The feed is narrower beside the pane, so titles wrap differently: the story being opened or closed stays where it was on screen.
+  const held = useRef(null);
+  if (resized) held.current = holdRow(split ? at : paneAt.current);
+  useLayoutEffect(() => {
+    const h = held.current;
+    held.current = null;
+    return h ? keepRow(h) : undefined;
+  }, [split]);
   useEffect(() => { if (split) setSel(-1); }, [split]);
   useEffect(() => { setSel(-1); paneAt.current = -1; }, [feed]);
   const onKey = useRef();
@@ -463,8 +492,8 @@ export default function App() {
           <div className="feeds-row">
             <h1 className="feed-name">{found || feedName}</h1>
             <div className="seg" role="group" aria-label="Layout">
-              <button type="button" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
-              <button type="button" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
+              <button type="button" title="Cards" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
+              <button type="button" title="Compact" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
             {compact && feed !== 'saved' && <LayoutHint ready={posts.length > 0 && !isSearch(f)} onTry={() => setDensity(false)} />}
           </div>
