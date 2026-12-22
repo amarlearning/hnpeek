@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FEEDS, feedIds, fetchPosts, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
+import { FEEDS, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery } from './hn.js';
 import { Logo, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -17,6 +17,9 @@ const NotFound = lazy(() => import('./components/NotFound.jsx'));
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
 const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
+// The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
+const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
+const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
 const readSwr = (k) => {
   try {
     const v = JSON.parse(sessionStorage.getItem('swr:' + k) || 'null');
@@ -74,6 +77,21 @@ export default function App() {
     setThemePref(p);
   };
   const dark = document.documentElement.dataset.theme === 'dark';
+  // App only: the title bar takes the page color, so it follows the reader's choice and not just the system's.
+  useEffect(() => {
+    if (!APP) return;
+    const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+    document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = page; });
+  }, [dark]);
+  // App only: on System, follow the computer when it switches (the window can stay open for days).
+  const [, repaint] = useState(0);
+  useEffect(() => {
+    if (!APP || themePref !== 'system') return;
+    const m = matchMedia('(prefers-color-scheme: dark)');
+    const on = () => { setTheme('system'); repaint((n) => n + 1); };
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [themePref]);
   const [hidden, setHiddenS] = useState(() => readList('hidden'));
   const [saved, setSavedS] = useState(() => readList('saved')); // newest first
   const toggleSave = (id) => setSavedS((v) => {
@@ -95,6 +113,7 @@ export default function App() {
   const fKey = JSON.stringify(f);
   const qKey = JSON.stringify(q);
   const settling = fKey !== qKey;
+  const searching = isSearch(q);
   const searchRef = useRef(null);
   const [compact, setCompact] = useState(localStorage.density !== 'cards'); // Compact unless the reader picked Cards
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
@@ -231,8 +250,12 @@ export default function App() {
     }
   };
 
+  const [fresh, setFresh] = useState(false); // newer stories are waiting behind the New stories button
+  const checkedAt = useRef(0);
   useEffect(() => {
     const t = ++token.current;
+    setFresh(false);
+    checkedAt.current = Date.now();
     const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' ? readSwr(feed) : null;
     setIds([]); setPosts(swr || []); setShown(0); setError(false); setLoading(feed !== 'dissected' && !swr);
     if (feed === 'dissected') return;
@@ -246,6 +269,24 @@ export default function App() {
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
+
+  // App only: coming back to the window after a while: if the top of the feed changed, offer it rather than moving the list under the reader.
+  const onReturn = useRef();
+  onReturn.current = async () => {
+    if (document.hidden || fresh || loading || !ids.length || searching || feed === 'saved' || feed === 'dissected' || Date.now() - checkedAt.current < STALE) return;
+    const t = token.current;
+    checkedAt.current = Date.now();
+    const now = await feedIds(feed).catch(() => null);
+    if (t !== token.current) return;
+    if (now) setFresh(hasNew(now, ids, FIRST)); else checkedAt.current = 0; // no answer: try again next time
+  };
+  useEffect(() => {
+    if (!APP) return;
+    const on = () => onReturn.current();
+    addEventListener('focus', on); document.addEventListener('visibilitychange', on);
+    return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
+  }, []);
+  const showFresh = () => { setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
   const tryAgain = () => {
@@ -284,7 +325,6 @@ export default function App() {
   useEffect(() => { if (selId) prefetch(selId, false); }, [selId]);
 
   const stories = posts.map((p) => p.s);
-  const searching = isSearch(q);
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
@@ -345,6 +385,9 @@ export default function App() {
       </nav>
 
       <InstallBar />
+      {fresh && openId === null && (
+        <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
+      )}
       <main className="panel" aria-live="polite" hidden={openId !== null}>
         {feed === 'dissected' && (
           <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>

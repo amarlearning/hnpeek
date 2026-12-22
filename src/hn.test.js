@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, BLANK, ago, cached, item, tree, feedIds, hitToPost, hasNew } from './hn.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -150,6 +150,12 @@ test('item and tree cache responses with 60s and 45s TTLs', async () => {
     globalThis.fetch = origFetch;
     Date.now = origNow;
   }
+});
+
+test('hasNew looks at the top n only and ignores reordering', () => {
+  assert.equal(hasNew([2, 1, 9], [1, 2, 3], 2), false);
+  assert.equal(hasNew([9, 1, 2], [1, 2, 3], 2), true);
+  assert.equal(hasNew([], [1], 2), false);
 });
 
 test('hitToPost maps Algolia front_page hit to story shape', () => {

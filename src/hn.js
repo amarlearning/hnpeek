@@ -32,6 +32,9 @@ export const item = cached((id) => getJSON(`${FB}/item/${id}.json`), 500, 60_000
 export const tree = cached((id) => getJSON(`${AL}/items/${id}`), 50, 45_000);
 export const feedIds = cached((feed) => getJSON(`${FB}/${feed}.json`), 10, 45_000);
 
+// Has the top of a feed changed since the reader loaded it? now and seen are id lists, n is how far down to look.
+export const hasNew = (now, seen, n) => now.slice(0, n).some((id) => !seen.includes(id));
+
 // Single-request front page via Algolia: 30 stories in 1 HTTP round-trip instead of 1 + 15 Firebase calls.
 export const hitToPost = (h) => ({
   s: {
