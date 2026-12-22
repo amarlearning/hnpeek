@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ago, when, cleanTitle, siteColor, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
+import { ago, color, when, cleanTitle, siteColor, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
@@ -107,7 +107,8 @@ export function CompactPost({ s, m, onOpen, onHide, onPrefetch, sel }) {
 // A story or comment's age; hover shows the exact date and time at once (data-tip, not the slow title).
 export const Ago = ({ t, className }) => <time className={className} dateTime={new Date(t * 1000).toISOString()} data-tip={when(t)} aria-label={when(t)}>{ago(t)}</time>;
 
-// Card: avatar on the left; title, byline, cover and counts; top comments in their own grey box.
+// Card: avatar on the left; title, byline, cover, top comments and counts. The comments are speech bubbles popping
+// out of the cover (the first two), or on phones a strip of cards to swipe (up to four, under the counts).
 // Everything here is one click: title, comments and comment text open the thread; the cover opens the link.
 export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
   const n = s.descendants ?? 0;
@@ -132,14 +133,40 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
   }, [s.id, hasComments]);
   const url = httpUrl(s.url);
   const dom = url && domainOf(url);
+  const talk = hasComments && (!top || top.length > 0);
   return (
-    <article ref={cardRef} className={sel ? 'post row sel' : 'post row'} onClickCapture={readOnLink(url, m.onRead)}
+    <article ref={cardRef} className={`post row${talk ? ' talk' : ''}${sel ? ' sel' : ''}`} onClickCapture={readOnLink(url, m.onRead)}
       onMouseEnter={() => onPrefetch?.(s.id, false)} onFocus={() => onPrefetch?.(s.id, false)} onPointerDown={() => onPrefetch?.(s.id, true)}>
       <div className="rail"><SourceMark dom={dom} by={s.by} /></div>
-      <div>
+      <div className="post-main">
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <Byline s={s} />
         <Cover s={s} url={url} onOpen={onOpen} />
+        {talk && top === null && (
+          <div className="tops tops-skel" aria-hidden="true">
+            {Array.from({ length: Math.min(2, n) }, (_, i) => (
+              <div className="tc" key={i}><span className="av" /><div className="tc-bub"><i /><i /></div></div>
+            ))}
+          </div>
+        )}
+        {top && top.length > 0 && (
+          <div className="tops">
+            {top.map((c) => (
+              <div className="tc" key={c.id} style={{ '--c': color(c.by) }}>
+                <Avatar name={c.by} />
+                <div className="tc-bub">
+                  <div className="who sm">
+                    <a href={userUrl(c.by)} target="_blank" rel="noopener">{c.by}</a>
+                    {c.by === s.by && <span className="badge">Author</span>}
+                    <Ago t={c.time} className="t" />
+                  </div>
+                  <p className="tc-text" onClick={onOpen}>{plain(c.text)}</p>
+                </div>
+              </div>
+            ))}
+            <a href={`/item/${s.id}`} className="tops-more" onClick={navClick(onOpen)}>{n > 2 ? <>View all <b>{n}</b> comments</> : 'View thread'}</a>
+          </div>
+        )}
         <div className="actions">
           <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s.score ?? 0}</span></span>
           {s.type !== 'job' && (
@@ -150,31 +177,6 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
           <Save m={m} className={url ? 'act save' : 'act save hide'} />
         </div>
 
-        {top === null && hasComments && (
-          <div className="tops tops-skel" aria-hidden="true">
-            {Array.from({ length: Math.min(2, n) }, (_, i) => (
-              <div className="tc" key={i}><span className="tc-av" /><div><i /><i /></div></div>
-            ))}
-          </div>
-        )}
-        {top && top.length > 0 && (
-        <div className="tops">
-        {top.map((c) => (
-          <div className="tc" key={c.id}>
-            <Avatar name={c.by} small />
-            <div>
-              <div className="who sm">
-                <a href={userUrl(c.by)} target="_blank" rel="noopener">{c.by}</a>
-                {c.by === s.by && <span className="badge">Author</span>}
-                <Ago t={c.time} className="t" />
-              </div>
-              <p className="tc-text" onClick={onOpen}>{plain(c.text)}</p>
-            </div>
-          </div>
-        ))}
-        <a href={`/item/${s.id}`} className="tops-more" onClick={navClick(onOpen)}>{n > top.length ? `View all ${n} comments` : 'View thread'}</a>
-        </div>
-        )}
       </div>
     </article>
   );

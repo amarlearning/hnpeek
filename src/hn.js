@@ -149,7 +149,7 @@ export const topComments = async (s) => {
   try {
     const kids = s.kids || (await item(s.id))?.kids || [];
     const cs = await Promise.all(kids.slice(0, 4).map(item));
-    return cs.filter((c) => c && !c.deleted && !c.dead && c.text).slice(0, 2);
+    return cs.filter((c) => c && !c.deleted && !c.dead && c.text);
   } catch { return []; }
 };
 
