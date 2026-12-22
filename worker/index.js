@@ -139,16 +139,17 @@ const PAGE_META = {
   },
 };
 
-export const pageMeta = (pathname, data) => {
+export const pageMeta = (pathname, data, hasOgImage = false) => {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (PAGE_META[clean]) return { ...PAGE_META[clean], url: `${ORIGIN}${clean}` };
   const dm = clean.match(/^\/dissected\/(\d+)$/);
   if (dm) {
     const url = `${ORIGIN}/dissected/${dm[1]}`;
-    if (!data?.title) return { title: 'Dissected · HNPeek', url };
+    const image = hasOgImage ? `${ORIGIN}/og/dissected/${dm[1]}.png` : undefined;
+    if (!data?.title) return { title: 'Dissected · HNPeek', url, ...(image && { image }) };
     const first = Array.isArray(data.slides) ? data.slides[0]?.body : '';
     const desc = first ? first.replace(/\s+/g, ' ').trim() : 'AI map of the Hacker News discussion — main arguments, disagreements, and word-for-word receipts on HNPeek.';
-    return { title: `Dissected: ${data.title} · HNPeek`, description: desc, url };
+    return { title: `Dissected: ${data.title} · HNPeek`, description: desc, url, ...(image && { image }) };
   }
   const m = clean.match(/^\/item\/(\d+)$/);
   if (!m) return null;
@@ -163,13 +164,14 @@ export const pageMeta = (pathname, data) => {
   };
 };
 
-// Injects per-route <title>, description, Open Graph and canonical tags into index.html for shared links and crawlers.
+// Injects per-route <title>, description, Open Graph, Twitter and canonical tags into index.html for shared links and crawlers.
 const renderMeta = async (req, env, url) => {
   const asset = await env.ASSETS.fetch(new Request(new URL('/', req.url), req));
   if (!asset.ok || !(asset.headers.get('content-type') || '').includes('text/html')) return asset;
   const itemMatch = url.pathname.match(/^\/item\/(\d+)\/?$/);
   const dxMatch = url.pathname.match(/^\/dissected\/(\d+)\/?$/);
   let data = null;
+  let hasOgImage = false;
   if (itemMatch) {
     try {
       const r = await fetch(`${FB}/item/${itemMatch[1]}.json`, {
@@ -179,14 +181,17 @@ const renderMeta = async (req, env, url) => {
       if (r.ok) data = await r.json();
     } catch {}
   } else if (dxMatch && env.DB) {
+    const id = Number(dxMatch[1]);
     try {
-      const row = await env.DB.prepare(
-        `SELECT id, title, slides FROM dissected WHERE id = ? AND slides != '[]' LIMIT 1`,
-      ).bind(Number(dxMatch[1])).first();
+      const [row, ogRes] = await Promise.all([
+        env.DB.prepare(`SELECT id, title, slides FROM dissected WHERE id = ? AND slides != '[]' LIMIT 1`).bind(id).first(),
+        env.ASSETS.fetch(new Request(new URL(`/og/dissected/${id}.png`, req.url), { method: 'HEAD' })).catch(() => null),
+      ]);
       if (row) data = { ...row, slides: JSON.parse(row.slides) };
+      hasOgImage = Boolean(ogRes?.ok && (ogRes.headers.get('content-type') || '').includes('image/'));
     } catch {}
   }
-  const meta = pageMeta(url.pathname, data);
+  const meta = pageMeta(url.pathname, data, hasOgImage);
   if (!meta) return asset;
   return new HTMLRewriter()
     .on('title', { element(el) { if (meta.title) el.setInnerContent(meta.title); } })
@@ -194,6 +199,10 @@ const renderMeta = async (req, env, url) => {
     .on('meta[property="og:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
     .on('meta[property="og:description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
     .on('meta[property="og:url"]', { element(el) { if (meta.url) el.setAttribute('content', meta.url); } })
+    .on('meta[property="og:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
+    .on('meta[name="twitter:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
+    .on('meta[name="twitter:description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
+    .on('meta[name="twitter:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
     .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.url); } })
     .transform(asset);
 };
