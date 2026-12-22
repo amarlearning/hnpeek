@@ -130,7 +130,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
   useEffect(() => {
     if (!known || !known.kids) item(id).then((s) => (s && !s.deleted && !s.dead ? setStory(s) : !known && setStory(null)), () => {});
   }, [id]);
-  useEffect(() => { ((pane && root.current?.closest('.pane')) || window).scrollTo(0, 0); }, [id, pane]);
+  useEffect(() => { ((pane && root.current?.querySelector('.disc-body')) || window).scrollTo(0, 0); }, [id, pane]);
 
   // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
   useEffect(() => {
@@ -183,7 +183,8 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
           </a>
         )}
       </div>
-      {story === null ? (
+      <div className="disc-body">
+        {story === null ? (
         <State title="This story isn’t here">
           <span>It was deleted, flagged, or never existed.</span>
           <button type="button" className="btn" onClick={onBack}>Go back</button>
@@ -235,6 +236,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
           </div>
         </>
       )}
+      </div>
     </section>
   );
 }

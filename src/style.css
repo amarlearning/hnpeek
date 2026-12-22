@@ -794,10 +794,12 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .crow, .post { cursor: pointer; } /* a click or tap anywhere on a story opens it (openRow in App.jsx) */
 :root:has(.pane) :is(.feeds, .panel:not(.pane), .foot, .fresh) { translate: calc(-1 * min(50vw - 376px, 448px)) 0; }
 :root:has(.pane) .bar { --col: 1616px; }
-.panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 0; border-bottom: 0; border-radius: 28px 28px 0 0; left: calc(var(--edge) + 736px); right: var(--edge); width: auto; margin: 0; overflow: hidden auto; overscroll-behavior: contain; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
-.pane .disc-top { position: sticky; top: 0; z-index: 3; background: var(--panel); }
-.pane .sorts { top: 52px; }
-.pane .thread, .pane .c { scroll-margin-top: 124px; }
+.panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 0; border-bottom: 0; border-radius: 28px 28px 0 0; left: calc(var(--edge) + 736px); right: var(--edge); width: auto; margin: 0; overflow: hidden; display: flex; flex-direction: column; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
+.pane .disc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pane .disc-top { flex: none; background: var(--panel); }
+.pane .disc-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.pane .sorts { top: 0; }
+.pane .thread, .pane .c { scroll-margin-top: 72px; }
 @keyframes pane-in { from { opacity: 0; translate: 32px 0; } }
 
 /* ---------- Installed desktop app: "git pull?", a newer version is live ----------
