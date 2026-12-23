@@ -1,4 +1,6 @@
 // HN data access and pure helpers. Firebase for lists and items, Algolia for full trees.
+import { FIRST_ID, MIN_COMMENTS } from './dissected.js';
+
 export const FB = 'https://hacker-news.firebaseio.com/v0';
 export const AL = 'https://hn.algolia.com/api/v1';
 
@@ -303,4 +305,23 @@ export const searchIds = async (f, feed) => {
   const hits = pages.flatMap((r) => r.hits || []);
   if (sites.length > 1) hits.sort((a, b) => (f.sort === 'new' ? b.objectID - a.objectID : b.points - a.points)); // two lists become one; ids grow with time
   return rankHits(hits, f);
+};
+
+// Where a thread leads next. Does it have a teardown with its main arguments? Only asks the server for threads that could.
+const teardown = cached((id) => getJSON(`/api/dissected/${id}`), 50, 300_000);
+export const hasArguments = async (s) => {
+  if (s.id < FIRST_ID || (s.descendants ?? 0) < MIN_COMMENTS) return false;
+  try { return (await teardown(s.id)).item.slides.some((x) => x.kind === 'Main arguments'); } catch { return false; }
+};
+// The week's biggest argument the reader hasn't opened yet (the Big arguments pick, most comments first). null if none.
+const argumentIds = cached(() => searchIds(withPick('arguments'), 'topstories'), 1, 600_000);
+export const nextArgument = async (id, read, hidden) => {
+  try {
+    for (const x of await argumentIds('week')) {
+      if (x === id || read.has(x)) continue;
+      const s = await item(x);
+      if (s && !s.deleted && !s.dead && !hidden.includes(domainOf(s.url || ''))) return s;
+    }
+  } catch {}
+  return null;
 };

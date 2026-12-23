@@ -288,7 +288,7 @@ export default function App() {
   const at = split ? visible.findIndex(({ s }) => s.id === openId) : sel; // with the pane open, the selection is the open story
   const [help, setHelp] = useState(false);
   const paneAt = useRef(-1); // where j/k carry on from once the pane is closed: closing it leaves nothing highlighted
-  if (split) paneAt.current = at;
+  if (split && at >= 0) paneAt.current = at; // -1: the pane moved on to a thread that isn't in the feed
   // The feed is narrower beside the pane, so titles wrap differently: the story being opened or closed stays where it was on screen.
   const held = useRef(null);
   if (resized) held.current = holdRow(split ? at : paneAt.current);
@@ -594,7 +594,7 @@ export default function App() {
         <main className="panel">
           <ErrorBoundary resetKey={openId} onReset={() => pickFeed('dissected')}>
             <Suspense fallback={<Skel kind="card" />}>
-              <DissectedItem id={Number(openId.slice(10))} onOpen={openThread} onBack={() => pickFeed('dissected')} />
+              <DissectedItem id={Number(openId.slice(10))} onOpen={openThread} onBack={() => (history.state?.inApp ? closeThread() : pickFeed('dissected'))} />
             </Suspense>
           </ErrorBoundary>
         </main>
@@ -614,7 +614,8 @@ export default function App() {
         <main className={split ? 'panel pane' : 'panel wide'} role={split ? 'complementary' : undefined} aria-label={split ? 'Reading pane' : undefined}>
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Discussion key={openId} id={openId} pane={split} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread} />
+              <Discussion key={openId} id={openId} pane={split} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread}
+                onBrief={() => openPage(`/dissected/${openId}#main`, `dissected:${openId}`)} onOpen={openThread} read={read} hidden={hidden} />
             </Suspense>
           </ErrorBoundary>
         </main>

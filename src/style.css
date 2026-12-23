@@ -715,6 +715,11 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .op .body-text { margin-top: 10px; color: var(--ink-2); overflow-wrap: anywhere; }
 .op .body-text p { margin-top: 8px; }
 .op .body-text a { color: var(--orange-ink); }
+.brief { display: flex; flex: none; align-items: center; gap: 7px; height: 34px; margin: 1px 0 0 6px; padding: 0 9px 0 6px; border: 1px solid var(--line); border-radius: 17px; color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: border-color .15s, background .15s; }
+.brief:hover { border-color: var(--orange); background: var(--tint); }
+.brief svg { flex: none; width: 22px; height: 22px; }
+/* Phones: no room beside the counts, so it gets the next line, edge to edge. */
+@media (max-width: 480px) { .op .actions { flex-wrap: wrap; } .brief { order: 1; flex: 1 1 100%; justify-content: center; height: 44px; margin: 4px 0 4px 8px; border-radius: 22px; font-size: 14.5px; } }
 .sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 20px; border-bottom: 1px solid var(--line); position: sticky; top: var(--bar); background: var(--panel); z-index: 2; }
 .sorts .seg { isolation: isolate; grid-template-columns: repeat(3, auto); }
 .sorts .seg::before { content: none; } /* the words differ in width, so the white button is a real element that glides (pickSort) */
@@ -727,6 +732,14 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (max-width: 350px) { .sorts .seg button { padding: 0 5px; } }
 .loading { padding: 20px; color: var(--mute); font-size: 14px; }
 .threads .loading { padding: 12px 4px 0; }
+.upnext { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 16px 20px; border: 1px solid var(--thread-border); border-radius: 18px; background: var(--thread-card); text-decoration: none; transition: border-color .15s; }
+.upnext:hover { border-color: var(--orange); }
+.upnext .face { flex: none; width: 38px; height: 38px; transition: transform .3s var(--ease); }
+.upnext:hover .face { transform: rotate(-6deg) scale(1.08); }
+.upnext span { flex: 1; min-width: 0; }
+.upnext small { display: block; font-size: 12.5px; color: var(--mute); }
+.upnext b { display: block; margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.upnext i { flex: none; font-style: normal; color: var(--orange-ink); }
 .loading a { color: var(--orange-ink); }
 
 /* Top-level comment cards (Option C: Top-Level First) + expandable nested replies */

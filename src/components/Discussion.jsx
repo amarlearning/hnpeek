@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { clean, item, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, EASE, State, Skel } from './ui.jsx';
+import { clean, hasArguments, item, nextArgument, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
+import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, EASE, AiBadge, Logo, Face, State, Skel } from './ui.jsx';
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
@@ -14,6 +14,8 @@ const hasComment = (n, targetId) => {
   return (n.children || []).some((c) => hasComment(c, targetId));
 };
 
+// A link that opens inside HNPeek; Cmd, Ctrl and Shift clicks keep opening tabs and windows.
+const here = (go) => (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(); };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scroller = (el) => el.closest('.pane .disc-body') || window;
 const barEnd = () => document.querySelector('.sorts')?.getBoundingClientRect().bottom ?? 60; // the sticky bar the comments scroll under
@@ -156,7 +158,8 @@ const ThreadCard = ({ n, op, open, onToggle }) => {
 
 // The discussion page at /item/<id>: the post, then top-level comment cards with expandable replies.
 // pane: shown beside the feed in the desktop app, where the pane scrolls instead of the window.
-export default function Discussion({ id, known, saved = false, onSave, onBack, pane = false }) {
+// onBrief opens the thread's teardown, onOpen another thread; read and hidden keep the next one new to the reader.
+export default function Discussion({ id, known, saved = false, onSave, onBack, onBrief, onOpen, read, hidden, pane = false }) {
   const [story, setStory] = useState(known); // undefined: loading, null: missing
   const [t, setT] = useState(null); // comment tree. null: loading, false: failed
   const [slow, setSlow] = useState(false);
@@ -164,6 +167,8 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
   const [sort, setSort] = useState('top');
   const [openMap, setOpenMap] = useState({}); // top-level comment id -> boolean
   const [expandAll, setExpandAll] = useState(false);
+  const [brief, setBrief] = useState(false); // it has a teardown
+  const [next, setNext] = useState(null); // the story offered after the last comment
   const root = useRef(null);
   const onHN = `https://news.ycombinator.com/item?id=${id}`;
 
@@ -181,6 +186,17 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
     tree(id).then((r) => live && setT(r), () => live && setT(false));
     return () => { live = false; clearTimeout(s1); clearTimeout(s2); };
   }, [id, attempt]);
+
+  useEffect(() => {
+    let live = true;
+    if (story) hasArguments(story).then((v) => live && setBrief(v));
+    return () => { live = false; };
+  }, [story?.id]);
+  useEffect(() => {
+    let live = true;
+    if (t) nextArgument(id, read, hidden).then((s) => live && setNext(s));
+    return () => { live = false; };
+  }, [t]);
 
   useEffect(() => {
     if (story?.title) document.title = `${story.title} · HNPeek`;
@@ -254,6 +270,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
                 <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
                 <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
                 <Share id={story.id} title={story.title} />
+                {brief && <a className="brief" href={`/dissected/${id}#main`} onClick={here(onBrief)}><Logo />Main arguments<AiBadge /></a>}
                 {onSave && <Save m={{ saved, onSave }} className="act save hide" />}
               </div>
             </div>
@@ -289,6 +306,13 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, p
             {t && (kids.length
               ? kids.map((n) => <ThreadCard key={n.id} n={n} op={story?.by} open={isOpen(n.id)} onToggle={() => toggleOne(n.id)} />)
               : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
+            {t && next && (
+              <a className="upnext" href={`/item/${next.id}`} onClick={here(() => onOpen(next.id))}>
+                <Face mood="mad" />
+                <span><small>Next big argument · {next.descendants} comments</small><b>{next.title}</b></span>
+                <i aria-hidden="true">→</i>
+              </a>
+            )}
           </div>
         </>
       )}

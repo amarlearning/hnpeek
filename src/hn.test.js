@@ -1,7 +1,8 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor, hasArguments, nextArgument } from './hn.js';
+import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
   assert.deepEqual(splitName('Supergif – Rethinking GIF compression'), ['Supergif', 'Rethinking GIF compression']);
@@ -242,4 +243,30 @@ test('hitToPost maps Algolia front_page hit to story shape', () => {
     text: '',
     type: 'story',
   });
+});
+
+test('where a thread leads next', async () => {
+  const real = globalThis.fetch;
+  const asked = [];
+  const stories = { 11: { id: 11, url: 'https://hidden.com/a' }, 12: { id: 12, dead: true }, 13: { id: 13, url: 'https://ok.com' } };
+  const hit = (id, n) => ({ objectID: String(id), title: 'x', url: '', points: 1, num_comments: n });
+  globalThis.fetch = async (u) => {
+    asked.push(u);
+    const body = u.includes('/api/dissected/') ? { item: { slides: [{ kind: u.endsWith('1') ? 'Main arguments' : 'Open questions' }] } }
+      : u.includes('/item/') ? stories[u.match(/(\d+)\.json/)[1]]
+      : { hits: [hit(13, 200), hit(9, 900), hit(10, 800), hit(11, 700), hit(12, 600)] };
+    return { ok: true, json: async () => body };
+  };
+  try {
+    // 9 is the open thread, 10 was read, 11 is from a hidden site, 12 is dead.
+    assert.equal((await nextArgument(9, new Set([10]), ['hidden.com'])).id, 13);
+    assert.equal(await nextArgument(9, new Set([10, 13]), ['hidden.com']), null);
+    const big = FIRST_ID - (FIRST_ID % 10) + 11; // ends in 1
+    assert.equal(await hasArguments({ id: big, descendants: 100 }), true);
+    assert.equal(await hasArguments({ id: big + 1, descendants: 100 }), false); // a teardown without main arguments
+    asked.length = 0;
+    assert.equal(await hasArguments({ id: big, descendants: 99 }), false);
+    assert.equal(await hasArguments({ id: FIRST_ID - 1, descendants: 900 }), false);
+    assert.deepEqual(asked, []); // threads that can't have one never reach the server
+  } finally { globalThis.fetch = real; }
 });
