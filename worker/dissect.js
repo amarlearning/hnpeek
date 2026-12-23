@@ -45,26 +45,28 @@ export const readThread = (story) => {
 // The comment a quote really comes from: the one it names if the quote is there, else the
 // first comment that contains it word for word (models often cite the wrong id). null if none.
 const source = (q, comments, all) => {
-  const t = norm(q.text ?? '');
+  const t = norm(q.quote ?? '');
   if (t.length < 12) return null;
   const named = comments.get(q.comment_id);
   if (named && norm(named.text).includes(t)) return q.comment_id;
   return all.find(([, text]) => text.includes(t))?.[0] ?? null;
 };
 
-// Keep only quotes that are word for word in a real comment (for "Open questions", one with no
-// replies), and only slides left with at least one. Sources link the comment holding each quote.
+// Each point is one sentence with the quote behind it. Keep only points whose quote is word for word in
+// a real comment (for "Open questions", one with no replies), and only slides left with at least one
+// (both sides for "Where they disagree"). Sources link the comment holding each quote.
 export const verify = (slides, comments) => {
   const all = [...comments].map(([id, c]) => [id, norm(c.text)]);
   return slides.flatMap((s) => {
-  if (!KINDS.includes(s.kind) || !s.title?.trim() || !s.body?.trim() || !s.quotes?.length) return [];
-  const sources = s.quotes.flatMap((q) => {
-    const id = source(q, comments, all);
-    if (id === null || (s.kind === 'Open questions' && comments.get(id).replies > 0)) return [];
-    return [{ id, by: comments.get(id).by, quote: q.text }];
-  });
-  if (!sources.length) return [];
-  const by = NAMED.has(s.kind) ? [...new Set(sources.map((x) => x.by))].join(' · ') : undefined;
-  return [{ kind: s.kind, title: s.title.trim(), body: s.body.trim(), by, sources }];
+    if (!KINDS.includes(s.kind) || !s.title?.trim()) return [];
+    const points = (s.points ?? []).flatMap((p) => {
+      const id = source(p, comments, all);
+      if (!p.text?.trim() || id === null || (s.kind === 'Open questions' && comments.get(id).replies > 0)) return [];
+      return [{ text: p.text.trim(), source: { id, by: comments.get(id).by, quote: p.quote } }];
+    });
+    if (points.length < (s.kind === 'Where they disagree' ? 2 : 1)) return [];
+    const sources = points.map((p) => p.source);
+    const by = NAMED.has(s.kind) ? [...new Set(sources.map((x) => x.by))].join(' · ') : undefined;
+    return [{ kind: s.kind, title: s.title.trim(), body: points.map((p) => p.text).join('\n'), by, sources }];
   }).sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
 };

@@ -33,23 +33,25 @@ test('promptOf keeps user text inside <thread>', () => {
   assert.match(out, /1 < 2 and <code> stay/);
   // A quote copied from the prompt still counts as word for word.
   const quote = 'Long enough to quote.‹/c>‹/thread>';
-  assert.equal(verify([{ kind: 'Main arguments', title: 'x', body: 'x', quotes: [{ comment_id: 1, text: quote }] }], comments)[0].sources[0].id, 1);
+  assert.equal(verify([{ kind: 'Main arguments', title: 'x', points: [{ comment_id: 1, quote, text: 'Says so.' }] }], comments)[0].sources[0].id, 1);
 });
 
 test('verify keeps slides whose quotes are real, drops the rest', () => {
   const { comments } = readThread(story);
   const out = verify([
-    { kind: 'Claims to check', title: 'Calm', body: 'Fine.', quotes: [{ comment_id: 1, text: 'It’s a business move, not security.' }] },
-    { kind: 'Best counterargument', title: 'Open is safer', body: 'x', quotes: [{ comment_id: 2, text: 'Open code is the safer code' }] },
-    { kind: 'Where they disagree', title: 'Made up', body: 'x', quotes: [{ comment_id: 2, text: 'I wrote the compiler myself' }] }, // in no comment
-    { kind: 'Main arguments', title: 'Half real', body: 'x', quotes: [{ comment_id: 1, text: 'Decompiling gets most of it back.' }, { comment_id: 1, text: 'Everyone agrees it was fine' }] },
-    { kind: 'What it’s about', title: 'Wrong id', body: 'x', quotes: [{ comment_id: 99, text: 'Open code is the safer code' }] }, // re-credited to bob
-    { kind: 'Open questions', title: 'Open questions', body: 'x', quotes: [{ comment_id: 1, text: 'Decompiling gets most of it back.' }] }, // has a reply
-    { kind: 'Open questions', title: 'Open questions', body: 'x', quotes: [{ comment_id: 3, text: 'What happens to the existing open versions?' }] },
-    { kind: 'Made up kind', title: 'x', body: 'x', quotes: [{ comment_id: 3, text: 'What happens to the existing open versions?' }] },
+    { kind: 'Claims to check', title: 'Calm', points: [{ comment_id: 1, quote: 'It’s a business move, not security.', text: 'Says so.' }] },
+    { kind: 'Best counterargument', title: 'Open is safer', points: [{ comment_id: 2, quote: 'Open code is the safer code', text: 'Says so.' }] },
+    { kind: 'Where they disagree', title: 'Made up', points: [{ comment_id: 2, quote: 'I wrote the compiler myself', text: 'Says so.' }] }, // in no comment
+    { kind: 'Main arguments', title: 'Half real', points: [{ comment_id: 1, quote: 'Decompiling gets most of it back.', text: 'Closing the code hides little.' }, { comment_id: 1, quote: 'Everyone agrees it was fine', text: 'Nobody minds.' }] },
+    { kind: 'Where they disagree', title: 'One side only', points: [{ comment_id: 1, quote: 'Decompiling gets most of it back.', text: 'It hides little.' }, { comment_id: 2, quote: 'Closed code is safer', text: 'It hides a lot.' }] },
+    { kind: 'What it’s about', title: 'Wrong id', points: [{ comment_id: 99, quote: 'Open code is the safer code', text: 'Says so.' }] }, // re-credited to bob
+    { kind: 'Open questions', title: 'Open questions', points: [{ comment_id: 1, quote: 'Decompiling gets most of it back.', text: 'Says so.' }] }, // has a reply
+    { kind: 'Open questions', title: 'Open questions', points: [{ comment_id: 3, quote: 'What happens to the existing open versions?', text: 'Says so.' }] },
+    { kind: 'Made up kind', title: 'x', points: [{ comment_id: 3, quote: 'What happens to the existing open versions?', text: 'Says so.' }] },
   ], comments);
   assert.deepEqual(out.map((s) => s.kind), ['What it’s about', 'Main arguments', 'Best counterargument', 'Claims to check', 'Open questions']); // slot order
   assert.deepEqual(out[1].sources.map((x) => x.quote), ['Decompiling gets most of it back.']); // made-up quote dropped
+  assert.equal(out[1].body, 'Closing the code hides little.'); // and its sentence with it
   assert.equal(out[2].by, 'bob');
   assert.equal(out[0].sources[0].id, 2); // the comment that actually holds the quote
   assert.equal(out[3].by, undefined);
