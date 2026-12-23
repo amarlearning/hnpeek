@@ -96,7 +96,7 @@ export const renderOgSvg = (d) => {
 const fetchAll = async () => {
   const all = [];
   let cursor = null;
-  for (let page = 0; page < 10; page++) {
+  for (let page = 0; page < 20; page++) {
     const u = cursor ? `${API}?before=${cursor}` : API;
     const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${u}`);

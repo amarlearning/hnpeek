@@ -37,8 +37,6 @@ const TeardownCard = ({ d, s, onOpen }) => (
   </article>
 );
 
-const AHEAD = 3, AUTO_MAX = 20; // auto-load up to 20 teardowns on scroll, then show a Load more button so the footer is reachable
-
 // Single-teardown permalink view at /dissected/<id>.
 export function DissectedItem({ id, onOpen, onBack }) {
   const [d, setD] = useState(null);
@@ -100,10 +98,9 @@ export function DissectedItem({ id, onOpen, onBack }) {
 
 export default function Dissected({ onOpen }) {
   const [list, setList] = useState([]);
-  const [next, setNext] = useState(null); // created_at cursor for infinite scroll
+  const [next, setNext] = useState(null); // created_at cursor for Load more
   const [state, setState] = useState('loading'); // loading | ready | error
   const [stats, setStats] = useState({}); // live points/comments per thread id
-  const wrap = useRef(null);
   const busy = useRef(false);
 
   const load = (before) => {
@@ -120,22 +117,8 @@ export default function Dissected({ onOpen }) {
   };
   useEffect(() => load(), []);
 
-  useEffect(() => {
-    if (state !== 'ready' || !next || list.length >= AUTO_MAX || !wrap.current || typeof IntersectionObserver === 'undefined') return;
-    const cards = wrap.current.querySelectorAll('article.dpost');
-    const el = cards[Math.max(0, cards.length - AHEAD)];
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      load(next);
-    }, { rootMargin: '0px 0px 400px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [list.length, next, state]);
-
   return (
-    <div ref={wrap}>
+    <div>
       <div className="dx-intro">
         <h1>Understand the big threads <AiBadge /></h1>
         <p>HN’s biggest discussions as maps. Every dot is a comment, and the big arguments have names. Open one to read what people said, then jump into the thread.</p>
@@ -160,7 +143,7 @@ export default function Dissected({ onOpen }) {
           <span>HNPeek maps new big threads from HN’s best list. Check back soon.</span>
         </State>
       )}
-      {state === 'ready' && next && list.length >= AUTO_MAX && (
+      {state === 'ready' && next && (
         <div className="more"><button type="button" className="btn" onClick={() => load(next)}>Load more teardowns</button></div>
       )}
     </div>

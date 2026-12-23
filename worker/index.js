@@ -3,7 +3,7 @@ import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
 import { checkPicks, mapOf, promptOf, readThread } from './dissect.js';
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'; // Workers AI: ~1,050 neurons per big thread, ~9 a day inside the free 10k
-const PAGE = 10;
+const PAGE = 5; // gen-og.mjs reads at most 20 pages
 const FB = 'https://hacker-news.firebaseio.com/v0';
 const getJSON = async (url) => {
   const r = await fetch(url);
