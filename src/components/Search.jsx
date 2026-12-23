@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BLANK, GEM_MAX, PERIODS, PICKS, SEARCH_SORTS, STEPS, change, isSearch, siteColor, siteOf, withPick } from '../hn.js';
+import { BLANK, GEM_MAX, PERIODS, PICKS, SEARCH_SORTS, STEPS, change, isSearch, siteColor, siteOf, sortOf, withPick, worded } from '../hn.js';
 import { Icon, Face, SEARCH, FILTER, CLOSE } from './ui.jsx';
 
 const CLOCK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2';
@@ -27,9 +27,9 @@ const FILTERS = [
   { key: 'site', name: 'Site', icon: GLOBE, off: { site: '' }, value: (f) => f.site.trim() },
 ];
 // Without words, Algolia's own order is by points, so 'best' and 'top' are one choice.
-const worded = (f) => Boolean(f.q.trim() || f.site.trim());
 const sortName = (f, k) => ({ new: 'Newest', top: 'Most points', discussed: 'Most comments' }[k] || (worded(f) ? 'Best match' : isSearch(f) ? 'Most points' : 'HN order'));
-const sortKey = (f) => (f.sort === 'best' && isSearch(f) && !worded(f) ? 'top' : f.sort);
+const sortKey = (f) => (sortOf(f) === 'best' && isSearch(f) && !worded(f) ? 'top' : sortOf(f));
+const sorted = (f) => sortKey(f) !== sortKey({ ...f, sort: '' }); // not the order it would have anyway
 const stories = (n) => (n >= 100 ? '100+ stories' : n === 1 ? '1 story' : `${n} stories`);
 
 const Time = ({ f, set }) => {
@@ -117,7 +117,7 @@ const Sheet = ({ f, setF, set, picks, count, none, onClose }) => {
   const [open, setOpen] = useState('');
   useEffect(() => { ref.current.showModal(); }, []);
   const close = () => ref.current.close();
-  const rows = [...FILTERS, { key: 'sort', name: 'Sort', icon: SORT, value: () => (f.sort === 'best' ? '' : sortName(f, f.sort)) }];
+  const rows = [...FILTERS, { key: 'sort', name: 'Sort', icon: SORT, value: () => (sorted(f) ? sortName(f, sortKey(f)) : '') }];
   return (
     <dialog ref={ref} className="f-sheet" aria-label="Filters" onClose={onClose} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => e.target === ref.current && close()}>
       <div className="f-sheet-in">
@@ -128,7 +128,7 @@ const Sheet = ({ f, setF, set, picks, count, none, onClose }) => {
           return (
             <div key={key} className="f-sec">
               <button type="button" className="f-line" aria-expanded={open === key} onClick={() => setOpen(open === key ? '' : key)}>
-                <Icon d={icon} />{name}<em className={v ? 'on' : undefined}>{v || (key === 'sort' ? sortName(f, 'best') : 'Any')}</em><Icon d={DOWN} />
+                <Icon d={icon} />{name}<em className={v ? 'on' : undefined}>{v || (key === 'sort' ? sortName(f, sortKey(f)) : 'Any')}</em><Icon d={DOWN} />
               </button>
               {open === key && <div className="f-body"><Control k={key} f={f} set={set} done={() => {}} /></div>}
             </div>
@@ -166,13 +166,13 @@ export default function Search({ f, setF, busy = false, label, inputRef, n = 0, 
   };
   const on = isSearch(f);
   const count = busy ? '…' : stories(n);
-  const active = FILTERS.filter((x) => x.value(f)).length + (f.sort !== 'best' ? 1 : 0);
+  const active = FILTERS.filter((x) => x.value(f)).length + (sorted(f) ? 1 : 0);
   const tiles = picks && !phone && (!on || f.pick);
   const about = [
     f.days ? '' : on ? 'all time' : '',
     ...FILTERS.map((x) => x.value(f)).map((v, i) => (i < 3 ? v.toLowerCase() : v)),
     f.pick === 'arguments' && 'more comments than points', gems(f) && 'over a day old',
-    f.sort !== 'best' && !f.pick && sortName(f, f.sort).toLowerCase(),
+    (worded(f) || sorted(f)) && !f.pick && sortName(f, sortKey(f)).toLowerCase(),
   ].filter(Boolean).join(' · ');
   const esc = (e) => { // Esc closes the menu, then the filters, before it means anything to the feed
     if (e.key !== 'Escape' || (!menu && !show)) return;
@@ -203,7 +203,7 @@ export default function Search({ f, setF, busy = false, label, inputRef, n = 0, 
                 </div>
               );
             })}
-            <div className="f-chip f-sort"><button type="button" data-menu="sort" aria-label={`Sort: ${sortName(f, f.sort)}`} aria-expanded={menu?.key === 'sort'} onClick={toggle('sort')}><Icon d={SORT} /><span>{sortName(f, f.sort)}</span></button></div>
+            <div className="f-chip f-sort"><button type="button" data-menu="sort" aria-label={`Sort: ${sortName(f, sortKey(f))}`} aria-expanded={menu?.key === 'sort'} onClick={toggle('sort')}><Icon d={SORT} /><span>{sortName(f, sortKey(f))}</span></button></div>
           </div>
         )}
         {menu && (

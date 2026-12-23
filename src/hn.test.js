@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor, hasArguments, nextArgument } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -60,6 +60,16 @@ test('searchFromQuery and searchToQuery round-trip valid search params', () => {
   assert.deepEqual(searchFromQuery(qs), f);
   assert.equal(searchToQuery(BLANK), '');
   assert.deepEqual(searchFromQuery('?days=999&points=12&sort=bogus&q=hi'), { ...BLANK, q: 'hi' });
+});
+
+test('a search shows the newest first until another sort is picked', () => {
+  const path = (f) => new URL(searchUrl({ ...BLANK, ...f }, 'topstories')).pathname;
+  assert.equal(path({ q: 'starship' }), '/api/v1/search_by_date');
+  assert.equal(path({ site: 'github.com' }), '/api/v1/search_by_date');
+  assert.equal(path({ q: 'starship', sort: 'best' }), '/api/v1/search');
+  assert.equal(path({ points: 100 }), '/api/v1/search'); // filters without words keep the big stories first
+  assert.equal(searchToQuery({ ...BLANK, q: 'starship', sort: 'best' }), '?q=starship&sort=best');
+  assert.equal(isSearch({ ...BLANK, sort: 'best' }), false);
 });
 
 test('picks keep their extra rule in the search and in the link', () => {
@@ -252,7 +262,7 @@ test('where a thread leads next', async () => {
   const hit = (id, n) => ({ objectID: String(id), title: 'x', url: '', points: 1, num_comments: n });
   globalThis.fetch = async (u) => {
     asked.push(u);
-    const body = u.includes('/api/dissected/') ? { item: { slides: [{ kind: u.endsWith('1') ? 'Main arguments' : 'Open questions' }] } }
+    const body = u.includes('/api/dissected/') ? { item: { slides: u.endsWith('1') ? [{ kind: 'Open questions' }] : [] } }
       : u.includes('/item/') ? stories[u.match(/(\d+)\.json/)[1]]
       : { hits: [hit(13, 200), hit(9, 900), hit(10, 800), hit(11, 700), hit(12, 600)] };
     return { ok: true, json: async () => body };
@@ -262,11 +272,11 @@ test('where a thread leads next', async () => {
     assert.equal((await nextArgument(9, new Set([10]), ['hidden.com'])).id, 13);
     assert.equal(await nextArgument(9, new Set([10, 13]), ['hidden.com']), null);
     const big = FIRST_ID - (FIRST_ID % 10) + 11; // ends in 1
-    assert.equal(await hasArguments({ id: big, descendants: 100 }), true);
-    assert.equal(await hasArguments({ id: big + 1, descendants: 100 }), false); // a teardown without main arguments
+    assert.equal(await hasTeardown({ id: big, descendants: 100 }), true);
+    assert.equal(await hasTeardown({ id: big + 1, descendants: 100 }), false); // an empty teardown
     asked.length = 0;
-    assert.equal(await hasArguments({ id: big, descendants: 99 }), false);
-    assert.equal(await hasArguments({ id: FIRST_ID - 1, descendants: 900 }), false);
+    assert.equal(await hasTeardown({ id: big, descendants: 99 }), false);
+    assert.equal(await hasTeardown({ id: FIRST_ID - 1, descendants: 900 }), false);
     assert.deepEqual(asked, []); // threads that can't have one never reach the server
   } finally { globalThis.fetch = real; }
 });

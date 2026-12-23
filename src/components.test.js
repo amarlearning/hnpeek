@@ -175,3 +175,14 @@ test('ErrorBoundary renders children normally and shows recovery UI after an err
   assert.match(fallback, /Something went wrong/);
   assert.match(fallback, /Back to Home/);
 });
+
+test('nudges: the next comes right after a click, or on the next visit after ×, each once', async () => {
+  const { nextNudge, NUDGES } = await load('/src/components/Nudge.jsx');
+  const min = 60e3, now = 1e12, one = { seen: ['predictions'], at: now };
+  assert.equal(nextNudge({ seen: [], at: 0 }, now)[0], 'predictions');
+  assert.equal(nextNudge(one, now + 4 * min), undefined);
+  assert.equal(nextNudge(one, now + 6 * min)[0], 'classics'); // a new visit
+  assert.equal(nextNudge({ ...one, at: 0 }, now)[0], 'classics'); // clicked
+  assert.equal(nextNudge(one, now + 60 * min, '1'), undefined); // closed or ignored in this visit
+  assert.equal(nextNudge({ seen: NUDGES.map(([k]) => k), at: 0 }, now), undefined);
+});

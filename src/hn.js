@@ -211,7 +211,7 @@ export const coverOf = (s) => {
 
 // Search: Algolia over every HN story, scoped to the feed's kind. Filters run in Algolia;
 // the site match, the Big arguments rule and the points / comments sorts run here on the hits it returns.
-export const BLANK = { q: '', days: 0, points: 0, comments: 0, sort: 'best', site: '', pick: '' };
+export const BLANK = { q: '', days: 0, points: 0, comments: 0, sort: '', site: '', pick: '' };
 export const PERIODS = [[1, '24h', 'Past 24 hours'], [7, 'Week', 'Past week'], [30, 'Month', 'Past month'], [365, 'Year', 'Past year'], [0, 'All', 'All time']];
 export const STEPS = [0, 50, 100, 200, 300, 500, 1000]; // the points and comments sliders
 export const SEARCH_SORTS = ['best', 'new', 'top', 'discussed'];
@@ -225,7 +225,10 @@ export const GEM_MAX = 20; // comments
 const pickOf = (key) => PICKS.find((p) => p.key === key);
 export const withPick = (key) => ({ ...BLANK, ...pickOf(key).f, pick: key });
 const TAGS = { showstories: 'show_hn', askstories: 'ask_hn' };
-export const isSearch = (f) => Boolean(f.q.trim() || f.site.trim() || f.days || f.points || f.comments || f.sort !== 'best');
+// No sort picked: words or a site show the newest first, or years-old hits would top a news search; anything else keeps Algolia's order.
+export const worded = (f) => Boolean(f.q.trim() || f.site.trim());
+export const sortOf = (f) => f.sort || (worded(f) ? 'new' : 'best');
+export const isSearch = (f) => Boolean(worded(f) || f.days || f.points || f.comments || (f.sort && f.sort !== 'best'));
 export const siteOf = (s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 
 // HN files most x.com links under twitter.com, so either name means both. "github" is enough for github.com.
@@ -288,7 +291,7 @@ export const searchUrl = (f, feed, now = Date.now()) => {
   p.set('restrictSearchableAttributes', !site ? 'title' : f.q.trim() ? 'title,url' : 'url');
   p.set('typoTolerance', 'false');
   if (nf.length) p.set('numericFilters', nf.join(','));
-  return `${AL}/${f.sort === 'new' ? 'search_by_date' : 'search'}?${p}`;
+  return `${AL}/${sortOf(f) === 'new' ? 'search_by_date' : 'search'}?${p}`;
 };
 
 export const rankHits = (hits, f) => {
@@ -303,15 +306,15 @@ export const searchIds = async (f, feed) => {
   const sites = sitesOf(siteOf(f.site));
   const pages = await Promise.all(sites.map((site) => getJSON(searchUrl({ ...f, site }, feed))));
   const hits = pages.flatMap((r) => r.hits || []);
-  if (sites.length > 1) hits.sort((a, b) => (f.sort === 'new' ? b.objectID - a.objectID : b.points - a.points)); // two lists become one; ids grow with time
+  if (sites.length > 1) hits.sort((a, b) => (sortOf(f) === 'new' ? b.objectID - a.objectID : b.points - a.points)); // two lists become one; ids grow with time
   return rankHits(hits, f);
 };
 
-// Where a thread leads next. Does it have a teardown with its main arguments? Only asks the server for threads that could.
+// Where a thread leads next. Does it have a teardown? Only asks the server for threads that could.
 const teardown = cached((id) => getJSON(`/api/dissected/${id}`), 50, 300_000);
-export const hasArguments = async (s) => {
+export const hasTeardown = async (s) => {
   if (s.id < FIRST_ID || (s.descendants ?? 0) < MIN_COMMENTS) return false;
-  try { return (await teardown(s.id)).item.slides.some((x) => x.kind === 'Main arguments'); } catch { return false; }
+  try { return (await teardown(s.id)).item.slides.length > 0; } catch { return false; }
 };
 // The week's biggest argument the reader hasn't opened yet (the Big arguments pick, most comments first). null if none.
 const argumentIds = cached(() => searchIds(withPick('arguments'), 'topstories'), 1, 600_000);

@@ -855,6 +855,19 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @media (max-width: 1340px) { :root:has(.getapp:not(.off)) .to-top { bottom: 96px; } }
 @media (max-width: 1199px) { .getapp { display: none; } :root:has(.getapp:not(.off)) .to-top { bottom: 24px; } } /* no room beside the stories, and it must not cover them */
 @keyframes peek { from { transform: translateY(30px); } }
+/* The nudge toward HN Rewind (Nudge.jsx): the same pill with that tab's eyes, on every screen size. It takes the install pill's or
+   bar's place while it's up, and gives way to "git pull?". */
+.getapp.nudge { display: block; }
+.nudge .getapp-peek { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 11.5px; background: var(--orange); }
+.nudge .getapp-peek svg { width: 34px; height: auto; margin-top: -6px; }
+.nudge .getapp-go { height: 56px; border-radius: 28px; text-align: left; line-height: 1.25; }
+.nudge .getapp-go small { display: block; font-size: 12.5px; font-weight: 450; letter-spacing: 0; opacity: .72; }
+:root:has(.nudge) :is(.getapp:not(.nudge, .pull), .install), :root:has(.pull) .nudge { display: none; }
+@media (max-width: 1520px) { :root:has(.getapp.nudge) .to-top { bottom: 104px; } }
+@media (max-width: 700px) { /* above the bottom tab bar */
+  .getapp.nudge { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+  :root:has(.getapp.nudge) .to-top { bottom: calc(176px + env(safe-area-inset-bottom)); }
+}
 
 @media (max-width: 700px) {
   :root { --bar: 56px; }

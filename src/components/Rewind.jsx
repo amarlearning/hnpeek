@@ -4,6 +4,7 @@ import { Icon, BACK, Eyes, EASE } from './ui.jsx';
 import { Title } from './Post.jsx';
 import Sticker from './Sticker.jsx';
 import Predict from './Predict.jsx';
+import { markSeen } from './Nudge.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
 
@@ -89,6 +90,7 @@ export default function Rewind({ onBack, onOpen, read }) {
     window.scrollTo(0, Math.max(lastY[tab] || 0, from.current?.y || 0));
     if (from.current) glide(page.current, from.current.was);
     document.title = 'HN Rewind · HNPeek';
+    markSeen([tab || 'classics']); // no nudge toward what's been opened
     return () => { document.title = 'HNPeek'; };
   }, [tab]);
   const caption = TABS.find(([k]) => k === tab)[2];

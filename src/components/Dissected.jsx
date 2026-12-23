@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getJSON, item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT, SHARE, BACK, AiBadge, State, Skel, XMark } from './ui.jsx';
 
@@ -16,13 +16,11 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const linesOf = (body) => String(body || '').split('\n').map((s) => s.trim()).filter(Boolean);
 
 // Instagram-style carousel: an orange cover slide, then one editorial slide per part with visible receipts.
-// start: the slide it opens on (0 is the cover).
-const Carousel = ({ d, onOpen, start = 0 }) => {
+const Carousel = ({ d, onOpen }) => {
   const track = useRef(null);
   const [at, setAt] = useState(0);
   const total = d.slides.length + 1;
   const go = (n) => track.current.scrollTo({ left: n * track.current.clientWidth, behavior: 'smooth' });
-  useLayoutEffect(() => { if (start) track.current.scrollTo({ left: start * track.current.clientWidth, behavior: 'instant' }); }, []);
   const onScroll = (e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth));
   const onKeyDown = (e) => {
     if (e.key === 'ArrowRight' && at < total - 1) { e.preventDefault(); go(at + 1); }
@@ -116,9 +114,9 @@ const TeardownShare = ({ d }) => {
   );
 };
 
-const TeardownCard = ({ d, s, onOpen, start }) => (
+const TeardownCard = ({ d, s, onOpen }) => (
   <article className="dpost">
-    <Carousel d={d} onOpen={onOpen} start={start} />
+    <Carousel d={d} onOpen={onOpen} />
     <div className="dpost-body">
       <div className="actions">
         <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>
@@ -134,7 +132,7 @@ const TeardownCard = ({ d, s, onOpen, start }) => (
 
 const AHEAD = 3, AUTO_MAX = 20; // auto-load up to 20 teardowns on scroll, then show a Load more button so the footer is reachable
 
-// Single-teardown permalink view at /dissected/<id>. #main (the link on its thread) opens it on the main arguments.
+// Single-teardown permalink view at /dissected/<id>.
 export function DissectedItem({ id, onOpen, onBack }) {
   const [d, setD] = useState(null);
   const [stat, setStat] = useState(null);
@@ -172,7 +170,7 @@ export function DissectedItem({ id, onOpen, onBack }) {
         </a>
       </div>
       {state === 'loading' && <Skel kind="card" />}
-      {state === 'ready' && d && <TeardownCard d={d} s={stat} onOpen={onOpen} start={location.hash === '#main' ? d.slides.findIndex((x) => x.kind === 'Main arguments') + 1 : 0} />}
+      {state === 'ready' && d && <TeardownCard d={d} s={stat} onOpen={onOpen} />}
       {state === 'missing' && (
         <State title="This teardown isn’t here">
           <span>We haven’t dissected this thread yet — you can still read the discussion directly.</span>

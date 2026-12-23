@@ -5,6 +5,7 @@ import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
+import Nudge from './components/Nudge.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -509,6 +510,7 @@ export default function App() {
 
       <InstallBar />
       <InstallPill off={openId !== null} />
+      <Nudge on={onFeed} onOpen={(path) => openPage(path, 'rewind')} />
       {update && (
         <div className="getapp pull" role="status">
           <span className="getapp-peek"><Logo /></span>
@@ -615,7 +617,7 @@ export default function App() {
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
               <Discussion key={openId} id={openId} pane={split} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread}
-                onBrief={() => openPage(`/dissected/${openId}#main`, `dissected:${openId}`)} onOpen={openThread} read={read} hidden={hidden} />
+                onBrief={() => openPage(`/dissected/${openId}`, `dissected:${openId}`)} onOpen={openThread} read={read} hidden={hidden} />
             </Suspense>
           </ErrorBoundary>
         </main>
