@@ -6,6 +6,7 @@ import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
+import LaunchStrip from './components/LaunchStrip.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -461,6 +462,7 @@ export default function App() {
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
+      {openId === null && !APP && <LaunchStrip />}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>

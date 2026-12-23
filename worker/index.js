@@ -244,6 +244,16 @@ const sitemap = async (env) => {
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 };
 
+// GET /api/launch: our Product Hunt upvotes for the launch strip, read from their official badge so readers' browsers never
+// contact Product Hunt. Their copy is cached for 4 hours; a new ?t= every 5 minutes gets a fresh one.
+// ponytail: launch day only, goes with src/components/LaunchStrip.jsx.
+export const votesOf = (svg) => Number(svg.match(/<tspan[^>]*>\s*(\d[\d,]*)\s*<\/tspan>/)?.[1].replace(/,/g, '')) || null;
+const launch = async () => {
+  const badge = `https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1376744&theme=light&t=${Math.floor(Date.now() / 300e3)}`;
+  const votes = await fetch(badge, { signal: AbortSignal.timeout(4000) }).then((r) => (r.ok ? r.text() : '')).then(votesOf).catch(() => null);
+  return Response.json({ votes }, { headers: { 'cache-control': `public, max-age=${votes ? 300 : 60}` } });
+};
+
 export default {
   fetch: (req, env) => {
     const url = new URL(req.url);
@@ -254,6 +264,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname.startsWith('/api/')) {
       if (req.method === 'GET' && url.pathname === '/api/dissected') return list(url, env);
+      if (req.method === 'GET' && url.pathname === '/api/launch') return launch();
       const dm = req.method === 'GET' && url.pathname.match(/^\/api\/dissected\/(\d+)$/);
       if (dm) return one(Number(dm[1]), env);
       return Response.json({ error: 'not found' }, { status: 404 });

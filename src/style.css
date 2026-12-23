@@ -59,6 +59,18 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- Header: tier 1 (brand, tools) and tier 2 (feeds, layout) ---------- */
+/* Product Hunt launch day (LaunchStrip.jsx): scrolls away, the top bar sticks as usual. */
+.ph-strip { position: relative; display: flex; justify-content: center; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; }
+.ph-strip a { display: flex; align-items: center; gap: 8px; height: 38px; text-decoration: none; }
+.ph-strip b { font-weight: 600; }
+.ph-p { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #DA552F; color: #fff; font-size: 12px; font-weight: 700; }
+.ph-n { display: flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px 0 5px; border: 1px solid var(--line); border-radius: 11px; font: 500 12px var(--mono); }
+.ph-n .ico { color: var(--orange); }
+.ph-go { color: var(--orange-ink); font-weight: 600; }
+.ph-strip a:hover .ph-go { text-decoration: underline; }
+.ph-strip button { position: absolute; right: 4px; top: 0; width: 38px; height: 38px; display: grid; place-items: center; color: var(--mute); }
+.ph-strip .ico { width: 16px; height: 16px; }
+@media (max-width: 420px) { .ph-strip { padding-right: 38px; } .ph-strip b span { display: none; } }
 .bar { position: sticky; top: 0; z-index: 5; height: var(--bar); background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
 .bar-in, .feeds { width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
 .bar.wide, .feeds.wide { --col: 880px; }
