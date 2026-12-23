@@ -548,7 +548,7 @@ export default function App() {
         {feed === 'saved' && !loading && !error && saved.length > 0 && savedFilter === 'unread' && visible.length === 0 && (
           <State title="All caught up"><span>No unread saved stories left.</span><button type="button" className="btn" onClick={() => setSavedFilter('all')}>Show all {saved.length}</button></State>
         )}
-        {feed !== 'dissected' && !loading && !settling && !error && !ids.length && !posts.length && (feed === 'saved'
+        {feed !== 'dissected' && !loading && !settling && !error && (feed === 'saved' ? !saved.length : !ids.length && !posts.length) && (feed === 'saved'
           ? <State title="Nothing saved yet"><span>Tap the bookmark on any story to keep it here for later. Saved stories stay in this browser and don’t sync between devices.</span></State>
           : searching
           ? <State title={<><Face mood="sad" />Nothing to peek at</>}><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
