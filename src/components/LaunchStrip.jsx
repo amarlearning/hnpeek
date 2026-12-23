@@ -1,28 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, CLOSE, UP } from './ui.jsx';
 
-// ponytail: launch day only. It hides itself at midnight Pacific; delete this file, its line in App.jsx, .ph-strip and
-// /api/launch in the Worker after that.
+// Product Hunt launch day: an orange line above the top bar on computers; on phones and tablets a card that springs up once,
+// after 10 s on the feeds, and tucks into the same line when closed. The line's × removes it for good
+// (localStorage.launch: 'bar' once the card was shown, then 'closed'). ponytail: it hides itself at midnight Pacific; delete this file, its line in App.jsx, the
+// "Product Hunt" block in style.css, .ph-pop in Nudge.jsx and /api/launch in the Worker after that.
 const ENDS = Date.UTC(2026, 11, 24, 8);
+const WAIT = 10;
+const PH = { href: 'https://www.producthunt.com/products/hnpeek', target: '_blank', rel: 'noopener' };
 
-export default function LaunchStrip({ now = Date.now() }) {
-  const [gone, setGone] = useState(() => localStorage.launch === 'closed');
+// desk: a computer. on: a feed is showing on its own.
+export default function LaunchStrip({ desk, on, now = Date.now() }) {
+  const [seen, setSeen] = useState(() => localStorage.launch || (desk ? 'bar' : ''));
   const [votes, setVotes] = useState(null);
-  const off = gone || now >= ENDS;
-  useEffect(() => { // the live count; without it the strip just leaves it out
+  const [pop, setPop] = useState(''); // the card: '', 'in' or 'bye'
+  const n = useRef(0);
+  const off = seen === 'closed' || now >= ENDS;
+  const bar = seen === 'bar' && !pop;
+  const move = (to) => { localStorage.launch = to; setSeen(to); };
+
+  useEffect(() => { // the live count; without it the words just leave it out
     if (off) return;
     const load = () => { if (!document.hidden) fetch('/api/launch').then((r) => r.json()).then((d) => d.votes && setVotes(d.votes)).catch(() => {}); };
     load();
     const t = setInterval(load, 300e3);
     return () => clearInterval(t);
   }, [off]);
-  if (off) return null;
+
+  useEffect(() => {
+    if (pop === 'bye') { const t = setTimeout(() => setPop(''), 320); return () => clearTimeout(t); }
+    if (pop) return on ? undefined : setPop(''); // they read on: that's a no
+    if (off || seen || !on) return;
+    const t = setInterval(() => {
+      if (document.hidden || ++n.current < WAIT || document.querySelector('.hint, .pull, .nudge')) return; // one pointer at a time
+      move('bar'); // shown once, whatever they do with it
+      setPop('in');
+    }, 1000);
+    return () => clearInterval(t);
+  }, [off, seen, on, pop]);
+
+  const had = useRef(bar);
+  useLayoutEffect(() => { // the line lands above what they're reading: hold the page still where the browser doesn't (Safari)
+    if (bar && !had.current && on && window.scrollY > 0 && !CSS.supports('overflow-anchor', 'auto')) window.scrollBy(0, 44);
+    had.current = bar;
+  }, [bar, on]);
+
+  if (off || !on) return null;
+  if (bar) {
+    return (
+      <aside className={desk ? 'ph-strip' : 'ph-strip drop'} aria-label="Product Hunt launch">
+        <a {...PH}>
+          <span className="ph-p" aria-hidden="true">P</span><b>Live on Product Hunt today</b>
+          {votes && <span className="ph-n" role="img" aria-label={`${votes} upvotes`}><Icon d={UP} />{votes}</span>}
+        </a>
+        <button type="button" aria-label="Close" onClick={() => move('closed')}><Icon d={CLOSE} /></button>
+      </aside>
+    );
+  }
+  if (!pop) return null;
   return (
-    <aside className="ph-strip" aria-label="Product Hunt launch">
-      <a href="https://www.producthunt.com/products/hnpeek" target="_blank" rel="noopener">
-        <span className="ph-p" aria-hidden="true">P</span><b>Live on Product Hunt<span> today</span></b>{votes && <span className="ph-n" aria-label={`${votes} upvotes`}><Icon d={UP} />{votes}</span>}<span className="ph-go">Say hi →</span>
-      </a>
-      <button type="button" aria-label="Close" onClick={() => { localStorage.launch = 'closed'; setGone(true); }}><Icon d={CLOSE} /></button>
+    <aside className={`ph-pop ${pop}`} role="status" aria-label="Product Hunt launch">
+      <svg className="ph-eyes" viewBox="0 0 136 66" aria-hidden="true">
+        {[34, 102].map((x) => <g key={x}><circle cx={x} cy="33" r="32" fill="#fff" /><circle className="ph-pupil" cx={x} cy="33" r="15" fill="#121211" /></g>)}
+      </svg>
+      <b>We’re live on Product Hunt!</b>
+      {votes
+        ? <p><span className="ph-count" role="img" aria-label={votes}>{[0, 1, 2, 3, 4].map((i) => <Icon key={i} d={UP} />)}<Icon d={UP} /><em style={{ '--n': votes }} /></span> people say we’re good.<br />What do you think?</p>
+        : <p>Take a look and tell us<br />what you think.</p>}
+      <a {...PH} onClick={() => setPop('bye')}>Come say hi <i>→</i></a>
+      <button type="button" aria-label="Close" onClick={() => setPop('bye')}><Icon d={CLOSE} /></button>
     </aside>
   );
 }

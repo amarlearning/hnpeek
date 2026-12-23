@@ -462,7 +462,7 @@ export default function App() {
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
-      {openId === null && !APP && <LaunchStrip />}
+      {!APP && <LaunchStrip desk={DESK} on={openId === null} />}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>

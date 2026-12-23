@@ -189,7 +189,7 @@ test('nudges: the next comes right after a click, or on the next visit after ×,
 
 test('the Product Hunt strip goes away by itself when launch day ends', async () => {
   const { default: LaunchStrip } = await load('/src/components/LaunchStrip.jsx');
-  const at = (now) => renderToStaticMarkup(createElement(LaunchStrip, { now }));
+  const at = (now) => renderToStaticMarkup(createElement(LaunchStrip, { desk: true, on: true, now }));
   assert.match(at(Date.UTC(2026, 11, 24, 7, 59)), /Product Hunt/);
   assert.equal(at(Date.UTC(2026, 11, 24, 8)), '');
 });
