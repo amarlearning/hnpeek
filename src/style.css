@@ -488,7 +488,7 @@ time[data-tip]::after { left: 0; }
 .dm-last { white-space: nowrap; }
 .dm-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-top: 10px; font-size: 13px; color: var(--mute); }
 .dm-by b { font-weight: 600; color: var(--ink-2); }
-.dm-about { max-width: 66ch; margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.dm-about { margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 
 /* the map */
 .dm-map { margin-top: 20px; padding: 26px 16px 14px; border-radius: 22px; background: var(--soft); }
