@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
+import { Logo, RewindEyes, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel, XMark } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
-import LayoutHint from './components/LayoutHint.jsx';
+import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
@@ -495,7 +495,7 @@ export default function App() {
               <button type="button" title="Cards" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" title="Compact" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
-            {compact && feed !== 'saved' && <LayoutHint ready={posts.length > 0 && !isSearch(f)} onTry={() => setDensity(false)} />}
+            {compact && feed !== 'saved' && <Hint ready={posts.length > 0 && !isSearch(f) && !localStorage.density && !(+localStorage.visits > 1)} seen="hint" go="Try Cards" onGo={() => setDensity(false)}>Want the top comments too?</Hint>}
           </div>
         )}
         {onFeed && feed !== 'dissected' && feed !== 'saved' && (
@@ -634,7 +634,7 @@ export default function App() {
               <Icon d={MAIL} /><span>Roast / Feedback</span>
             </a>
             <a className="foot-btn" href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener">
-              <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              <XMark />
               <span>Share on X</span>
             </a>
             <a className="foot-btn foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">

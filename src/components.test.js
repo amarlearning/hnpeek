@@ -143,6 +143,24 @@ test('every Rewind sticker sits on a story, at most one a year', async () => {
   assert.equal(new Set(years).size, years.length);
 });
 
+test('Predictions: the game scores guesses and renders every state on computers and phones', async () => {
+  const [{ default: Predict, Split, Deck, isRight, shuffle }, { default: archives }] = await Promise.all([load('/src/components/Predict.jsx'), load('/src/archives.json')]);
+  const list = archives.predictions;
+  const deals = Array.from({ length: 40 }, () => shuffle(list));
+  assert.ok(deals.every((d) => new Set(d).size === list.length && d.at(-1).last)); // everyone has a turn, and the last word stays last
+  assert.ok(new Set(deals.map((d) => d[0])).size > 5); // no two games alike
+  assert.ok(isRight({ verdict: 'came true' }, '1') && isRight({ verdict: "didn't happen" }, '0') && isRight({ verdict: 'partly' }, '0'));
+  assert.ok(!isRight({ verdict: 'came true' }, '0') && !isRight({ verdict: "didn't happen" }, '1'));
+  const html = renderToStaticMarkup(createElement(Predict, { caption: 'x', open: noop }));
+  assert.match(html, /1 of 20/);
+  assert.doesNotMatch(html, /didn’t happen/); // the answer isn't in the page before the guess
+  const said = '1'.repeat(list.length);
+  for (const View of [Split, Deck]) {
+    for (const p of list) for (const s of [{}, { guess: '1' }, { guess: '0', told: true }]) renderToStaticMarkup(createElement(View, { p, list, said: '1', karma: 0, ok: s.guess === '1', open: noop, ...s }));
+    assert.match(renderToStaticMarkup(createElement(View, { list, said })), /predictions%3Fscore%3D10/); // always saying right gets half
+  }
+});
+
 test('ErrorBoundary renders children normally and shows recovery UI after an error', async () => {
   const { ErrorBoundary } = await load('/src/components/ui.jsx');
 

@@ -143,8 +143,13 @@ const PAGE_META = {
   },
 };
 
-export const pageMeta = (pathname, data, hasOgImage = false) => {
+export const pageMeta = (pathname, data, hasOgImage = false, score = null) => {
   const clean = pathname.replace(/\/+$/, '') || '/';
+  // A shared Predictions score: its own title and picture (public/og/predictions/0.png to 20.png), one page for search engines.
+  if (clean === '/rewind/predictions' && /^(1?\d|20)$/.test(score)) {
+    const canonical = `${ORIGIN}${clean}`;
+    return { title: `I got ${score}/20 · HNPeek Predictions`, description: 'Which old Hacker News predictions came true? Twenty real comments, one guess each.', url: `${canonical}?score=${score}`, canonical, image: `${ORIGIN}/og/predictions/${score}.png` };
+  }
   if (PAGE_META[clean]) return { ...PAGE_META[clean], url: `${ORIGIN}${clean}` };
   const dm = clean.match(/^\/dissected\/(\d+)$/);
   if (dm) {
@@ -195,7 +200,7 @@ const renderMeta = async (req, env, url) => {
       hasOgImage = Boolean(ogRes?.ok && (ogRes.headers.get('content-type') || '').includes('image/'));
     } catch {}
   }
-  const meta = pageMeta(url.pathname, data, hasOgImage);
+  const meta = pageMeta(url.pathname, data, hasOgImage, url.searchParams.get('score'));
   if (!meta) return asset;
   return new HTMLRewriter()
     .on('title', { element(el) { if (meta.title) el.setInnerContent(meta.title); } })
@@ -204,10 +209,11 @@ const renderMeta = async (req, env, url) => {
     .on('meta[property="og:description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
     .on('meta[property="og:url"]', { element(el) { if (meta.url) el.setAttribute('content', meta.url); } })
     .on('meta[property="og:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
+    .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', { element(el) { if (meta.image && meta.title) el.setAttribute('content', meta.title); } })
     .on('meta[name="twitter:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
     .on('meta[name="twitter:description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
     .on('meta[name="twitter:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
-    .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.url); } })
+    .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.canonical || meta.url); } })
     .transform(asset);
 };
 

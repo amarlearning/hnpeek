@@ -3,6 +3,7 @@ import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK, Eyes, EASE } from './ui.jsx';
 import { Title } from './Post.jsx';
 import Sticker from './Sticker.jsx';
+import Predict from './Predict.jsx';
 import STORIES from '../rewind.json';
 import ARCHIVES from '../archives.json';
 
@@ -23,8 +24,8 @@ const VERDICT = { 'came true': ['yes', 'Came true'], partly: ['part', 'Partly'],
 const LOOKS = { '': 'back', gems: 'shiny', predictions: 'ahead' };
 const TABS = [
   ['', 'Classics', `The threads that defined HN, year by year since ${YEARS[0]}. Picked by hand.`],
-  ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
   ['predictions', 'Predictions', 'What HN said would happen, and how it turned out. Every outcome is sourced.'],
+  ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
 ];
 const tabOf = () => location.pathname.split('/')[2] || '';
 const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
@@ -90,6 +91,7 @@ export default function Rewind({ onBack, onOpen, read }) {
     document.title = 'HN Rewind · HNPeek';
     return () => { document.title = 'HNPeek'; };
   }, [tab]);
+  const caption = TABS.find(([k]) => k === tab)[2];
   const open = (id, focus) => { lastY[tab] = window.scrollY; onOpen(id, focus); };
   const pick = (k) => (e) => {
     e.preventDefault();
@@ -120,9 +122,7 @@ export default function Rewind({ onBack, onOpen, read }) {
           </a>)}
         </nav>
       </div>
-      <div className="tm-head">
-        <p>{TABS.find(([k]) => k === tab)[2]}</p>
-      </div>
+      {tab !== 'predictions' && <div className="tm-head"><p>{caption}</p></div>}
       {tab === '' && (
         <nav className="tm-years" aria-label="Jump to a year">
           {YEARS.map((y) => <button key={y} type="button" onClick={() => jump(y)}>{y === THIS_YEAR ? `${y} · so far` : y}</button>)}
@@ -156,12 +156,10 @@ export default function Rewind({ onBack, onOpen, read }) {
             </li>
           ))}
         </ol>
+      ) : tab === 'gems' ? (
+        <ol className="ar-list">{GEMS.map((p, i) => <Gem key={p.id} p={p} n={i + 1} open={open} />)}</ol>
       ) : (
-        <ol className="ar-list">
-          {tab === 'gems'
-            ? GEMS.map((p, i) => <Gem key={p.id} p={p} n={i + 1} open={open} />)
-            : PREDICTIONS.map((p) => <Pick key={p.id} p={p} open={open} />)}
-        </ol>
+        <Predict caption={caption} open={open}>{PREDICTIONS.map((p) => <Pick key={p.id} p={p} open={open} />)}</Predict>
       )}
     </section>
   );

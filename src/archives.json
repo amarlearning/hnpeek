@@ -103,7 +103,126 @@
  ],
  "predictions": [
   {
+   "id": 31501,
+   "story": 31059,
+   "title": "Stevey's Blog Rants: Rhino on Rails (straight from the horse's mouth)",
+   "year": 2007,
+   "by": "kmt",
+   "quote": "But mark my words, you heard it here for a first time: the Next Big Editor is going to be programmed in JavaScript :)",
+   "verdict": "came true",
+   "outcome": "VS Code, written in TypeScript and run as JavaScript, became the most used code editor in 2018.",
+   "sources": [
+    {
+     "label": "Stack Overflow survey",
+     "url": "https://survey.stackoverflow.co/2018/"
+    }
+   ],
+   "settled": 2018,
+   "evidence": "Visual Studio Code was the most used editor in Stack Overflow's 2018 survey, at 34.9%. It is written in TypeScript, which compiles to JavaScript.",
+   "thread": "Stevey's Blog Rants: Rhino on Rails"
+  },
+  {
+   "id": 403148,
+   "hint": "The first Android phone was two months old",
+   "story": 402756,
+   "title": "IPhone Dev Spends $500k on Development, Still Not Approved by Apple",
+   "year": 2008,
+   "by": "markessien",
+   "quote": "Google may have made a good product technically, but they made mistakes, and because of those mistakes, Android is dead.",
+   "verdict": "didn't happen",
+   "outcome": "Two years later, Android was the best-selling smartphone system in the world.",
+   "sources": [
+    {
+     "label": "NBC News",
+     "url": "https://www.nbcnews.com/id/wbna41350878"
+    }
+   ],
+   "settled": 2010,
+   "evidence": "Canalys counted 32.9 million Android phones in the last quarter of 2010, ahead of Symbian's 31 million.",
+   "thread": "iPhone Dev Spends $500k on Development"
+  },
+  {
+   "id": 896570,
+   "story": 896322,
+   "title": "Monty, Stallman, MySQL, Oracle, and Sun: Open Letter Wars",
+   "year": 2009,
+   "by": "va_coder",
+   "quote": "I predict the new data stores like Redis, CouchDb and MongoDb will soon replace MySql as the default standard for new development.",
+   "verdict": "didn't happen",
+   "outcome": "Postgres and MySQL are still the most used databases.",
+   "sources": [
+    {
+     "label": "Stack Overflow",
+     "url": "https://survey.stackoverflow.co/2024/"
+    }
+   ],
+   "settled": 2024,
+   "evidence": "SQL kept its place: in the 2024 Stack Overflow survey PostgreSQL (49%) and MySQL (40%) were the most used databases.",
+   "thread": "Open Letter Wars"
+  },
+  {
+   "id": 1025748,
+   "last": true,
+   "story": 1025681,
+   "title": "Ask HN: A New Decade. Any Predictions?",
+   "year": 2010,
+   "by": "tlrobinson",
+   "quote": "I predict lots of people will make predictions, but we'll never go back to check and see if they were right.",
+   "verdict": "didn't happen",
+   "outcome": "HN reposted the thread in 2020 to do exactly that. The same comment suggested making it a game with points. Hello.",
+   "sources": [
+    {
+     "label": "The 2020 repost",
+     "url": "https://news.ycombinator.com/item?id=21936234"
+    }
+   ],
+   "settled": 2020,
+   "evidence": "The 2010 thread was reposted in January 2020 and drew 437 comments.",
+   "thread": "Ask HN: A New Decade. Any Predictions?"
+  },
+  {
+   "id": 1025770,
+   "hint": "About a game announced in 1997, and the ten years ahead",
+   "story": 1025681,
+   "title": "Ask HN: A New Decade. Any Predictions?",
+   "year": 2010,
+   "by": "DrJokepu",
+   "quote": "Still no Duke Nukem Forever.",
+   "verdict": "didn't happen",
+   "outcome": "After 14 years in the making, it came out in June 2011.",
+   "sources": [
+    {
+     "label": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Duke_Nukem_Forever"
+    }
+   ],
+   "settled": 2011,
+   "evidence": "Announced in 1997, Duke Nukem Forever was released on June 10, 2011.",
+   "thread": "Ask HN: A New Decade. Any Predictions?"
+  },
+  {
+   "id": 1026260,
+   "hint": "About the ten years ahead",
+   "story": 1025681,
+   "title": "Ask HN: A New Decade. Any Predictions?",
+   "year": 2010,
+   "by": "DaniFong",
+   "quote": "Both solar and wind power will be produced at a lower cost than power from coal and natural gas plants",
+   "verdict": "came true",
+   "outcome": "By 2019, new solar and wind mostly undercut new coal and gas. The rest, power on demand, took longer.",
+   "sources": [
+    {
+     "label": "CleanTechnica",
+     "url": "https://cleantechnica.com/2019/11/22/solar-costs-wind-costs-now-so-low-theyre-competitive-with-existing-coal-nuclear-lazard-lcoe-report/"
+    }
+   ],
+   "settled": 2019,
+   "evidence": "Lazard's 2019 ranges per MWh: thin-film solar $32–42, wind $28–54, new gas $44–68, new coal $66–152.",
+   "thread": "Ask HN: A New Decade. Any Predictions?"
+  },
+  {
    "id": 1623599,
+   "hint": "RIM made the BlackBerry",
    "story": 1623394,
    "title": "RIM Must Switch To Android Now, Before It's Too Late",
    "year": 2010,
@@ -141,26 +260,66 @@
    "thread": "Eclipse launches new language to cut down Java boilerplate"
   },
   {
-   "id": 8741880,
-   "story": 8740751,
-   "title": "Rust 1.0: Scheduling the trains",
-   "year": 2014,
-   "by": "dragonwriter",
-   "quote": "Rust will replace C in some new development that would have been done in C had Rust not existed, and some existing projects may switch from C to Rust (presumably, by components, rather than as big bang conversions.)",
-   "verdict": "came true",
-   "outcome": "Rust support landed in the Linux kernel, piece by piece.",
+   "id": 3649177,
+   "story": 3647912,
+   "title": "Windows 8 Consumer Preview released.",
+   "year": 2012,
+   "by": "Joeri",
+   "quote": "I'm pretty sure windows phone will be outselling the iphone globally within 2 years.",
+   "verdict": "didn't happen",
+   "outcome": "In 2013 the iPhone had 15.6% of smartphone sales. Windows Phone had 3.2%.",
    "sources": [
     {
-     "label": "Phoronix",
-     "url": "https://www.phoronix.com/news/Rust-Is-Merged-Linux-6.1"
+     "label": "GSMArena on Gartner",
+     "url": "https://www.gsmarena.com/gartner_smartphones_outsell_feature_phones_in_2013-news-7809.php"
+    }
+   ],
+   "settled": 2014,
+   "evidence": "Gartner's figures for 2013, published in February 2014: iOS 15.6%, Microsoft 3.2%.",
+   "thread": "Windows 8 Consumer Preview released"
+  },
+  {
+   "id": 4459679,
+   "hint": "About Go, Google's programming language",
+   "story": 4457854,
+   "title": "\"100% of our production system is now running Go\"",
+   "year": 2012,
+   "by": "jussij",
+   "quote": "From all accounts it will never ever get generics.",
+   "verdict": "didn't happen",
+   "outcome": "Go 1.18 added generics in March 2022.",
+   "sources": [
+    {
+     "label": "The Go Blog",
+     "url": "https://go.dev/blog/go1.18"
     }
    ],
    "settled": 2022,
-   "evidence": "Rust support was merged into the Linux kernel in version 6.1 (2022), added piece by piece rather than as a rewrite.",
-   "thread": "Rust 1.0: Scheduling the trains"
+   "evidence": "Go 1.18, released on March 15, 2022, added generics.",
+   "thread": "100% of our production system is now running Go"
+  },
+  {
+   "id": 6815517,
+   "story": 6815269,
+   "title": "It's practically impossible for regular people to buy Bitcoin",
+   "year": 2013,
+   "by": "notdrunkatall",
+   "quote": "I predict that in a few years, Coinbase will be a billion dollar concern as long as they keep doing a good job and their system isn't compromised.",
+   "verdict": "came true",
+   "outcome": "Investors valued it at $1.6 billion in August 2017.",
+   "sources": [
+    {
+     "label": "TechCrunch",
+     "url": "https://techcrunch.com/2017/08/10/coinbase-raises-100m-at-a-1-6b-valuation-amid-explosive-growth/"
+    }
+   ],
+   "settled": 2017,
+   "evidence": "Coinbase raised $100 million at a $1.6 billion valuation in August 2017.",
+   "thread": "It's practically impossible for regular people to buy Bitcoin"
   },
   {
    "id": 7923905,
+   "hint": "Servo was Mozilla’s new browser engine",
    "story": 7922196,
    "title": "Servo – Render in parallel",
    "year": 2014,
@@ -183,23 +342,63 @@
    "thread": "Servo – Render in parallel"
   },
   {
-   "id": 9948736,
-   "story": 9948041,
-   "title": "Why Debian returned to FFmpeg",
-   "year": 2015,
-   "by": "deckiedan",
-   "quote": "I reckon in 5 years time python3 should be the default install, with 2.7 as the legacy extra package for people who need it.",
+   "id": 8604296,
+   "hint": "About self-driving cars",
+   "story": 8601985,
+   "title": "Larry Page is making huge bets on new technology",
+   "year": 2014,
+   "by": "jpatokal",
+   "quote": "I'd be fairly astonished if they're available for sale to the general public by 2020.",
    "verdict": "came true",
-   "outcome": "Python 2 reached end of life; Ubuntu 20.04 ships Python 3 only.",
+   "outcome": "No self-driving car was for sale; Waymo launched driverless rides as a taxi service.",
    "sources": [
     {
-     "label": "Phoronix",
-     "url": "https://www.phoronix.com/news/Python-2-EOL-Ubuntu-20.04"
+     "label": "Waymo",
+     "url": "https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/"
     }
    ],
    "settled": 2020,
-   "evidence": "Python 2 reached end of life in January 2020, and Ubuntu 20.04 shipped with Python 3 only; Python 2 became an optional package.",
-   "thread": "Why Debian returned to FFmpeg"
+   "evidence": "No fully self-driving car was for sale in 2020. Waymo opened fully driverless rides to the public in Phoenix in October 2020, as a taxi service.",
+   "thread": "Larry Page is making huge bets"
+  },
+  {
+   "id": 8720554,
+   "hint": "MAS is the Mac App Store",
+   "story": 8718596,
+   "title": "At Apple’s request, we removed the ability to “Send” files to other services",
+   "year": 2014,
+   "by": "xp84",
+   "quote": "I think there is a nearly 100% chance that by, say, 3-5 years from now, Apple will prevent installing software from sources other than MAS.",
+   "verdict": "didn't happen",
+   "outcome": "Macs still run apps from outside the App Store.",
+   "sources": [
+    {
+     "label": "Apple Support",
+     "url": "https://support.apple.com/102445"
+    }
+   ],
+   "settled": 2019,
+   "evidence": "Macs still run apps from outside the Mac App Store; Apple's Gatekeeper checks them for an identified developer instead.",
+   "thread": "At Apple’s request, we removed “Send”"
+  },
+  {
+   "id": 8741880,
+   "story": 8740751,
+   "title": "Rust 1.0: Scheduling the trains",
+   "year": 2014,
+   "by": "dragonwriter",
+   "quote": "Rust will replace C in some new development that would have been done in C had Rust not existed, and some existing projects may switch from C to Rust (presumably, by components, rather than as big bang conversions.)",
+   "verdict": "came true",
+   "outcome": "Rust support landed in the Linux kernel, piece by piece.",
+   "sources": [
+    {
+     "label": "Phoronix",
+     "url": "https://www.phoronix.com/news/Rust-Is-Merged-Linux-6.1"
+    }
+   ],
+   "settled": 2022,
+   "evidence": "Rust support was merged into the Linux kernel in version 6.1 (2022), added piece by piece rather than as a rewrite.",
+   "thread": "Rust 1.0: Scheduling the trains"
   },
   {
    "id": 9430447,
@@ -221,44 +420,6 @@
    "thread": "Amazon finally discloses cloud sales"
   },
   {
-   "id": 8604296,
-   "story": 8601985,
-   "title": "Larry Page is making huge bets on new technology",
-   "year": 2014,
-   "by": "jpatokal",
-   "quote": "I'd be fairly astonished if they're available for sale to the general public by 2020.",
-   "verdict": "came true",
-   "outcome": "No self-driving car was for sale; Waymo launched driverless rides as a taxi service.",
-   "sources": [
-    {
-     "label": "Waymo",
-     "url": "https://waymo.com/blog/2020/10/waymo-is-opening-its-fully-driverless-service-in-phoenix/"
-    }
-   ],
-   "settled": 2020,
-   "evidence": "No fully self-driving car was for sale in 2020. Waymo opened fully driverless rides to the public in Phoenix in October 2020, as a taxi service.",
-   "thread": "Larry Page is making huge bets"
-  },
-  {
-   "id": 896570,
-   "story": 896322,
-   "title": "Monty, Stallman, MySQL, Oracle, and Sun: Open Letter Wars",
-   "year": 2009,
-   "by": "va_coder",
-   "quote": "I predict the new data stores like Redis, CouchDb and MongoDb will soon replace MySql as the default standard for new development.",
-   "verdict": "didn't happen",
-   "outcome": "Postgres and MySQL are still the most used databases.",
-   "sources": [
-    {
-     "label": "Stack Overflow",
-     "url": "https://survey.stackoverflow.co/2024/"
-    }
-   ],
-   "settled": 2024,
-   "evidence": "SQL kept its place: in the 2024 Stack Overflow survey PostgreSQL (49%) and MySQL (40%) were the most used databases.",
-   "thread": "Open Letter Wars"
-  },
-  {
    "id": 9870529,
    "story": 9870451,
    "title": "Programming Languages Every Programmer Should Learn",
@@ -278,23 +439,62 @@
    "thread": "Programming Languages Every Programmer Should Learn"
   },
   {
-   "id": 8720554,
-   "story": 8718596,
-   "title": "At Apple’s request, we removed the ability to “Send” files to other services",
-   "year": 2014,
-   "by": "xp84",
-   "quote": "I think there is a nearly 100% chance that by, say, 3-5 years from now, Apple will prevent installing software from sources other than MAS.",
-   "verdict": "didn't happen",
-   "outcome": "Macs still run apps from outside the App Store.",
+   "id": 9948736,
+   "story": 9948041,
+   "title": "Why Debian returned to FFmpeg",
+   "year": 2015,
+   "by": "deckiedan",
+   "quote": "I reckon in 5 years time python3 should be the default install, with 2.7 as the legacy extra package for people who need it.",
+   "verdict": "came true",
+   "outcome": "Python 2 reached end of life; Ubuntu 20.04 ships Python 3 only.",
    "sources": [
     {
-     "label": "Apple Support",
-     "url": "https://support.apple.com/102445"
+     "label": "Phoronix",
+     "url": "https://www.phoronix.com/news/Python-2-EOL-Ubuntu-20.04"
+    }
+   ],
+   "settled": 2020,
+   "evidence": "Python 2 reached end of life in January 2020, and Ubuntu 20.04 shipped with Python 3 only; Python 2 became an optional package.",
+   "thread": "Why Debian returned to FFmpeg"
+  },
+  {
+   "id": 12377812,
+   "story": 12377457,
+   "title": "Docker not ready for primetime",
+   "year": 2016,
+   "by": "toomuchtodo",
+   "quote": "I predict the Docker fad will end in 2-3 years, fingers crossed.",
+   "verdict": "didn't happen",
+   "outcome": "Three years on, almost a third of developers in Stack Overflow's survey were building for it.",
+   "sources": [
+    {
+     "label": "Stack Overflow survey",
+     "url": "https://survey.stackoverflow.co/2019/"
     }
    ],
    "settled": 2019,
-   "evidence": "Macs still run apps from outside the Mac App Store; Apple's Gatekeeper checks them for an identified developer instead.",
-   "thread": "At Apple’s request, we removed “Send”"
+   "evidence": "In the 2019 survey, 31.5% had done development work for Docker, third after Linux and Windows.",
+   "thread": "Docker not ready for primetime"
+  },
+  {
+   "id": 21596253,
+   "hint": "Google's game streaming service, two days after it launched",
+   "story": 21596003,
+   "title": "When will Google shut down Stadia?",
+   "year": 2019,
+   "by": "simonebrunozzi",
+   "quote": "I actually think that Stadia will be very successful in the long run, and I think Google will never shut it down.",
+   "verdict": "didn't happen",
+   "outcome": "Google shut it down in January 2023, three years after launch.",
+   "sources": [
+    {
+     "label": "Google",
+     "url": "https://blog.google/products/stadia/message-on-stadia-streaming-strategy/"
+    }
+   ],
+   "settled": 2023,
+   "evidence": "Google announced the end of Stadia in September 2022; it closed on January 18, 2023.",
+   "thread": "When will Google shut down Stadia?"
   }
  ]
 }

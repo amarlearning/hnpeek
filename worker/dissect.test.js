@@ -79,4 +79,9 @@ test('pageMeta builds per-route title, description, and canonical url', () => {
     image: 'https://hnpeek.com/og/dissected/42.png',
   });
   assert.equal(pageMeta('/'), null);
+  const shared = pageMeta('/rewind/predictions', null, false, '8');
+  assert.equal(shared.title, 'I got 8/20 · HNPeek Predictions');
+  assert.equal(shared.image, 'https://hnpeek.com/og/predictions/8.png');
+  assert.equal(shared.canonical, 'https://hnpeek.com/rewind/predictions');
+  for (const s of [null, '', '21', '08', '-1', '8"><script>']) assert.equal(pageMeta('/rewind/predictions', null, false, s).image, undefined); // no made-up scores
 });
