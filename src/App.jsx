@@ -475,6 +475,16 @@ export default function App() {
           </div>
         </div>
       </header>
+      {/* right after the top bar, which they stick to: whatever sits above it (the launch strip) moves them too */}
+      {update && (
+        <div className="getapp pull" role="status">
+          <span className="getapp-peek"><Logo /></span>
+          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
+        </div>
+      )}
+      {fresh && onFeed && (
+        <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
+      )}
       {noTitle && launch /* the top bar sits beside the window buttons, so the strip goes under it */}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
@@ -512,15 +522,6 @@ export default function App() {
       <InstallBar />
       <InstallPill off={openId !== null} />
       <Nudge on={onFeed} onOpen={(path) => openPage(path, 'rewind')} />
-      {update && (
-        <div className="getapp pull" role="status">
-          <span className="getapp-peek"><Logo /></span>
-          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
-        </div>
-      )}
-      {fresh && onFeed && (
-        <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
-      )}
       <main className="panel" ref={list} aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
         {feed === 'saved' && (
           <div className="saved-bar">
