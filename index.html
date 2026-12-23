@@ -22,20 +22,50 @@
 </script>
 <script async src="https://cloud.umami.is/script.js" data-website-id="7025ef44-d4d1-4b17-931c-8665d8ac10d2" data-domains="hnpeek.com" data-exclude-search="true" data-before-send="umamiClean"></script>
 <!-- For a short while after a deploy some Cloudflare servers still have the old version, so this page's own files
-     can come back missing and leave it blank. Try again until they're there. Only while nothing is on screen:
-     never reload on a reader. -->
+     can come back missing and leave it blank. Show the "git pull" screen, check quietly until the files are there, then
+     reload once. Only while nothing is on screen: never reload on a reader. All inline: nothing else may have loaded. -->
 <script>
   (function () {
-    var failed = false;
+    var failed = false, LIMIT = 60000;
+    var CSS = '#upd{--bg:#F6F6EF;--ink:#121211;--mute:#6B6B66;--track:#E3E3D8;position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 6vh;background:var(--bg);color:var(--ink);text-align:center;font:16px/1.5 "Schibsted Grotesk Variable",system-ui,sans-serif}'
+      + '[data-theme=dark] #upd{--bg:#11110F;--ink:#EDEDE6;--mute:#9C9C93;--track:#2D2D29}'
+      + '#upd svg{width:96px;height:96px}#upd h1{margin:26px 0 6px;font-size:24px;font-weight:650;line-height:1.25;letter-spacing:-.02em}#upd p{margin:0;color:var(--mute)}'
+      + '#upd .bar{width:220px;height:6px;margin-top:26px;border-radius:3px;background:var(--track)}#upd .bar i{display:block;width:50px;height:6px;border-radius:3px;background:#FF6600;animation:upd-bar 2.4s ease-in-out infinite}'
+      + '#upd .eyes{animation:upd-eyes 2.4s ease-in-out infinite}#upd .log{height:24px;overflow:hidden;font:14px/24px "Geist Mono Variable",ui-monospace,Menlo,monospace;color:var(--mute)}#upd .log span{display:block;animation:upd-log 10s infinite}'
+      + '#upd button{height:44px;margin-top:22px;padding:0 22px;border:0;border-radius:22px;background:#FF6600;color:#121211;font:inherit;font-weight:650;cursor:pointer}'
+      + '@keyframes upd-bar{50%{transform:translateX(170px)}}@keyframes upd-eyes{0%,100%{transform:translate(-4.6px,1.9px)}50%{transform:translate(.4px,1.9px)}}'
+      + '@keyframes upd-log{0%,22%{transform:none}25%,47%{transform:translateY(-24px)}50%,72%{transform:translateY(-48px)}75%,97%{transform:translateY(-72px)}100%{transform:none}}'
+      + '@media (prefers-reduced-motion:reduce){#upd *{animation:none!important}}';
+    function screen(late) {
+      var el = document.getElementById('upd') || document.body.appendChild(document.createElement('div'));
+      el.id = 'upd';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<style>' + CSS + '</style><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#FF6600"/><circle cx="10.8" cy="17" r="5.2" fill="#fff"/><circle cx="21.2" cy="17" r="5.2" fill="#fff"/>'
+        + (late ? '<circle cx="10.8" cy="19.2" r="2.5"/><circle cx="21.2" cy="19.2" r="2.5"/></svg><h1>merge conflict</h1><p>The new version is taking longer than it should.<br>Give it a minute.</p><button type="button">Try again</button>'
+          : '<g class="eyes"><circle cx="13" cy="17" r="2.5"/><circle cx="23.4" cy="17" r="2.5"/></g></svg><div class="bar" aria-hidden="true"><i></i></div><h1>fresh version, coming right up</h1><div class="log" aria-hidden="true"><span>git pull</span><span>resolving arguments</span><span>rebasing opinions</span><span>squashing hot takes</span></div>');
+      if (late) el.querySelector('button').onclick = function () { location.reload(); };
+    }
+    // Is every file the live version names there, as itself and not as a web page?
+    function ready() {
+      var get = function (u, cache) { return fetch(u, { cache: cache, signal: AbortSignal.timeout(8000) }); };
+      return get('/', 'no-store').then(function (r) { return r.text(); }).then(function (html) {
+        var files = html.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [];
+        return Promise.all(files.map(function (f) { return get(f, 'reload').then(function (r) { return r.ok && !/html/.test(r.headers.get('content-type')); }); }));
+      }).then(function (ok) { return ok.length > 0 && ok.every(Boolean); }).catch(function () { return false; });
+    }
     function retry() {
       if (failed) return;
       failed = true;
-      var n = (+sessionStorage.retry || 0) + 1, more = n <= 12;
-      sessionStorage.retry = more ? n : 0;
-      setTimeout(function () {
-        document.getElementById('root').innerHTML = '<p style="margin:30vh 16px;text-align:center;font:16px system-ui,sans-serif">' + (more ? 'HNPeek is updating…' : 'HNPeek couldn’t load. Please reload in a minute.') + '</p>';
-      }, 300);
-      if (more) setTimeout(function () { location.reload(); }, Math.min(n, 5) * 1000);
+      var now = Date.now(), start = +sessionStorage.retry || now;
+      if (now - start > 2 * LIMIT) start = now; // left over from an earlier deploy
+      sessionStorage.retry = start; // survives the reload, so a reload that fails too doesn't start the minute again
+      setTimeout(function () { screen(false); }, 300);
+      (function wait(good) {
+        setTimeout(function () {
+          if (Date.now() - start > LIMIT) { sessionStorage.removeItem('retry'); return screen(true); }
+          ready().then(function (ok) { if (ok && good) location.reload(); else wait(ok); }); // twice in a row: the next answer may come from a server still behind
+        }, 1500);
+      })(false);
     }
     function ours(t, tag) { return t && t.tagName === tag && (t.src || t.href || '').indexOf(location.origin + '/assets/') === 0; }
     addEventListener('error', function (e) {
