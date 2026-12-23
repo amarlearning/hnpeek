@@ -482,6 +482,17 @@ export default function App() {
           <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
         </div>
       )}
+      {undo && (
+        <div className="toast" role="status">
+          <Logo />
+          <span>{undo.kind === 'hide' ? <>Hiding stories from <b>{undo.d}</b></> : 'Removed from saved'}</span>
+          <button type="button" onClick={() => {
+            if (undo.kind === 'hide') setHidden(hidden.filter((x) => x !== undo.d));
+            else setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
+            setUndo(null);
+          }}>Undo</button>
+        </div>
+      )}
       {fresh && onFeed && (
         <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
       )}
@@ -569,17 +580,6 @@ export default function App() {
           <div className="keys-head"><b>Keyboard shortcuts</b><button type="button" className="x" aria-label="Close" onClick={() => setHelp(false)}><Icon d={CLOSE} /></button></div>
           <ul>{KEYS.map(([k, l]) => <li key={k}><kbd>{k}</kbd>{l}</li>)}</ul>
         </aside>
-      )}
-
-      {undo && (
-        <div className="toast" role="status">
-          <span>{undo.kind === 'hide' ? <>Hiding stories from <b>{undo.d}</b></> : 'Removed from saved'}</span>
-          <button type="button" onClick={() => {
-            if (undo.kind === 'hide') setHidden(hidden.filter((x) => x !== undo.d));
-            else setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
-            setUndo(null);
-          }}>Undo</button>
-        </div>
       )}
 
       {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></ErrorBoundary></main>}

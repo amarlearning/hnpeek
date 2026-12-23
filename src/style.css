@@ -362,6 +362,11 @@ time[data-tip]::after { left: 0; }
 .toast { position: fixed; z-index: 7; left: 0; right: 0; bottom: 24px; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--ink); color: var(--panel); font-size: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .18); animation: rise .25s var(--ease); }
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast button { height: 30px; padding: 0 12px; border-radius: 9px; font-weight: 650; color: inherit; background: color-mix(in srgb, var(--panel) 16%, transparent); }
+.toast svg { flex: none; width: 30px; height: 30px; margin-left: -6px; }
+@media (min-width: 701px) { /* top right, just under the top bar, always in view; the margins add up to no space of its own */
+  .toast { position: sticky; inset: calc(var(--bar) + 12px) auto auto; height: 54px; max-width: 400px; margin: 12px 24px -66px auto; animation-name: pane-in; }
+  :root:has(.pane) .toast { margin-right: calc(100vw - var(--pane-x) + 12px); } /* clear of the open thread's own buttons */
+}
 
 /* Settings page */
 .settings { padding: 0 24px 24px; }
