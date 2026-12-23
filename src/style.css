@@ -443,14 +443,15 @@ time[data-tip]::after { left: 0; }
 .fp .ai { height: 16px; padding: 0 5px; font-size: 10px; }
 
 /* Dissected section */
-.dx-intro { padding: 24px 20px 20px; border-bottom: 1px solid var(--line); }
+.dx-intro { padding: 26px 28px 24px; border-bottom: 1px solid var(--line); }
 .dx-intro h1 { display: flex; align-items: center; gap: 10px; font-size: min(24px, 6.1vw); font-weight: 620; letter-spacing: -.02em; }
 .dx-intro p { margin-top: 8px; color: var(--ink-2); max-width: 65ch; }
 .dx-rule { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .dx-rule span { height: 28px; display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; color: var(--mute); }
 .dx-rule b { color: var(--ink); font-weight: 600; margin: 0 4px; }
 /* Dissected post: a map of the thread (DissectedMap.jsx). Computers list the arguments, phones swipe them. */
-.dpost { --say: #FFEFE3; --mk: #FFC89F; --edge: #DCDCD0; --dots: #CDCDC1; --glide: cubic-bezier(.35, .1, .15, 1); margin: 20px; border: 1px solid var(--line); border-radius: 28px; container-type: inline-size; }
+.dpost { --say: #FFEFE3; --mk: #FFC89F; --edge: #DCDCD0; --dots: #CDCDC1; --glide: cubic-bezier(.35, .1, .15, 1); container-type: inline-size; }
+.dpost + .dpost { border-top: 1px solid var(--line); } /* one white page, a line between posts, like Home: no box in a box */
 :root[data-theme='dark'] .dpost { --say: #2C2119; --mk: #8F4710; --edge: #3A3A33; --dots: #4B4B43; }
 .dx-share { color: var(--mute); }
 .dx-x { color: var(--mute); }
@@ -524,7 +525,7 @@ time[data-tip]::after { left: 0; }
 .dm-go .w { margin-left: -3px; }
 
 /* the way in */
-.dm-end { display: flex; align-items: center; gap: 4px; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.dm-end { display: flex; align-items: center; gap: 4px; margin-top: 14px; }
 .dm-end .act:first-child { margin-left: -6px; }
 .dm-main { display: flex; align-items: center; gap: 8px; height: 42px; margin-left: auto; padding: 0 18px 0 15px; border-radius: 21px; background: var(--ink); color: var(--panel); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .16s, color .16s, transform .16s; }
 .dm-main .ico { width: 18px; height: 18px; }
@@ -1026,7 +1027,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tops-skel i:first-child { grid-area: who; margin: 0; }
   .tops-skel i:last-child { grid-area: text; width: 100%; height: 111px; }
   .crow { padding: 10px 14px; }
-  .dpost { margin: 12px 10px; }
+  .dx-intro { padding: 20px 16px; }
   .branch.d3 .rail-hit { display: none; }
   .branch.d3 > .branch-kids { margin-left: 0; }
   .branch.d3 > .branch-kids > .c > .c-to { display: block; }
