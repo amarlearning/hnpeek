@@ -99,6 +99,10 @@ const startFeed = () => {
   const base = FEED_KEYS.includes(k) ? k : 'topstories';
   return isSearch(initialSearch()) ? feedFromQuery(location.search) : base; // a search link opens the feed it names, not the reader's last one
 };
+// A first visit starts on Cards, so the comments are on the first screen, and keeps it. Readers from before this who
+// never touched the switch stay on Compact. (InstallBar.jsx has already counted this visit.)
+const NEWCOMER = !localStorage.density && !(+localStorage.visits > 1);
+if (NEWCOMER) localStorage.density = 'cards';
 const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
 
 export default function App() {
@@ -153,7 +157,7 @@ export default function App() {
   const settling = fKey !== qKey;
   const searching = isSearch(q);
   const searchRef = useRef(null);
-  const [compact, setCompact] = useState(localStorage.density !== 'cards'); // Compact unless the reader picked Cards
+  const [compact, setCompact] = useState(localStorage.density !== 'cards');
   const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
   // Switching layout: the new list fades in while the switch glides, instead of popping.
   const list = useRef(null);
@@ -495,7 +499,7 @@ export default function App() {
               <button type="button" title="Cards" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
               <button type="button" title="Compact" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
             </div>
-            {compact && feed !== 'saved' && <Hint ready={posts.length > 0 && !isSearch(f) && !localStorage.density && !(+localStorage.visits > 1)} seen="hint" go="Try Cards" onGo={() => setDensity(false)}>Want the top comments too?</Hint>}
+            {NEWCOMER && !compact && feed !== 'saved' && <Hint ready={posts.length > 0 && !isSearch(f)} seen="hint" go="Try Compact" onGo={() => setDensity(true)}>Just want headlines?</Hint>}
           </div>
         )}
         {onFeed && feed !== 'dissected' && feed !== 'saved' && (

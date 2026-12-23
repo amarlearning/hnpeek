@@ -9,7 +9,7 @@ Live at **https://hnpeek.com**. Unofficial, not affiliated with Hacker News or Y
 ## What's inside
 
 - **Feeds**: `Dissected`, `Home`, `New`, `Show HN`, `Ask HN`, plus `Saved` (stored locally in your browser)
-- **Cards & Compact views**: Compact by default for fast scanning, or Cards with generated covers and top 2 comments inline
+- **Cards & Compact views**: Cards with generated covers and the top 2 comments inline (where new visitors start), or Compact for fast scanning
 - **Discussion pages (`/item/<id>`)**: Full comment trees with `Top`, `Most discussed`, and `Newest` sorts, collapsible branches, Author badges, and a direct `HN` link
 - **HN Rewind (`/rewind`)**: Hand-picked defining HN threads since 2007, plus **Forgotten gems** and **Predictions**
 - **Dissected**: short teardowns of the biggest threads, generated with the help of AI, with every quote checked against the real comments
