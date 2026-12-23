@@ -71,7 +71,7 @@ h1, h2, h3, p { margin: 0; }
 .ph-strip .ico { width: 16px; height: 16px; }
 .ph-strip.drop a { animation: ph-drop .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 @media (max-width: 400px) { .ph-strip { padding-right: 36px; } }
-.bar + .ph-strip { margin-bottom: 12px; } /* the installed app: under the top bar */
+.bar + .ph-strip { margin-bottom: 12px; } /* the installed app, title bar hidden: under the top bar */
 .ph-strip :focus-visible, .ph-pop :focus-visible { outline-color: #121211; }
 /* Phones and tablets: the card is the logo's face. It springs up, the eyes pop out and look around, the votes count up. */
 @property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }

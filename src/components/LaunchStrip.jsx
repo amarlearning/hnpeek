@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, CLOSE, UP } from './ui.jsx';
 
-// Product Hunt launch day: an orange line above the top bar on computers (below it in the installed app); on phones and tablets a card that springs up once,
+// Product Hunt launch day: an orange line above the top bar on computers (below it in the installed app when its title bar is hidden); on phones and tablets a card that springs up once,
 // after 10 s on the feeds, and tucks into the same line when closed. The line's × hides it for this
 // visit only: it's back on the next load, or after 5+ minutes away (localStorage.launch: set once the card was shown). ponytail: it hides itself at midnight Pacific; delete this file, its lines in App.jsx, the
 // "Product Hunt" block in style.css, .ph-pop in Nudge.jsx and /api/launch in the Worker after that.
