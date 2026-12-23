@@ -472,7 +472,7 @@ time[data-tip]::after { left: 0; }
 .dx-rule b { color: var(--ink); font-weight: 600; margin: 0 4px; }
 /* Dissected post: a map of the thread (DissectedMap.jsx). Computers list the arguments, phones swipe them. */
 .dpost { --say: #FFEFE3; --mk: #FFC89F; --edge: #DCDCD0; --dots: #CDCDC1; --glide: cubic-bezier(.35, .1, .15, 1); container-type: inline-size; }
-.dpost + .dpost { border-top: 1px solid var(--line); } /* one white page, a line between posts, like Home: no box in a box */
+.dpost + * { border-top: 1px solid var(--line); } /* one white page, a line after each post (before Load more too), like Home: no box in a box */
 :root[data-theme='dark'] .dpost { --say: #2C2119; --mk: #8F4710; --edge: #3A3A33; --dots: #4B4B43; }
 .dx-share { color: var(--mute); }
 .dx-x { color: var(--mute); }
