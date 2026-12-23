@@ -459,10 +459,11 @@ export default function App() {
     document.title = `${found}${/^(show|ask)/.test(feed) ? ` in ${feedName}` : ''} · HNPeek`;
     return () => { document.title = 'HNPeek'; };
   }, [found, feed, openId]);
+  const launch = <LaunchStrip desk={DESK} on={openId === null} />;
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
-      {!APP && <LaunchStrip desk={DESK} on={openId === null} />}
+      {!APP && launch}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
@@ -477,6 +478,7 @@ export default function App() {
           </div>
         </div>
       </header>
+      {APP && launch /* under the top bar, which can sit beside the window buttons */}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
           <span className={onFeed && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />

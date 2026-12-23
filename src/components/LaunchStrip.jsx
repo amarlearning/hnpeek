@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, CLOSE, UP } from './ui.jsx';
 
-// Product Hunt launch day: an orange line above the top bar on computers; on phones and tablets a card that springs up once,
+// Product Hunt launch day: an orange line above the top bar on computers (below it in the installed app); on phones and tablets a card that springs up once,
 // after 10 s on the feeds, and tucks into the same line when closed. The line's × hides it for this
-// visit only: it's back on the next load, or after 5+ minutes away (localStorage.launch: set once the card was shown). ponytail: it hides itself at midnight Pacific; delete this file, its line in App.jsx, the
+// visit only: it's back on the next load, or after 5+ minutes away (localStorage.launch: set once the card was shown). ponytail: it hides itself at midnight Pacific; delete this file, its lines in App.jsx, the
 // "Product Hunt" block in style.css, .ph-pop in Nudge.jsx and /api/launch in the Worker after that.
 const ENDS = Date.UTC(2026, 11, 24, 8);
 const WAIT = 10;
@@ -29,9 +29,9 @@ export default function LaunchStrip({ desk, on, now = Date.now() }) {
 
   useEffect(() => { // the live count; without it the words just leave it out
     if (off) return;
-    const load = () => { if (!document.hidden) fetch('/api/launch').then((r) => r.json()).then((d) => d.votes && setVotes(d.votes)).catch(() => {}); };
-    load();
-    const t = setInterval(load, 300e3);
+    const load = () => fetch('/api/launch').then((r) => r.json()).then((d) => d.votes && setVotes(d.votes)).catch(() => {});
+    load(); // also in a tab opened in the background, or it would show without the count at first
+    const t = setInterval(() => document.hidden || load(), 300e3);
     return () => clearInterval(t);
   }, [off]);
 
