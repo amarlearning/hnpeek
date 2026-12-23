@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { httpUrl } from '../hn.js';
-import { XMark } from './ui.jsx';
+import { Vote, XMark } from './ui.jsx';
 import Hint from './Hint.jsx';
 import ARCHIVES from '../archives.json';
 
@@ -58,9 +58,6 @@ const shareUrl = (list, said) => {
   return `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`https://hnpeek.com/rewind/predictions?score=${score}`)}`;
 };
 
-const Vote = ({ up }) => (
-  <svg className="g-vote" viewBox="0 0 46 40" aria-hidden="true"><path d={up ? 'M23 6L40 34H6Z' : 'M23 34L6 6H40Z'} fill="currentColor" stroke="currentColor" strokeWidth="9" strokeLinejoin="round" /></svg>
-);
 const Pair = ({ sink }) => (
   <div className="g-eyes" style={{ '--sink': sink }} aria-hidden="true">
     <svg viewBox="0 0 216 108">

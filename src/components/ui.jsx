@@ -9,15 +9,12 @@ export const UP = 'M12 3.5 20 12h-4.5v7.5h-7V12H4z';
 export const BUBBLE = 'M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0 0 4.1 1.1z';
 export const SOURCE = 'M5 19V9M12 19V5M19 19v-8';
 export const SHARE = 'M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z';
-export const SUN = 'M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z';
-export const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
 export const LINK = 'M9.5 14.5l5-5M11 6.5l1.2-1.2a4 4 0 0 1 5.6 5.6l-1.3 1.3M13 17.5l-1.2 1.2a4 4 0 0 1-5.6-5.6l1.3-1.3';
 export const OUT = 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4';
 export const ROWS = 'M4 6h16M4 12h16M4 18h16';
 export const CARDS = 'M5 4h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 16h16M4 20h10';
 export const BACK = 'M15 5l-7 7 7 7';
 export const REPLY = 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11';
-export const KEYB = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h1M11 10h1M15 10h1M8 14h8';
 // Empty, error and offline messages share one quiet, centred box.
 export const State = ({ title, children }) => <div className="state" role="status"><b>{title}</b>{children}</div>;
 // Placeholder shaped like what is loading: 'card', 'row' (compact), 'op' (thread header) or 'thread'.
@@ -67,7 +64,6 @@ export const Eyes = ({ mood }) => {
     </svg>
   );
 };
-export const INFO = 'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM12 16v-4M12 8h.01';
 export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const DOWN = 'M12 4v11M7 10.5l5 5 5-5M5 20h14';
 export const CLOSE = 'M6 6l12 12M18 6L6 18';
@@ -76,6 +72,10 @@ export const Icon = ({ d }) => (
   <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 
+// HN's vote arrows: the predictions game and the footer.
+export const Vote = ({ up }) => (
+  <svg className="g-vote" viewBox="0 0 46 40" aria-hidden="true"><path d={up ? 'M23 6L40 34H6Z' : 'M23 34L6 6H40Z'} fill="currentColor" stroke="currentColor" strokeWidth="9" strokeLinejoin="round" /></svg>
+);
 export const XMark = () => (
   <svg className="ico x-ico" viewBox="0 0 24 24" aria-hidden="true">
     <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -90,8 +90,6 @@ export const FILTER = 'M4 6h16M7 12h10M10 18h4';
 export const HIDE = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8';
 export const PREFS = 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4';
 export const BOOKMARK = 'M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16l-6.5 4.5V5a1 1 0 0 1 1-1z';
-export const MAIL = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm0 1 8 6 8-6';
-export const HEART = 'M12 20.5s-7.5-4.7-9.2-9.1C1.7 8.4 3.6 5.5 6.8 5.5c1.9 0 3.4 1 4.2 2.4.8-1.4 2.3-2.4 4.2-2.4 3.2 0 5.1 2.9 4 5.9-1.7 4.4-9.2 9.1-9.2 9.1z';
 export const AiBadge = ({ title = 'Written by AI' }) => <span className="ai" title={title}>AI</span>;
 
 // Isolates render/chunk crashes so one broken view never bricks the whole app.

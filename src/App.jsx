@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, Icon, OUT, SUN, MOON, ROWS, CARDS, KEYB, CLOSE, INFO, DX, PREFS, BOOKMARK, UP, MAIL, HEART, AiBadge, ErrorBoundary, Face, State, Skel, XMark } from './components/ui.jsx';
+import { Logo, RewindEyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
@@ -68,13 +68,6 @@ const writeSwr = (k, list) => {
   try { sessionStorage.setItem('swr:' + k, JSON.stringify({ at: Date.now(), posts: list.slice(0, FIRST) })); } catch {}
 };
 
-// index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
-const ThemeToggle = ({ dark, onFlip }) => (
-  <button type="button" className="tool" onClick={onFlip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} data-tip={dark ? 'Light mode' : 'Dark mode'}>
-    <Icon d={dark ? SUN : MOON} />
-  </button>
-);
-
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
 
 // /item/<id> is the discussion page, /about, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
@@ -113,6 +106,7 @@ export default function App() {
   const [start, setStartS] = useState(localStorage.start || 'last');
   const setStart = (v) => { localStorage.start = v; setStartS(v); };
   const [themePref, setThemePref] = useState(localStorage.theme || 'system');
+  // index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
   const setTheme = (p) => {
     if (p === 'system') localStorage.removeItem('theme'); else localStorage.theme = p;
     document.documentElement.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
@@ -477,11 +471,7 @@ export default function App() {
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
-            <ThemeToggle dark={dark} onFlip={() => setTheme(dark ? 'light' : 'dark')} />
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
-            <button type="button" className="tool kbd-btn" aria-label="Keyboard shortcuts" aria-expanded={help} data-tip="Keyboard shortcuts (?)" onClick={() => setHelp(!help)}><Icon d={KEYB} /></button>
-            <a className="tool" href="/about" aria-label="About HNPeek" data-tip="About HNPeek" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}><Icon d={INFO} /></a>
-            <a className="tool" href="https://news.ycombinator.com" target="_blank" rel="noopener" aria-label="Open Hacker News" data-tip="Open Hacker News"><Icon d={OUT} /></a>
           </div>
         </div>
       </header>
@@ -643,26 +633,18 @@ export default function App() {
 
       {!(onFeed && feed !== 'dissected' && loading && !posts.length) && (
         <footer className={wide ? 'foot wide' : 'foot'}>
-          <div className="foot-top">
-            <button type="button" className={upvoted ? 'foot-btn up on' : 'foot-btn up'} aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}>
-              <Icon d={UP} />
-              <span>{upvoted ? '1 · [self-promo]' : 'Upvote HNPeek'}</span>
-            </button>
-            <a className="foot-btn" href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback">
-              <Icon d={MAIL} /><span>Roast / Feedback</span>
-            </a>
-            <a className="foot-btn" href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener">
-              <XMark />
-              <span>Share on X</span>
-            </a>
-            <a className="foot-btn foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">
-              <Icon d={HEART} /><span>Sponsor</span>
-            </a>
+          {/* An HN post about HNPeek itself. The upvote counts nothing. */}
+          <span className="foot-face" aria-hidden="true">{upvoted ? <Face mood="up" /> : <Logo />}</span>
+          <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
+          <p className="foot-title"><b>Show HN:</b> A readable comment section <span>Not rewritten in Rust (yet).</span></p>
+          <div className="foot-links">
+            <a href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback"><span>Roast /&nbsp;</span>Feedback</a>
+            <a href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener">Share on X</a>
+            <a href="/about" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}>About</a>
+            <button type="button" className="kbd-btn" aria-expanded={help} title="Or press ?" onClick={() => setHelp(!help)}>Shortcuts</button>
+            <a className="foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">Sponsor</a>
           </div>
-          <div className="foot-sub">
-            <span>Show HN: A readable comment section · Not rewritten in Rust (yet).</span>
-            <span>unofficial · not affiliated with YC</span>
-          </div>
+          <span className="foot-note">{upvoted ? '1 point · [self-promo]' : 'unofficial · not affiliated with YC'}</span>
         </footer>
       )}
     </>

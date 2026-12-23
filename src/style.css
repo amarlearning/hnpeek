@@ -108,7 +108,7 @@ h1, h2, h3, p { margin: 0; }
 .mark svg { width: 28px; height: 28px; flex: none; }
 .tools { display: flex; gap: 6px; }
 .tool { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--panel); color: var(--mute); transition: color .15s, border-color .15s; }
-.tool:hover, .tool[aria-current='page'], .tool[aria-expanded='true'] { color: var(--ink); border-color: var(--dot); }
+.tool:hover, .tool[aria-current='page'] { color: var(--ink); border-color: var(--dot); }
 .tool .ico { width: 18px; height: 18px; }
 
 .feeds { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 4px 0 14px; }
@@ -425,18 +425,39 @@ time[data-tip]::after { left: 0; }
 .panel.wide { --col: 880px; } /* the discussion page: text-heavy and nested, so it gets more room */
 
 /* Mini HN-style site footer (404 DNA) */
-.foot { width: min(var(--col), calc(100% - 32px)); margin: auto auto 48px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); display: grid; gap: 12px; }
+.foot { position: relative; width: min(var(--col), calc(100% - 32px)); margin: auto auto 48px; padding: 16px 22px 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; } /* reads like an HN post */
 .foot.wide { --col: 880px; }
-.foot-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.foot-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, border-color .15s, background .15s; }
-.foot-btn .ico { width: 14px; height: 14px; }
-.foot-btn .x-ico { width: 12px; height: 12px; }
-.foot-btn:hover { color: var(--ink); border-color: var(--dot); }
-.foot-btn.up { background: var(--page); color: var(--ink); }
-.foot-btn.up.on { background: var(--tint); border-color: var(--orange); color: var(--orange-ink); }
-.foot-sp { margin-left: auto; background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 620; }
-.foot-sp:hover { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
-.foot-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 11.5px var(--mono); color: var(--mute); }
+.foot-face { position: absolute; right: 26px; bottom: 100%; width: 38px; height: 38px; overflow: hidden; pointer-events: none; } /* the logo peeks over the edge, and pops up when upvoted */
+.foot-face svg { display: block; width: 38px; height: 38px; transform: translateY(14px); transition: transform .4s var(--ease); }
+.foot:has(.foot-up:hover) .foot-face svg { transform: translateY(10px); }
+.foot:has(.foot-up[aria-pressed='true']) .foot-face svg { transform: translateY(5px); }
+.foot-up { grid-area: 1 / 3; justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 104px; height: 34px; padding: 0 14px 0 12px; border: 1px solid var(--line); border-radius: 17px; font-size: 13.5px; font-weight: 600; color: var(--ink); transition: background .15s, color .15s, border-color .15s, transform .15s var(--ease); } /* HN's triangle, so it never reads as back to top */
+.foot-up svg { width: 13px; height: 11px; color: var(--orange); }
+.foot-up:hover { border-color: var(--orange); }
+.foot-up:active { transform: scale(.94); }
+.foot-up[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); }
+.foot-up[aria-pressed='true'], .foot-up[aria-pressed='true'] svg { color: #121211; }
+.foot-title { grid-area: 1 / 1 / auto / 3; margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.foot-title b { font-weight: inherit; color: var(--orange-ink); }
+.foot-title span { margin-left: 4px; font-size: 13px; font-weight: 420; letter-spacing: 0; color: var(--mute); }
+.foot-links { grid-area: 2 / 1 / auto / 3; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.foot-links > * { display: inline-flex; align-items: center; height: 30px; font-size: 13px; font-weight: 540; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s; }
+.foot-links > :hover, .foot-links [aria-current='page'] { color: var(--ink); }
+.foot-links .foot-sp { color: var(--orange-ink); }
+.foot-note { justify-self: end; font: 11.5px var(--mono); color: var(--mute); white-space: nowrap; }
+@media (max-width: 1023px), (hover: none) { /* tablets and phones: logo, words, upvote; then links a thumb tall */
+  .foot { padding: 20px 24px 12px; margin-bottom: 78px; } /* room for the back-to-top button */
+  .foot-face { position: static; width: 40px; height: 40px; overflow: visible; }
+  .foot-face svg, .foot:has(.foot-up:hover) .foot-face svg { width: 40px; height: 40px; transform: none; }
+  .foot:has(.foot-up[aria-pressed='true']) .foot-face svg { transform: translateY(-5px) rotate(-4deg); }
+  .foot-title { grid-area: 1 / 2; font-size: 17px; line-height: 1.3; }
+  .foot-title b { display: none; }
+  .foot-title span { display: block; margin: 1px 0 0; font-size: 13.5px; }
+  .foot-up { height: 40px; min-width: 108px; border-radius: 20px; font-size: 14.5px; background: var(--panel); }
+  .foot-links { grid-area: 2 / 1 / auto / 3; gap: 0 26px; margin-top: 12px; }
+  .foot-links > * { height: 44px; font-size: 14.5px; color: var(--ink-2); }
+  .foot-note { grid-area: 2 / 3; margin-top: 12px; }
+}
 
 /* AI pill: marks everything machine-written */
 .ai { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: var(--tint); color: var(--orange-ink); font: 600 11px/1 var(--sans); letter-spacing: .02em; }
@@ -977,11 +998,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
   .bar { background: color-mix(in srgb, var(--panel) 90%, transparent); border-bottom: 1px solid var(--line); }
   .bar-in, .feeds { width: 100%; padding: 0 12px; }
-  .tools { gap: 2px; }
-  .tool { width: 32px; height: 32px; border-color: transparent; background: none; }
-  /* Rewind keeps its fill, but as a smaller disc inside the same 32px tap area, so it doesn't loom over the bare icons */
-  .tool.rewind { padding: 3px; border: 0; background-clip: content-box; }
-  .tool.rewind .ico { width: 26px; height: 26px; }
+  .tools { gap: 8px; }
   /* Phones: floating frosted glass pill dock at the bottom with gliding orange active pill */
   .pills { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 0; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); overflow: visible; }
   :root[data-theme='dark'] .pills { border-color: rgb(255 255 255 / .12); box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
@@ -1005,11 +1022,14 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .about-grid, .about-faq { grid-template-columns: 1fr; }
   #root { min-height: calc(100dvh - 94px - env(safe-area-inset-bottom)); }
   .panel { width: 100%; border: 0; border-radius: 0; margin: 0; }
-  .foot { width: 100%; margin: auto 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 16px 14px 22px; }
-  .foot-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .foot-btn { height: 38px; padding: 0 10px; font-size: 12.5px; }
-  .foot-sp { margin-left: 0; }
-  .foot-sub { flex-direction: column; align-items: flex-start; gap: 4px; }
+  /* Phones: the page ends in a soft band that runs on behind the tab bar, the links edge to edge */
+  .foot { --under: calc(94px + env(safe-area-inset-bottom)); width: 100%; margin: auto 0 calc(-1 * var(--under)); padding: 24px 20px calc(var(--under) + 10px); border: 0; border-radius: 0; background: var(--soft); column-gap: 12px; }
+  .foot-title { font-size: min(16.5px, 4.1vw); text-wrap: balance; }
+  .foot-title span { display: none; } /* the pill needs the room */
+  .foot-links { grid-column: 1 / -1; justify-content: space-between; gap: 0 8px; }
+  .foot-links > * { font-size: min(14.5px, 4vw); }
+  .foot-links span { display: none; }
+  .foot-note { grid-area: 3 / 1 / auto / -1; justify-self: start; margin: 0; height: 34px; line-height: 34px; } /* level with the back-to-top button */
   .post { padding: 14px 14px 12px; }
   /* Comments as a strip of cards to swipe, each in its commenter's colour, ending in an orange "View all" card */
   .post-main { display: flex; flex-direction: column; }
@@ -1333,6 +1353,9 @@ button.act:hover, a.act:hover { background: var(--soft); }
 }
 .crow, .post { cursor: pointer; } /* a click or tap anywhere on a story opens it (openRow in App.jsx) */
 :root:has(.pane) :is(.feeds, .panel:not(.pane), .foot, .fresh) { translate: calc(var(--edge) - 50vw + var(--col) / 2) 0; }
+:root:has(.pane) .foot-note { grid-area: 3 / 1 / auto / -1; justify-self: start; } /* no room beside the links */
+:root:has(.pane) .foot-title span { display: none; }
+:root:has(.pane) .foot-links { grid-column: 1 / -1; }
 :root:has(.pane) .bar { --col: 1696px; }
 /* the narrower feed: layout switch as icons, tighter pills and picks */
 :root:has(.pane) :is(.feeds, .feeds-row) { gap: 8px; }
