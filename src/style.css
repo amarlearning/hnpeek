@@ -1141,6 +1141,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .g-btns .g-share b { margin-top: -8px; }
   .g-head.play { height: 52px; }
   .g-face .g-eyes { width: 84px; margin-left: -42px; }
+  .g-back .g-eyes { translate: 0 max(var(--sink, 20px), 28px); } /* clear of the longest answer */
 }
 @media (max-width: 380px) {
   .g-head .g-prog { font-size: 14px; }
@@ -1227,7 +1228,50 @@ button.act:hover, a.act:hover { background: var(--soft); }
    The install pill's look and corner (that one never shows in the app). Unlike it, this one shows on every page and window size. */
 .getapp.pull { display: block; }
 .pull .getapp-go { font: 600 14.5px var(--mono); }
+.pull .getapp-go small { display: none; }
 .pull .getapp-go::after { top: auto; bottom: calc(100% + 38px); right: 0; } /* above the peeking logo */
 @media (max-width: 1460px) { :root:has(.getapp.pull) .to-top { bottom: 96px; } }
 @media (max-width: 2160px) { :root:has(.pull) .pane .threads { padding-bottom: 96px; } :root:has(.pane) .pull .getapp-peek { display: none; } :root:has(.pane) .pull .getapp-go::after { bottom: calc(100% + 8px); } } /* no room beside the pane: the pill floats over it, and the last comment can scroll clear */
-@media (max-width: 700px) { .getapp.pull { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); } :root:has(.getapp.pull) .to-top { bottom: calc(156px + env(safe-area-inset-bottom)); } }
+@media (min-width: 701px) and (max-width: 1199px) and (hover: hover) { :root:has(.g-split) .getapp.pull { position: absolute; top: calc(var(--bar) + 2px); bottom: auto; } :root:has(.g-split) .pull .getapp-peek { display: none; } } /* narrow windows on a computer: beside the feeds, clear of the game's buttons */
+@media (max-width: 700px), (max-width: 1199px) and (hover: none) {
+  /* Phones and tablets: it pops down out of the logo, in the same spot on every page. The top bar grows a row for it, so it never covers a page's own controls. */
+  :root:has(.getapp.pull) { --row: 60px; --bar: calc(var(--row) + 42px); }
+  :root:has(.getapp.pull) .bar-in { height: var(--row); }
+  :root:has(.getapp.pull) .to-top { bottom: 24px; }
+  .getapp.pull { z-index: 6; top: calc(var(--row) - 5px); right: auto; bottom: auto; left: max(12px, calc(50% - var(--half, 400px) - 4px)); clip-path: inset(-10px -20px -24px); animation: none; } /* cut off at the logo's edge, so it comes out from behind it */
+  :root:has(.bar.wide) .getapp.pull { --half: 440px; }
+  .getapp.pull::before { content: ''; position: absolute; top: -4px; left: 12px; width: 12px; height: 12px; border-radius: 3px 0 0; background: var(--ink); rotate: 45deg; animation: pull-tip .3s .62s var(--ease) backwards; }
+  .pull .getapp-peek { display: none; }
+  /* The logo looks down, a ball drops out of it, bounces, and unrolls into the pill. */
+  .pull .getapp-go { gap: 8px; height: 36px; padding: 0 15px 0 6px; font-size: 13.5px; box-shadow: none; animation: pull-drop .75s .25s cubic-bezier(.3, 0, .6, 1) backwards, pull-open .6s .95s cubic-bezier(.3, 1.25, .5, 1) backwards; }
+  .pull .getapp-go::after { content: none; }
+  :root:has(.getapp.pull) .mark svg { transform-origin: 50% 100%; animation: pull-nudge .5s .05s ease-in-out; }
+  :root:has(.getapp.pull) .mark circle:nth-of-type(n + 3) { transform: translate(-1.7px, 2.2px); transition: transform .25s var(--ease); }
+  .pull .getapp-go small { display: inline; font: 500 13.5px var(--sans); opacity: .75; }
+  .pull .getapp-ic { order: -1; width: 24px; height: 24px; animation: pull-spin 1.35s .25s cubic-bezier(.2, .6, .2, 1) backwards; }
+  .pull .getapp-ic .ico { width: 14px; height: 14px; }
+}
+@media (max-width: 700px) {
+  :root:has(.getapp.pull) { --row: 56px; }
+  .getapp.pull { left: 9px; }
+  :root:has(.getapp.pull) .to-top { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+/* The Predictions deck fills the phone, so the row for the pill comes out of the space around its buttons. */
+@media (max-width: 700px) and (max-height: 800px) {
+  :root:has(.getapp.pull) .g-deck { --rest: 310px; padding-top: 10px; }
+  :root:has(.getapp.pull) .g-btns { gap: 7px 12px; height: 91px; margin-top: 16px; }
+  :root:has(.getapp.pull) .g-btns :is(button, a) { height: 50px; }
+  :root:has(.getapp.pull) .g .g-btns .g-restart { height: 32px; border-radius: 11px; font-size: 14px; }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  :root:has(.getapp.pull) .g-deck { --rest: 284px; padding-top: 4px; }
+  :root:has(.getapp.pull) .g-head.play { height: 44px; }
+  :root:has(.getapp.pull) .g-btns { height: 85px; margin-top: 10px; }
+  :root:has(.getapp.pull) .g-btns :is(button, a) { height: 46px; }
+  :root:has(.getapp.pull) .g .g-btns .g-restart { height: 30px; }
+}
+@keyframes pull-nudge { 35% { transform: scale(1.1, .82); } 65% { transform: scale(.95, 1.07); } }
+@keyframes pull-drop { from { transform: translateY(-48px); } 45% { transform: none; animation-timing-function: cubic-bezier(.3, .6, .6, 1); } 66% { transform: translateY(-9px); animation-timing-function: cubic-bezier(.4, 0, .7, .4); } 84% { transform: none; animation-timing-function: ease-out; } 92% { transform: translateY(-2px); } }
+@keyframes pull-open { from { clip-path: inset(0 calc(100% - 36px) 0 0 round 18px); } to { clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes pull-tip { from { scale: 0; } }
+@keyframes pull-spin { from { rotate: -540deg; } }

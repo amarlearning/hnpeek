@@ -382,7 +382,7 @@ export default function App() {
     return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
   }, []);
   // Installed apps, phones included: has a newer HNPeek gone live since this window loaded?
-  // Checks on return (focus, visibility, online) and on feed navigation, at most once a minute; offers a reload on the feed, never reloads by itself.
+  // Checks on return (focus, visibility, online) and when moving between pages, at most once a minute; offers a reload on every page, never reloads by itself.
   const [update, setUpdate] = useState(false);
   const checkUpdate = useRef(() => {});
   useEffect(() => {
@@ -406,7 +406,7 @@ export default function App() {
     addEventListener('focus', check); addEventListener('online', check); document.addEventListener('visibilitychange', check);
     return () => { checkUpdate.current = () => {}; removeEventListener('focus', check); removeEventListener('online', check); document.removeEventListener('visibilitychange', check); };
   }, [update]);
-  useEffect(() => { if (onFeed) checkUpdate.current(); }, [feed, onFeed]);
+  useEffect(() => { checkUpdate.current(); }, [feed, openId]);
   const showFresh = () => { setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
@@ -505,10 +505,10 @@ export default function App() {
 
       <InstallBar />
       <InstallPill off={openId !== null} />
-      {update && onFeed && (
+      {update && (
         <div className="getapp pull" role="status">
           <span className="getapp-peek"><Logo /></span>
-          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
+          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
         </div>
       )}
       {fresh && onFeed && (
