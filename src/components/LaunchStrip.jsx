@@ -2,22 +2,30 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, CLOSE, UP } from './ui.jsx';
 
 // Product Hunt launch day: an orange line above the top bar on computers; on phones and tablets a card that springs up once,
-// after 10 s on the feeds, and tucks into the same line when closed. The line's × removes it for good
-// (localStorage.launch: 'bar' once the card was shown, then 'closed'). ponytail: it hides itself at midnight Pacific; delete this file, its line in App.jsx, the
+// after 10 s on the feeds, and tucks into the same line when closed. The line's × hides it for this
+// visit only: it's back on the next load, or after 5+ minutes away (localStorage.launch: set once the card was shown). ponytail: it hides itself at midnight Pacific; delete this file, its line in App.jsx, the
 // "Product Hunt" block in style.css, .ph-pop in Nudge.jsx and /api/launch in the Worker after that.
 const ENDS = Date.UTC(2026, 11, 24, 8);
 const WAIT = 10;
+const AWAY = 5 * 60e3;
 const PH = { href: 'https://www.producthunt.com/products/hnpeek', target: '_blank', rel: 'noopener' };
 
 // desk: a computer. on: a feed is showing on its own.
 export default function LaunchStrip({ desk, on, now = Date.now() }) {
-  const [seen, setSeen] = useState(() => localStorage.launch || (desk ? 'bar' : ''));
+  const [seen, setSeen] = useState(() => (desk || localStorage.launch ? 'bar' : ''));
   const [votes, setVotes] = useState(null);
   const [pop, setPop] = useState(''); // the card: '', 'in' or 'bye'
   const n = useRef(0);
   const off = seen === 'closed' || now >= ENDS;
   const bar = seen === 'bar' && !pop;
-  const move = (to) => { localStorage.launch = to; setSeen(to); };
+
+  useEffect(() => { // phones keep a tab alive for days, so coming back to it counts as a new visit
+    if (seen !== 'closed') return;
+    let left = 0;
+    const flip = () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > AWAY) setSeen('bar'); };
+    document.addEventListener('visibilitychange', flip);
+    return () => document.removeEventListener('visibilitychange', flip);
+  }, [seen]);
 
   useEffect(() => { // the live count; without it the words just leave it out
     if (off) return;
@@ -33,7 +41,8 @@ export default function LaunchStrip({ desk, on, now = Date.now() }) {
     if (off || seen || !on) return;
     const t = setInterval(() => {
       if (document.hidden || ++n.current < WAIT || document.querySelector('.hint, .pull, .nudge')) return; // one pointer at a time
-      move('bar'); // shown once, whatever they do with it
+      localStorage.launch = 'bar'; // shown once, whatever they do with it
+      setSeen('bar');
       setPop('in');
     }, 1000);
     return () => clearInterval(t);
@@ -53,7 +62,7 @@ export default function LaunchStrip({ desk, on, now = Date.now() }) {
           <span className="ph-p" aria-hidden="true">P</span><b>Live on Product Hunt today</b>
           {votes && <span className="ph-n" role="img" aria-label={`${votes} upvotes`}><Icon d={UP} />{votes}</span>}
         </a>
-        <button type="button" aria-label="Close" onClick={() => move('closed')}><Icon d={CLOSE} /></button>
+        <button type="button" aria-label="Close" onClick={() => setSeen('closed')}><Icon d={CLOSE} /></button>
       </aside>
     );
   }
