@@ -1,96 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getJSON, item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT, SHARE, BACK, AiBadge, State, Skel, XMark } from './ui.jsx';
+import DissectedMap from './DissectedMap.jsx';
 
-const PREV = 'M15 6l-6 6 6 6';
-const NEXT = 'M9 6l6 6-6 6';
 const ORIGIN = 'https://hnpeek.com';
-
-const Progress = ({ at, total }) => (
-  <div className="cs-prog" aria-hidden="true">
-    {Array.from({ length: total }, (_, i) => <i key={i} className={i <= at ? 'on' : ''} />)}
-  </div>
-);
-
-const pad2 = (n) => String(n).padStart(2, '0');
-const linesOf = (body) => String(body || '').split('\n').map((s) => s.trim()).filter(Boolean);
-
-// Instagram-style carousel: an orange cover slide, then one editorial slide per part with visible receipts.
-const Carousel = ({ d, onOpen }) => {
-  const track = useRef(null);
-  const [at, setAt] = useState(0);
-  const total = d.slides.length + 1;
-  const go = (n) => track.current.scrollTo({ left: n * track.current.clientWidth, behavior: 'smooth' });
-  const onScroll = (e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth));
-  const onKeyDown = (e) => {
-    if (e.key === 'ArrowRight' && at < total - 1) { e.preventDefault(); go(at + 1); }
-    if (e.key === 'ArrowLeft' && at > 0) { e.preventDefault(); go(at - 1); }
-  };
-
-  return (
-    <div className="carousel">
-      <div className="track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}
-        role="region" aria-roledescription="carousel" aria-label={`Dissected: ${d.title}`}>
-        <section className="cs first" aria-label={`Slide 1 of ${total}`}>
-          <div className="cs-hd">
-            <Progress at={0} total={total} />
-            <div className="cs-meta">
-              <span className="cs-top">Dissected <AiBadge /></span>
-              <span className="cs-idx">{pad2(1)} / {pad2(total)}</span>
-            </div>
-          </div>
-          <div className="cs-mid">
-            <h2>{d.title}</h2>
-          </div>
-          <p className="cs-hint">{d.slides.length} {d.slides.length === 1 ? 'part' : 'parts'} · swipe or use arrows →</p>
-        </section>
-        {d.slides.map((s, i) => {
-          const lines = linesOf(s.body);
-          const lead = s.sources?.[0];
-          return (
-            <section className="cs part" key={s.kind} aria-label={`Slide ${i + 2} of ${total}: ${s.kind}`}>
-              <div className="cs-hd">
-                <Progress at={i + 1} total={total} />
-                <div className="cs-meta">
-                  <span className="cs-pill">{s.kind}</span>
-                  <span className="cs-idx">{pad2(i + 2)} / {pad2(total)}</span>
-                </div>
-              </div>
-              <div className="cs-mid">
-                <h3>{s.title}</h3>
-                {lines.length > 1 ? (
-                  <ol className="cs-list">
-                    {lines.map((l, k) => <li key={k}><span>{pad2(k + 1)}</span><p>{l}</p></li>)}
-                  </ol>
-                ) : <p className="cs-body">{s.body}</p>}
-              </div>
-              {/* Receipts: word-for-word quote, each name opening that comment in HNPeek, with a small link to it on HN. */}
-              <div className="cs-rcpt">
-                {lead?.quote && <blockquote className="cs-q">“{lead.quote}”</blockquote>}
-                <div className="by">
-                  <span className="by-lbl">Receipts:</span>
-                  {s.sources.map((c) => (
-                    <span key={c.id} className="rc">
-                      <a href={`/item/${d.id}#c${c.id}`} title={`“${c.quote}”`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(d.id, c.id); }}>@{c.by}</a>
-                      <a className="rc-hn" href={`https://news.ycombinator.com/item?id=${c.id}`} target="_blank" rel="noopener" aria-label={`${c.by}’s comment on Hacker News`} title="Open on Hacker News"><Icon d={OUT} /></a>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-      {at > 0 && <button type="button" className="cnav prev" aria-label="Previous slide" onClick={() => go(at - 1)}><Icon d={PREV} /></button>}
-      {at < total - 1 && <button type="button" className="cnav next" aria-label="Next slide" onClick={() => go(at + 1)}><Icon d={NEXT} /></button>}
-      <div className="dots">
-        {Array.from({ length: total }, (_, i) => (
-          <button key={i} type="button" className={i === at ? 'on' : ''} aria-label={`Go to slide ${i + 1}`} aria-current={i === at} onClick={() => go(i)}><i /></button>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 // Copy link / native share + direct X share for a Dissected teardown permalink (/dissected/<id>).
 const TeardownShare = ({ d }) => {
@@ -116,17 +29,11 @@ const TeardownShare = ({ d }) => {
 
 const TeardownCard = ({ d, s, onOpen }) => (
   <article className="dpost">
-    <Carousel d={d} onOpen={onOpen} />
-    <div className="dpost-body">
-      <div className="actions">
-        <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{s?.score ?? d.points}</span></span>
-        <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{s?.descendants ?? d.comments}</span></button>
-        <a className="act" href={`https://news.ycombinator.com/item?id=${d.id}`} target="_blank" rel="noopener" aria-label="Open the thread on Hacker News" data-tip="Open on HN"><Icon d={OUT} /></a>
-        <TeardownShare d={d} />
-      </div>
-      <p className="cap"><b>{d.title}</b></p>
-      <p className="note">AI map of the discussion, quotes checked against the real comments. <button type="button" className="dx-read" onClick={() => onOpen(d.id)}>Read the full thread →</button></p>
-    </div>
+    <DissectedMap d={d} s={s} onOpen={onOpen}>
+      <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{(s?.score ?? d.points).toLocaleString('en-US')}</span></span>
+      <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
+      <TeardownShare d={d} />
+    </DissectedMap>
   </article>
 );
 
@@ -140,14 +47,15 @@ export function DissectedItem({ id, onOpen, onBack }) {
 
   const load = () => {
     setState('loading');
-    fetch(`/api/dissected/${id}`).then(async (r) => {
+    fetch(`/api/dissected/${id}?v=2`).then(async (r) => {
       if (r.status === 404) return setState('missing');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const { item: row } = await r.json();
+      if (!row.map) throw new Error('no map'); // an answer from before the map layout
       setD(row);
       setState('ready');
       item(row.id).then((s) => s && setStat(s), () => {});
-    }, () => setState('error'));
+    }).catch(() => setState('error'));
   };
 
   useEffect(() => {
@@ -202,7 +110,8 @@ export default function Dissected({ onOpen }) {
     if (busy.current) return;
     busy.current = true;
     setState('loading');
-    getJSON(`/api/dissected${before ? `?before=${before}` : ''}`).then(({ items, next: n }) => {
+    getJSON(`/api/dissected?v=2${before ? `&before=${before}` : ''}`).then(({ items: all, next: n }) => {
+      const items = all.filter((d) => d.map); // for the minute after a deploy when an old server may still answer
       setList((l) => (before ? [...l, ...items] : items));
       setNext(n);
       setState('ready');
@@ -229,11 +138,11 @@ export default function Dissected({ onOpen }) {
     <div ref={wrap}>
       <div className="dx-intro">
         <h1>Understand the big threads <AiBadge /></h1>
-        <p>A map of HN’s biggest discussions: the main arguments, where people disagree, the best counterpoint, and claims worth checking. Every point links to the comments it quotes, so you can jump into the thread where it gets interesting.</p>
+        <p>HN’s biggest discussions as maps. Every dot is a comment, and the big arguments have names. Open one to read what people said, then jump into the thread right there.</p>
         <div className="dx-rule">
           <span>From HN’s best list</span>
-          <span>Quotes checked word for word</span>
-          <span>Then read the thread</span>
+          <span>Real comments, word for word</span>
+          <span>Tap one to read on</span>
         </div>
       </div>
 

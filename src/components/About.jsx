@@ -39,7 +39,7 @@ export default function About({ onBack }) {
             </div>
             <div className="about-card">
               <h3>Dissected <AiBadge /></h3>
-              <p>Short, structured maps of HN’s biggest discussions — the main arguments, where people disagree, the best counterpoint, claims worth checking, and open questions. It’s the only place AI is used, and every quote is checked word for word against the real comments.</p>
+              <p>Maps of HN’s biggest discussions: every comment is a dot, and the big arguments have names. Open one to read a real comment and a reply to it, word for word. It’s the only place AI is used: it writes the short intro, picks the arguments and names them.</p>
             </div>
             <div className="about-card">
               <h3>HN Rewind &amp; Saved queue</h3>

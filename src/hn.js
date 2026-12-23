@@ -311,10 +311,10 @@ export const searchIds = async (f, feed) => {
 };
 
 // Where a thread leads next. Does it have a teardown? Only asks the server for threads that could.
-const teardown = cached((id) => getJSON(`/api/dissected/${id}`), 50, 300_000);
+const teardown = cached((id) => getJSON(`/api/dissected/${id}?v=2`), 50, 300_000);
 export const hasTeardown = async (s) => {
   if (s.id < FIRST_ID || (s.descendants ?? 0) < MIN_COMMENTS) return false;
-  try { return (await teardown(s.id)).item.slides.length > 0; } catch { return false; }
+  try { return Boolean((await teardown(s.id)).item.map); } catch { return false; }
 };
 // The week's biggest argument the reader hasn't opened yet (the Big arguments pick, most comments first). null if none.
 const argumentIds = cached(() => searchIds(withPick('arguments'), 'topstories'), 1, 600_000);

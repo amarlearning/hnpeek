@@ -44,10 +44,10 @@ export const renderOgSvg = (d) => {
   const titleLH = Math.round(titleSize * 1.12);
   const titleTop = titleLines.length === 1 ? 265 : titleLines.length === 2 ? 235 : 205;
 
-  const firstBody = d.slides?.[0]?.body || '';
+  const firstBody = d.map?.about || '';
   const subLines = firstBody ? wrap(firstBody, 62, 2) : [];
   const subTop = titleTop + titleLines.length * titleLH + 28;
-  const parts = Array.isArray(d.slides) ? d.slides.length : 0;
+  const parts = d.map?.parts?.length ?? 0;
   const pts = d.points ?? 0;
   const coms = d.comments ?? 0;
 
@@ -88,7 +88,7 @@ export const renderOgSvg = (d) => {
 
   <!-- Bottom rule & stats -->
   <line x1="68" y1="534" x2="1132" y2="534" stroke="#121211" stroke-opacity="0.2" stroke-width="2"/>
-  <text x="68" y="578" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, monospace" font-size="21" font-weight="600" fill="#121211" fill-opacity="0.78">${parts} ${parts === 1 ? 'part' : 'parts'} · quotes checked word for word</text>
+  <text x="68" y="578" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, monospace" font-size="21" font-weight="600" fill="#121211" fill-opacity="0.78">${parts} big arguments, in people’s own words</text>
   <text x="1132" y="578" text-anchor="end" font-family="DejaVu Sans Mono, Liberation Mono, Menlo, monospace" font-size="21" font-weight="600" fill="#121211" fill-opacity="0.78">▲ ${pts} · ${coms} comments · hnpeek.com</text>
 </svg>`;
 };

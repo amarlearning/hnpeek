@@ -262,7 +262,7 @@ test('where a thread leads next', async () => {
   const hit = (id, n) => ({ objectID: String(id), title: 'x', url: '', points: 1, num_comments: n });
   globalThis.fetch = async (u) => {
     asked.push(u);
-    const body = u.includes('/api/dissected/') ? { item: { slides: u.endsWith('1') ? [{ kind: 'Open questions' }] : [] } }
+    const body = u.includes('/api/dissected/') ? { item: { map: u.endsWith('1?v=2') ? { parts: [] } : null } }
       : u.includes('/item/') ? stories[u.match(/(\d+)\.json/)[1]]
       : { hits: [hit(13, 200), hit(9, 900), hit(10, 800), hit(11, 700), hit(12, 600)] };
     return { ok: true, json: async () => body };
@@ -273,7 +273,7 @@ test('where a thread leads next', async () => {
     assert.equal(await nextArgument(9, new Set([10, 13]), ['hidden.com']), null);
     const big = FIRST_ID - (FIRST_ID % 10) + 11; // ends in 1
     assert.equal(await hasTeardown({ id: big, descendants: 100 }), true);
-    assert.equal(await hasTeardown({ id: big + 1, descendants: 100 }), false); // an empty teardown
+    assert.equal(await hasTeardown({ id: big + 1, descendants: 100 }), false); // no map
     asked.length = 0;
     assert.equal(await hasTeardown({ id: big, descendants: 99 }), false);
     assert.equal(await hasTeardown({ id: FIRST_ID - 1, descendants: 900 }), false);
