@@ -187,13 +187,17 @@ const renderMeta = async (req, env, url) => {
   const dxMatch = url.pathname.match(/^\/dissected\/(\d+)\/?$/);
   let data = null;
   let hasOgImage = false;
+  let missing = false; // only when the lookup answered: a failed one keeps the 200
   if (itemMatch) {
     try {
       const r = await fetch(`${FB}/item/${itemMatch[1]}.json`, {
         cf: { cacheTtl: 300, cacheEverything: true },
         signal: AbortSignal.timeout(2500),
       });
-      if (r.ok) data = await r.json();
+      if (r.ok) {
+        data = await r.json();
+        missing = !data || Boolean(data.deleted || data.dead);
+      }
     } catch {}
   } else if (dxMatch && env.DB) {
     const id = Number(dxMatch[1]);
@@ -202,13 +206,14 @@ const renderMeta = async (req, env, url) => {
         env.DB.prepare(`SELECT id, title, map FROM dissected WHERE id = ? AND map IS NOT NULL LIMIT 1`).bind(id).first(),
         env.ASSETS.fetch(new Request(new URL(`/og/dissected/${id}.png`, req.url), { method: 'HEAD' })).catch(() => null),
       ]);
+      missing = !row;
       if (row) data = { ...row, map: JSON.parse(row.map) };
       hasOgImage = Boolean(ogRes?.ok && (ogRes.headers.get('content-type') || '').includes('image/'));
     } catch {}
   }
   const meta = pageMeta(url.pathname, data, hasOgImage, url.searchParams.get('score'));
   if (!meta) return asset;
-  return new HTMLRewriter()
+  const page = new HTMLRewriter()
     .on('title', { element(el) { if (meta.title) el.setInnerContent(meta.title); } })
     .on('meta[name="description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
     .on('meta[property="og:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
@@ -221,6 +226,11 @@ const renderMeta = async (req, env, url) => {
     .on('meta[name="twitter:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
     .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.canonical || meta.url); } })
     .transform(asset);
+  if (!missing) return page;
+  // The app still loads and says the thread isn't here; search engines get a real 404. No etag, or a revisit would be answered 304.
+  const headers = new Headers(page.headers);
+  headers.delete('etag');
+  return new Response(page.body, { status: 404, headers });
 };
 
 const STATIC_ROUTES = ['/', '/dissected', '/rewind', '/rewind/gems', '/rewind/predictions', '/about', '/install'];

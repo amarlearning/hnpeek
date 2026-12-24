@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPicks, mapOf, passage, promptOf, readThread, toText } from './dissect.js';
-import { pageMeta } from './index.js';
+import worker, { pageMeta } from './index.js';
 
 const story = { children: [
   { id: 1, author: 'ann', text: 'It&#x27;s a business move, not security.<p>Decompiling gets most of it back.', children: [
@@ -100,4 +100,26 @@ test('pageMeta builds per-route title, description, and canonical url', () => {
   assert.equal(shared.image, 'https://hnpeek.com/og/predictions/8.png');
   assert.equal(shared.canonical, 'https://hnpeek.com/rewind/predictions');
   for (const s of [null, '', '21', '08', '-1', '8"><script>']) assert.equal(pageMeta('/rewind/predictions', null, false, s).image, undefined); // no made-up scores
+});
+
+test('threads and teardowns that do not exist answer 404, a failed lookup does not', async (t) => {
+  globalThis.HTMLRewriter = class { on() { return this; } transform(r) { return r; } }; // only exists in Workers
+  t.after(() => { delete globalThis.HTMLRewriter; });
+  const status = async (path, { hn, row } = {}) => {
+    t.mock.method(globalThis, 'fetch', async () => hn());
+    const env = {
+      ASSETS: { fetch: async () => new Response('<html>', { headers: { 'content-type': 'text/html', etag: 'x' } }) },
+      DB: { prepare: () => ({ bind: () => ({ first: async () => row() }) }) },
+    };
+    return (await worker.fetch(new Request(`https://hnpeek.com${path}`), env)).status;
+  };
+  assert.equal(await status('/item/1', { hn: () => Response.json({ id: 1, title: 'SQLite' }) }), 200);
+  assert.equal(await status('/item/1', { hn: () => Response.json(null) }), 404);
+  assert.equal(await status('/item/1', { hn: () => Response.json({ id: 1, deleted: true }) }), 404);
+  assert.equal(await status('/item/1', { hn: () => new Response('', { status: 503 }) }), 200);
+  assert.equal(await status('/item/1', { hn: () => { throw new Error('timeout'); } }), 200);
+  assert.equal(await status('/dissected/1', { row: () => ({ id: 1, title: 'SQLite', map: '{}' }) }), 200);
+  assert.equal(await status('/dissected/1', { row: () => null }), 404);
+  assert.equal(await status('/dissected/1', { row: () => { throw new Error('D1 down'); } }), 200);
+  assert.equal(await status('/about'), 200);
 });
