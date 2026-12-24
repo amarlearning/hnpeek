@@ -2,6 +2,7 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 
 :root {
+  --out: cubic-bezier(.22, .8, .24, 1);
   --page: #F6F6EF;       /* HN's beige */
   --panel: #FFFFFF;
   --ink: #121211;
@@ -60,7 +61,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Header: tier 1 (brand, tools) and tier 2 (feeds, layout) ---------- */
 .bar { position: sticky; top: 0; z-index: 5; height: var(--bar); background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
-.bar-in, .feeds { width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
+.bar-in { width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
 .bar.wide, .feeds.wide { --col: 880px; }
 .bar-in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .mark { display: flex; align-items: center; gap: 10px; font-weight: 620; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
@@ -89,22 +90,12 @@ h1, h2, h3, p { margin: 0; }
   .app-phone { animation: none; opacity: 0; }
 }
 
-.feeds { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 4px 0 14px; }
-.pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.pills-glide { display: none; }
-.fp { text-decoration: none; flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; transition: color .15s, background .15s, border-color .15s; }
-.fp:hover { color: var(--ink); border-color: var(--dot); }
-.fp[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.feeds, .search { display: contents; } /* their parts sit in the page one by one, so some can stick and others scroll away */
+.pills { display: flex; }
+.fp { position: relative; z-index: 1; text-decoration: none; flex: none; display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--mute); white-space: nowrap; }
 .fp .ico { display: none; }
-.dx-pill { color: var(--ink); }
-.dx-word { position: relative; }
-.squiggle { position: absolute; left: 0; bottom: -5px; width: 100%; height: 7px; overflow: visible; fill: none; stroke: var(--orange); stroke-linecap: round; }
-.squiggle path { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .8s .4s var(--ease) forwards; }
-.squiggle path + path { stroke-width: 1.4; opacity: .55; animation-delay: .75s; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .squiggle path { stroke-dashoffset: 0; } }
 .feeds-row { position: relative; margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.feed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the pills already say which feed; shown on phones */
+.feed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the tabs already say which feed; shown on phones */
 
 /* HN Rewind: a filled way in, then a timeline, oldest first */
 /* HN Rewind button: the one filled button in the bar, HN orange with googly eyes */
@@ -179,12 +170,8 @@ h1, h2, h3, p { margin: 0; }
 .tm-item .title { font-size: 16px; }
 
 /* Search bar (tier 2, under the feeds). Its filters stay behind the Filters button; the picks sit under it on Home. */
-.search { flex: 1 0 100%; }
 .face { flex: none; width: 24px; height: 24px; }
-.f-box { position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); transition: border-color .15s; }
-.f-box:focus-within { border-color: var(--dot); }
-.f-box:has([type='search']:focus) { border-color: var(--orange); }
-.f-q { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 13px; color: var(--mute); }
+.f-q { display: flex; align-items: center; gap: 8px; }
 .f-q label { flex: 1; display: flex; align-items: center; gap: 9px; height: 100%; }
 .f-q label .ico { width: 18px; height: 18px; }
 .f-q input { flex: 1; height: 100%; border: 0; background: none; font: inherit; color: var(--ink); outline: none; }
@@ -209,7 +196,6 @@ h1, h2, h3, p { margin: 0; }
 .f-chip .f-x:hover { opacity: 1; }
 .f-chip .f-x .ico { width: 13px; height: 13px; stroke-width: 2.2; }
 .f-sort { margin-left: auto; }
-.feeds:has(.f-menu) { position: relative; z-index: 4; } /* over the stories, also when the reading pane has shifted both */
 .f-menu { position: absolute; top: calc(100% + 6px); width: 300px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 12px 32px rgb(0 0 0 / .13), 0 2px 6px rgb(0 0 0 / .06); animation: f-in .22s var(--ease); }
 .f-menu.f-sort { right: 5px; width: 200px; padding: 8px; }
 .f-title { display: block; margin-bottom: 14px; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
@@ -1053,6 +1039,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .tops-skel i:last-child { width: 88%; height: 66px; }
 /* Link copied: the share icon turns into a tick that draws itself */
 .act.done { color: var(--orange-ink); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
 .act.done path { stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw .3s var(--ease) forwards; }
 @media (prefers-reduced-motion: reduce) { .act.done path { stroke-dashoffset: 0; } }
 
@@ -1262,29 +1249,57 @@ button.act:hover, a.act:hover { background: var(--soft); }
   :root:has(.getapp.nudge) .to-top { bottom: calc(176px + env(safe-area-inset-bottom)); }
 }
 
+/* ---------- Search, on every screen: an icon until it's wanted ----------
+   The box always has its full size (--sw) and is only uncovered (clip-path) while its icon slides across, so opening it moves nothing else. */
+.f-box { container-type: inline-size; }
+.f-q { height: var(--ic); padding-right: 3px; border-radius: 11px; clip-path: inset(0 0 0 calc(100% - var(--ic)) round 11px); transition: clip-path .3s var(--out), background .12s .18s, color .12s .18s; }
+.f-q label { cursor: pointer; }
+.f-q label::after { content: ''; position: absolute; inset: 0; }
+.f-q label .ico { flex: none; transform: translateX(calc(var(--sw) - var(--ic))); transition: transform .3s var(--out); }
+.f-q input { min-width: 0; opacity: 0; transition: opacity .12s; }
+.f-q input::placeholder { color: var(--mute); opacity: 1; }
+.f-q:has([type='search']:focus) { box-shadow: inset 0 0 0 1.5px var(--orange); }
+.f-btn { gap: 5px; padding: 0 9px; font-size: 0; opacity: 0; pointer-events: none; transition: opacity .12s, background .15s; }
+.feeds-row .seg button { gap: 0; padding: 0; font-size: 0; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q { background: var(--field, var(--panel)); color: var(--ink-2); clip-path: inset(0 0 0 0 round 11px); transition: clip-path .3s var(--out), background .1s; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q label { cursor: text; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q label::after { display: none; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q label .ico { transform: none; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q input { opacity: 1; transition: opacity .2s .06s; }
+.f-box:is(:has(.f-q:focus-within), :has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-btn { opacity: 1; pointer-events: auto; transition: opacity .2s .1s, background .15s; }
+
 @media (max-width: 700px) {
   :root { --bar: 56px; }
   body { background: var(--panel); }
   body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
   .bar { background: color-mix(in srgb, var(--panel) 90%, transparent); border-bottom: 1px solid var(--line); }
-  .bar-in, .feeds { width: 100%; padding: 0 12px; }
+  .bar-in { width: 100%; padding: 0 12px; }
   .tools { gap: 8px; }
   /* Phones: floating frosted glass pill dock at the bottom with gliding orange active pill */
   .pills { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); gap: 0; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); overflow: visible; }
   :root[data-theme='dark'] .pills { border-color: rgb(255 255 255 / .12); box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
   .pills-glide { display: block; position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 999px; background: var(--orange); pointer-events: none; opacity: 0; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .18s; will-change: transform; }
   .pills-glide.on { opacity: 1; }
-  .fp { position: relative; z-index: 1; flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; height: 48px; padding: 0 4px; border: 0; border-radius: 999px; background: none; font-size: 10px; font-weight: 550; line-height: 1.1; transition: color .2s; }
+  .fp { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; height: 48px; padding: 0 4px; border-radius: 999px; font-size: 10px; font-weight: 550; line-height: 1.1; transition: color .2s; }
   .fp .ico { display: block; width: 19px; height: 19px; transition: color .2s; }
-  .fp[aria-current='true'] { background: none; color: #fff; font-weight: 620; }
+  .fp[aria-current='true'] { color: #fff; font-weight: 620; }
   .dx-pill .ico { color: var(--orange); }
   .dx-pill[aria-current='true'] .ico { color: #fff; }
-  .fp .squiggle { display: none; }
   .fp .ai { position: absolute; top: 5px; left: calc(50% + 9px); height: 13px; padding: 0 3px; font-size: 8px; transition: background .2s, color .2s; }
   .fp[aria-current='true'] .ai { background: rgb(0 0 0 / .24); color: #fff; }
-  .feeds-row { flex: 1; margin: 0; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .feeds-row .seg { flex: none; }
-  .feed-name { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; font-size: 15px; font-weight: 620; min-width: 0; margin-right: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  /* One white row under the top bar: the feed's name, search as an icon that opens over the name (its own piece, on top), and the layout switch */
+  .feeds-row, .f-box { --row1: 52px; position: sticky; z-index: 4; top: var(--bar); flex: none; height: var(--row1); }
+  .feeds-row { margin: 0; padding: 0 12px 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .feeds-row .seg { flex: none; margin-left: auto; }
+  .feeds-row .seg button { width: 40px; }
+  .feed-name { position: static; width: auto; height: auto; min-width: 0; overflow: hidden; clip-path: none; font-size: 19px; font-weight: 660; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+  .feeds:has(.f-box) .feed-name { margin-right: 40px; } /* the search icon's place */
+  .feeds-row .hint { top: calc(100% + 9px); right: 12px; }
+  .feeds-row .hint::before { right: 17px; }
+  .f-box { --sw: 100cqw; --ic: 40px; align-self: flex-start; width: calc(100% - 112px); margin: calc(-1 * var(--row1)) 0 0 8px; pointer-events: none; }
+  .f-q { position: relative; width: var(--sw); margin-top: 6px; padding-left: 11px; color: var(--ink); --field: var(--soft); pointer-events: auto; }
+  .f-btn { height: 34px; }
+  .fresh { top: calc(var(--bar) + 52px); }
   .about-hero { padding: 18px 16px 16px; gap: 12px; }
   .about-hero > svg { width: 36px; height: 36px; }
   .about-hero h1 { font-size: 21px; }
@@ -1334,8 +1349,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .saved-bar { padding: 10px 14px; }
   .saved-bar b { display: none; } /* the feed row above already says Saved */
   .saved-foot { padding: 10px 14px; }
-  .search { padding-top: 2px; }
-  .f-stat { margin-bottom: 6px; }
+  .f-stat { flex: none; margin: 10px 12px; }
   .f-reset { height: 36px; border-radius: 12px; }
   .f-q input { font-size: 16px; } /* under 16px iPhones zoom in on focus */
   .settings { padding: 0 16px 20px; }
@@ -1608,7 +1622,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .mark svg { width: 22px; height: 22px; }
   .tool { width: 30px; height: 30px; }
   .tool .ico { width: 16px; height: 16px; }
-  .feeds { padding-top: 4px; }
   .post, .crow { scroll-margin-top: calc(var(--bar) + 12px); }
   .tm-year { scroll-margin-top: calc(var(--bar) + 24px); }
   .thread, .c { scroll-margin-top: calc(var(--bar) + 70px); }
@@ -1619,23 +1632,20 @@ button.act:hover, a.act:hover { background: var(--soft); }
    .pane exists only there (App.jsx). Opening a story slides the feed left and narrows it to 40%; the thread gets 60%. */
 :root:has(.pane) { --both: min(100vw - 32px, 1696px); --edge: calc(50vw - var(--both) / 2); --col: calc((var(--both) - 16px) * .4); --pane-x: calc(var(--edge) + var(--col) + 16px); }
 @media (hover: hover) and (pointer: fine) {
-  .feeds, .panel, .foot { transition: translate .35s var(--ease), width .35s var(--ease); }
+  .pills, .feeds-row, .f-box, .picks, .f-stat, .panel, .foot { transition: translate .35s var(--ease), width .35s var(--ease); }
 }
 .crow, .post { cursor: pointer; } /* a click or tap anywhere on a story opens it (openRow in App.jsx) */
-:root:has(.pane) :is(.feeds, .panel:not(.pane), .foot) { translate: calc(var(--edge) - 50vw + var(--col) / 2) 0; }
+:root:has(.pane) :is(.pills, .feeds > .feeds-row, .f-box, .picks, .f-stat, .panel:not(.pane), .foot) { translate: calc(var(--edge) - 50vw + var(--col) / 2) 0; }
 :root:has(.pane) .foot-note { grid-area: 3 / 1 / auto / -1; justify-self: start; } /* no room beside the links */
 :root:has(.pane) .foot-title span { display: none; }
 :root:has(.pane) .foot-links { grid-column: 1 / -1; }
 :root:has(.pane) .bar { --col: 1696px; }
-/* the narrower feed: layout switch as icons, tighter pills and picks */
-:root:has(.pane) :is(.feeds, .feeds-row) { gap: 8px; }
-:root:has(.pane) .fp { padding: 0 11px; }
-:root:has(.pane) .feeds-row .seg button { gap: 0; font-size: 0; }
+/* the narrower feed: tighter picks */
 :root:has(.pane) .pick { gap: 9px; height: 50px; padding: 0 10px; }
 :root:has(.pane) .pick .face { width: 30px; height: 30px; }
 :root:has(.pane) .pick :is(b, small) { white-space: nowrap; }
 :root:has(.pane) .pick:not([aria-pressed='true']) small, :root:has(.pane) .pick .ico { display: none; }
-.panel.pane { position: fixed; z-index: 1; top: calc(var(--bar) + 4px); bottom: 0; border-bottom: 0; border-radius: 28px 28px 0 0; left: var(--pane-x); right: var(--edge); width: auto; margin: 0; overflow: hidden; display: flex; flex-direction: column; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
+.panel.pane { position: fixed; z-index: 1; top: var(--bar); bottom: 0; border-bottom: 0; border-radius: 14px 14px 0 0; left: var(--pane-x); right: var(--edge); width: auto; margin: 0; overflow: hidden; display: flex; flex-direction: column; animation: pane-in .3s .12s var(--ease) backwards; } /* waits for the feed to clear the space */
 .pane .disc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pane .disc-top { flex: none; background: var(--panel); }
 .pane .disc-body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
@@ -1694,3 +1704,72 @@ button.act:hover, a.act:hover { background: var(--soft); }
 @keyframes pull-open { from { clip-path: inset(0 calc(100% - 36px) 0 0 round 18px); } to { clip-path: inset(0 0 0 0 round 18px); } }
 @keyframes pull-tip { from { scale: 0; } }
 @keyframes pull-spin { from { rotate: -540deg; } }
+
+/* ---------- Computers and tablets: the feeds as folder tabs ----------
+   A charcoal strip whose open tab is part of the white page below. Strip, layout switch and search box are separate sticky pieces, so they
+   follow under the top bar while the picks and the results line scroll away. */
+@media (min-width: 701px) {
+  :root { --strip: 54px; --tabs: #3D3D38; --tabs-ink: #EDEDE6; --track: #282824; }
+  :root[data-theme='dark'] { --tabs: #33332D; --tabs-ink: #D8D8CF; --track: #1C1C19; }
+  .pills, .feeds-row, .f-box, .picks, .f-stat { flex: none; width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
+  .pills { container-type: inline-size; position: relative; z-index: 4; isolation: isolate; height: var(--strip); }
+  .dx-pill { margin-left: 17px; }
+  .pills::before { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--page); } /* hides stories passing behind the round corners */
+  .pills::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 14px 14px 0 0; background: var(--tabs); }
+  .fp { height: var(--strip); padding: 8px 14px 0; font-size: 15px; color: var(--tabs-ink); transition: color .25s, opacity .2s; }
+  .fp:hover:not([aria-current]) { color: #fff; }
+  .fp:focus-visible { outline-offset: -6px; }
+  .fp[aria-current='true'] { font-weight: 620; color: var(--ink); }
+  .pills-glide { position: absolute; top: 9px; bottom: 0; left: 0; width: var(--w); border-radius: 10px 10px 0 0; background: var(--panel); opacity: 0; transform: translateX(var(--x)); transition: transform .42s cubic-bezier(.35, .1, .15, 1), width .42s cubic-bezier(.35, .1, .15, 1), opacity .2s; }
+  .pills-glide.on { opacity: 1; }
+  .pills-glide::before, .pills-glide::after { content: ''; position: absolute; bottom: 0; width: 10px; height: 10px; } /* the curves into the page */
+  .pills-glide::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--panel) 10px); }
+  .pills-glide::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--panel) 10px); }
+  .feeds-row, .f-box { position: sticky; }
+  .feeds:is(:has([aria-current]), :has(.feeds-row)) .pills { position: sticky; top: var(--bar); } /* on the feeds only: full pages have their own sticky bars */
+  .post, .crow { scroll-margin-top: calc(var(--bar) + var(--strip) + 8px); }
+  .fresh { top: calc(var(--bar) + var(--strip)); }
+
+  /* Cards / Compact: one switch, the button sliding in a darker track */
+  .feeds-row { z-index: 5; top: calc(var(--bar) + 12px); height: 0; margin: -42px auto 42px; padding: 0 15px; align-items: flex-start; justify-content: flex-end; pointer-events: none; }
+  .f-box .feeds-row { position: absolute; top: -42px; right: -1px; margin: 0; }
+  .feeds-row > * { pointer-events: auto; }
+  .feeds-row .seg { background: var(--track); }
+  .feeds-row .seg button { width: 38px; }
+  .feeds-row .seg button:not([aria-pressed='true']) { color: var(--tabs-ink); }
+  :root[data-theme='dark'] .feeds-row .seg::before { background: color-mix(in srgb, var(--ink) 26%, var(--panel)); }
+  .feeds-row .hint { top: 50px; right: 15px; }
+  .feeds-row .hint::before { right: 16px; }
+
+  .f-box { --sw: 238px; --ic: 36px; z-index: 4; top: calc(var(--bar) + var(--strip)); border: solid transparent; border-width: 0 1px; }
+  .f-box:has(.f-menu) { z-index: 5; }
+  .f-box:has(.f-row) { padding-bottom: 12px; border-color: var(--line); border-bottom-width: 1px; background: var(--panel); }
+  .f-q { position: absolute; top: -42px; right: 102px; width: var(--sw); padding-left: 9px; color: var(--tabs-ink); }
+  .f-q:hover { background: rgb(255 255 255 / .13); transition-delay: 0s; }
+  .f-q input { font-size: 14px; }
+  .f-btn { height: 30px; }
+  .f-row { margin: 12px 13px 0; border: 0; border-radius: 13px; background: var(--soft); overflow: clip; interpolate-size: allow-keywords; animation: f-open .28s var(--out); }
+  @keyframes f-open { from { height: 0; margin-block: 0; padding-block: 0; opacity: 0; } }
+
+  /* What scrolls away: the picks, or the results line */
+  .picks { padding: 10px 14px; border: solid var(--line); border-width: 0 1px; background: var(--panel); }
+  .pick:not([aria-pressed='true']) { height: 52px; border-color: transparent; }
+  .pick:not([aria-pressed='true']):hover { background: var(--soft); }
+  .f-stat { position: relative; z-index: 0; height: 72px; padding: 12px 18px 12px 24px; border: solid var(--line); border-width: 0 1px 1px; border-radius: 0; background: var(--panel); }
+  .f-stat::before { content: ''; position: absolute; z-index: -1; inset: 12px 14px; border-radius: 12px; background: var(--tint); }
+  .panel:not(.pane) { border-top-color: transparent; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .feeds:is(:has(.picks), :has(.f-stat), :has(.f-row)) ~ .panel:not(.pane) { border-top-color: var(--line); }
+
+  /* Less room (tablets, beside the reading pane): search takes the whole strip while typing and the tabs fade out; left with a search on,
+     it is an icon again, in orange */
+  @container (width < 780px) {
+    .f-q { --sw: calc(100cqw - 116px); }
+    .f-box:is(:has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q:not(:focus-within) { background: var(--tint); color: var(--orange-ink); clip-path: inset(0 0 0 calc(100% - 36px) round 11px); }
+    .f-box:is(:has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q:not(:focus-within) label { cursor: pointer; }
+    .f-box:is(:has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q:not(:focus-within) label::after { display: block; }
+    .f-box:is(:has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q:not(:focus-within) label .ico { transform: translateX(calc(var(--sw) - 36px)); }
+    .f-box:is(:has(.f-row), :has(.sn), :has(input:not(:placeholder-shown))) .f-q:not(:focus-within) :is(input, .f-btn) { opacity: 0; pointer-events: none; }
+    .feeds:has(.f-q:focus-within) .pills > * { opacity: 0; pointer-events: none; }
+  }
+  :root:has(.pane) .fp { padding: 8px 10px 0; font-size: 14px; }
+}

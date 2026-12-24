@@ -265,6 +265,21 @@ export default function App() {
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (onFeed) window.scrollTo(0, feedScroll.current); }, [onFeed]);
 
+  // Computers and tablets: the raised tab sits under the open feed's name, whatever width the font or the reading pane gives it.
+  const tabs = useRef(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const open = tabs.current.querySelector('[aria-current]');
+      if (!open) return;
+      tabs.current.style.setProperty('--x', `${open.offsetLeft}px`);
+      tabs.current.style.setProperty('--w', `${open.offsetWidth}px`);
+    };
+    place();
+    const sizes = new ResizeObserver(place);
+    tabs.current.querySelectorAll('.fp').forEach((el) => sizes.observe(el));
+    return () => sizes.disconnect();
+  }, [feed, onFeed]);
+
   const goFeed = (query = q, to = feed) => {
     if (openId === null) return;
     history.pushState(null, '', '/' + searchToQuery(query, to));
@@ -275,6 +290,7 @@ export default function App() {
     if (k !== 'saved') prevFeed.current = k;
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
+    if (feed !== k) { feedScroll.current = 0; if (onFeed) window.scrollTo(0, 0); } // the tabs follow down the list, but another feed starts at its first story
     setFeed(k);
     if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
     goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k);
@@ -534,6 +550,17 @@ export default function App() {
     document.title = `${found}${/^(show|ask)/.test(feed) ? ` in ${feedName}` : ''} · HNPeek`;
     return () => { document.title = 'HNPeek'; };
   }, [found, feed, openId]);
+  // The feed's name (phones) and Cards / Compact. Inside Search, so the Tab key reaches it after the search box, as on screen.
+  const layout = (
+    <div className="feeds-row">
+      <h1 className="feed-name">{found || feedName}</h1>
+      <div className="seg" role="group" aria-label="Layout">
+        <button type="button" title="Cards" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
+        <button type="button" title="Compact" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
+      </div>
+      {NEWCOMER && !compact && feed !== 'saved' && <Hint ready={posts.length > 0 && !isSearch(f)} seen="hint" go="Try Compact" onGo={() => setDensity(true)}>Just want headlines?</Hint>}
+    </div>
+  );
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
@@ -563,37 +590,21 @@ export default function App() {
         </div>
       )}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
-        <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
+        <div className="pills" ref={tabs} style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
           <span className={onFeed && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />
           {/* a real link, so search engines find Dissected */}
           <a className="fp dx-pill" href="/dissected" aria-current={onFeed && feed === 'dissected' ? 'true' : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pickFeed('dissected'); }}>
             <Icon d={DX} />
-            <span className="dx-word">Dissected
-              {/* hand-drawn underline so the one AI section gets noticed */}
-              <svg className="squiggle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength="1" d="M2 6 C 12 2, 22 9, 34 5 S 55 2, 66 6 S 86 9, 98 4" />
-                <path pathLength="1" d="M6 8 C 20 5, 40 10, 58 7 S 82 5, 95 7" />
-              </svg>
-            </span>
+            <span>Dissected</span>
             <AiBadge />
           </a>
           {FEEDS.map((f) => (
             <button key={f.key} type="button" className="fp" aria-current={onFeed && f.key === feed ? 'true' : undefined} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
           ))}
         </div>
-        {onFeed && feed !== 'dissected' && (
-          <div className="feeds-row">
-            <h1 className="feed-name">{found || feedName}</h1>
-            <div className="seg" role="group" aria-label="Layout">
-              <button type="button" title="Cards" aria-pressed={!compact} onClick={() => setDensity(false)}><Icon d={CARDS} />Cards</button>
-              <button type="button" title="Compact" aria-pressed={compact} onClick={() => setDensity(true)}><Icon d={ROWS} />Compact</button>
-            </div>
-            {NEWCOMER && !compact && feed !== 'saved' && <Hint ready={posts.length > 0 && !isSearch(f)} seen="hint" go="Try Compact" onGo={() => setDensity(true)}>Just want headlines?</Hint>}
-          </div>
-        )}
-        {onFeed && feed !== 'dissected' && feed !== 'saved' && (
-          <Search f={f} setF={setF} busy={isSearch(f) && (settling || (loading && !posts.length))} inputRef={searchRef} n={ids.length} picks={feed === 'topstories'} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'} />
-        )}
+        {onFeed && feed !== 'dissected' && (feed === 'saved' ? layout : (
+          <Search f={f} setF={setF} busy={isSearch(f) && (settling || (loading && !posts.length))} inputRef={searchRef} n={ids.length} picks={feed === 'topstories'} label={feed === 'showstories' || feed === 'askstories' ? FEEDS.find((x) => x.key === feed).label : 'Hacker News'}>{layout}</Search>
+        ))}
       </nav>
 
       <InstallBar />

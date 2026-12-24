@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BLANK, GEM_MAX, PERIODS, PICKS, SEARCH_SORTS, STEPS, change, isSearch, siteColor, siteOf, sortOf, withPick, worded } from '../hn.js';
-import { Icon, Face, SEARCH, FILTER, CLOSE } from './ui.jsx';
+import { Icon, Face, SEARCH, FILTER, CLOSE, still } from './ui.jsx';
 
 const CLOCK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2';
 const POINTS = 'M12 5l7 12H5z';
@@ -141,8 +141,9 @@ const Sheet = ({ f, setF, set, picks, count, none, onClose }) => {
 };
 
 // Search bar above the feed, with everything else behind its Filters button. Typing or any filter swaps the feed for
-// Algolia results (App fetches them). n is how many it found, picks turns on the one-tap picks.
-export default function Search({ f, setF, busy = false, label, inputRef, n = 0, picks = false }) {
+// Algolia results (App fetches them). n is how many it found, picks turns on the one-tap picks. It is an icon until
+// used (style.css); children is the feed's name and the layout switch: right after it on computers, under it on phones.
+export default function Search({ f, setF, busy = false, label, inputRef, n = 0, picks = false, children }) {
   const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(null); // computers: { key, x } of the open filter
   const [phone, setPhone] = useState(PHONE.matches);
@@ -174,24 +175,37 @@ export default function Search({ f, setF, busy = false, label, inputRef, n = 0, 
     f.pick === 'arguments' && 'more comments than points', gems(f) && 'over a day old',
     (worded(f) || sorted(f)) && !f.pick && sortName(f, sortKey(f)).toLowerCase(),
   ].filter(Boolean).join(' · ');
-  const esc = (e) => { // Esc closes the menu, then the filters, before it means anything to the feed
-    if (e.key !== 'Escape' || (!menu && !show)) return;
+  const closeRow = () => { // the filter row folds shut before it goes
+    const row = box.current.querySelector('.f-row');
+    if (!row || still()) return setShow(false);
+    row.animate([{ height: `${row.offsetHeight}px` }, { height: 0, marginBlock: 0, paddingBlock: 0, opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.22, .8, .24, 1)', fill: 'forwards' }).onfinish = () => setShow(false);
+  };
+  const toggleRow = (e) => {
+    setMenu(null);
+    if (e.detail) inputRef?.current?.blur(); // a click, not the keyboard: done typing, so the tabs come back in narrow windows and a phone's keyboard goes
+    if (show) closeRow(); else setShow(true);
+  };
+  const esc = (e) => { // Esc closes the menu, then the filters, then an empty search, before it means anything to the feed
+    if (e.key !== 'Escape') return;
+    if (!menu && !show) { if (e.target.type === 'search' && !e.target.value) { e.stopPropagation(); e.target.blur(); } return; }
     e.stopPropagation();
-    if (menu) { box.current.querySelector(`[data-menu=${menu.key}]`)?.focus(); setMenu(null); } else setShow(false);
+    if (menu) { box.current.querySelector(`[data-menu=${menu.key}]`)?.focus(); setMenu(null); } else closeRow();
   };
   return (
     <div className="search" role="search" aria-busy={busy || undefined} onKeyDown={esc}>
+      {phone && children}
       <div className="f-box" ref={box}>
         <div className="f-q">
-          <label>
+          <label title={phone ? undefined : 'Search and filters'}>
             <Icon d={SEARCH} />
-            <input ref={inputRef} type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder={`Search ${label}`} aria-label={`Search ${label}`} />
+            <input ref={inputRef} type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder={phone ? `Search ${label}` : 'Search'} aria-label={`Search ${label}`} />
           </label>
           {busy && <span className="spin" aria-hidden="true" />}
-          <button type="button" className="f-btn" aria-expanded={show} aria-haspopup={phone ? 'dialog' : undefined} onClick={() => { setMenu(null); setShow(!show); }}>
+          <button type="button" className="f-btn" aria-expanded={show} aria-haspopup={phone ? 'dialog' : undefined} onMouseDown={(e) => e.preventDefault()} onClick={toggleRow}>
             <Icon d={FILTER} />Filters{active > 0 && <span className="sn">{active}</span>}
           </button>
         </div>
+        {!phone && children}
         {show && !phone && (
           <div className="f-row" role="group" aria-label="Filters">
             {FILTERS.map(({ key, name, icon, off, value }) => {
