@@ -27,7 +27,10 @@ export default function NotFound({ path = location.pathname, onHome, onRewind })
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = '404 · HNPeek';
-    return () => { document.title = 'HNPeek'; };
+    // Unknown paths answer 200 (single-page fallback), so this keeps them out of search results.
+    const meta = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
+    document.head.append(meta);
+    return () => { document.title = 'HNPeek'; meta.remove(); };
   }, []);
 
   const { a, b } = pick(path);

@@ -6,7 +6,6 @@ import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
-import LaunchStrip from './components/LaunchStrip.jsx';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -34,7 +33,6 @@ const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
-const NO_TITLE_BAR = matchMedia('(display-mode: window-controls-overlay)'); // the installed app with its title bar hidden; the reader can switch it any time
 const DESK = APP || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
 // A story's place on screen (the first one in view if that one isn't), and keeping it there while the feed changes width.
 const holdRow = (i) => {
@@ -464,17 +462,9 @@ export default function App() {
     document.title = `${found}${/^(show|ask)/.test(feed) ? ` in ${feedName}` : ''} · HNPeek`;
     return () => { document.title = 'HNPeek'; };
   }, [found, feed, openId]);
-  const [noTitle, setNoTitle] = useState(NO_TITLE_BAR.matches);
-  useEffect(() => {
-    const flip = () => setNoTitle(NO_TITLE_BAR.matches);
-    NO_TITLE_BAR.addEventListener('change', flip);
-    return () => NO_TITLE_BAR.removeEventListener('change', flip);
-  }, []);
-  const launch = <LaunchStrip desk={DESK} on={openId === null} />;
   return (
     <>
       {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
-      {!noTitle && launch}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
@@ -486,7 +476,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      {/* right after the top bar, which they stick to: whatever sits above it (the launch strip) moves them too */}
+      {/* right after the top bar, which they stick to: anything ever put above it moves them too */}
       {update && (
         <div className="getapp pull" role="status">
           <span className="getapp-peek"><Logo /></span>
@@ -504,7 +494,6 @@ export default function App() {
           }}>Undo</button>
         </div>
       )}
-      {noTitle && launch /* the top bar sits beside the window buttons, so the strip goes under it */}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
           <span className={onFeed && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />

@@ -26,7 +26,6 @@ export default function Nudge({ on, onOpen }) {
     if (!on) return setNudge(null);
     if (nudge) return;
     const t = setInterval(() => {
-      if (document.querySelector('.ph-pop')) n.current = 0; // launch day's card first, then the full wait
       if (document.hidden || ++n.current < WAIT || document.querySelector('.hint, .pull')) return; // one pointer at a time
       const next = nextNudge(saved(), Date.now(), sessionStorage.nudged);
       if (!next) return;

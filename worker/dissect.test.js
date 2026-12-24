@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkPicks, mapOf, passage, promptOf, readThread, toText } from './dissect.js';
-import { pageMeta, votesOf } from './index.js';
+import { pageMeta } from './index.js';
 
 const story = { children: [
   { id: 1, author: 'ann', text: 'It&#x27;s a business move, not security.<p>Decompiling gets most of it back.', children: [
@@ -99,12 +99,4 @@ test('pageMeta builds per-route title, description, and canonical url', () => {
   assert.equal(shared.image, 'https://hnpeek.com/og/predictions/8.png');
   assert.equal(shared.canonical, 'https://hnpeek.com/rewind/predictions');
   for (const s of [null, '', '21', '08', '-1', '8"><script>']) assert.equal(pageMeta('/rewind/predictions', null, false, s).image, undefined); // no made-up scores
-});
-
-test('votesOf reads the count from the Product Hunt badge, and nothing when it is hidden', () => {
-  const badge = (n) => `<tspan x="53" y="20">FEATURED ON</tspan><tspan x="52" y="40">Product Hunt</tspan><tspan x="12.4" y="27">${n}</tspan>`;
-  assert.equal(votesOf(badge('71')), 71);
-  assert.equal(votesOf(badge('1,204')), 1204);
-  assert.equal(votesOf(badge('??')), null);
-  assert.equal(votesOf(''), null);
 });

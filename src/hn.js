@@ -43,22 +43,6 @@ export const newCount = (now, seen, n) => now.slice(0, n).filter((id) => !seen.i
 // Which build a page belongs to: its main script and stylesheet, whose names change with every code change.
 export const buildOf = (html) => [...new Set(html.match(/\/assets\/index-[\w-]+\.(?:js|css)/g))].sort().join(' ');
 
-// Single-request front page via Algolia: 30 stories in 1 HTTP round-trip instead of 1 + 15 Firebase calls.
-export const hitToPost = (h) => ({
-  s: {
-    id: Number(h.objectID),
-    title: h.title,
-    by: h.author,
-    score: h.points ?? 0,
-    descendants: h.num_comments ?? 0,
-    url: h.url || undefined,
-    time: h.created_at_i,
-    text: h.story_text || '',
-    type: h._tags?.includes('job') ? 'job' : 'story',
-  },
-});
-export const frontPage = cached(() => getJSON(`${AL}/search?tags=front_page&hitsPerPage=30`).then((d) => (d.hits || []).map(hitToPost)), 1, 45_000);
-
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const color = (s) => PALETTE[hash(s) % PALETTE.length];
 // A site starts from its own color but skips the ones the last 12 new sites took, so stories next to

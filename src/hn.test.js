@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -228,31 +228,6 @@ test('buildOf names the main files, in any order, and nothing else', () => {
   assert.equal(buildOf(a), '/assets/index-Cr8.css /assets/index-Dw-5_p.js');
   assert.equal(buildOf('<link href="/assets/index-Cr8.css"><link href="/assets/About-x1.js">' + a), buildOf(a));
   assert.equal(buildOf('<script src="/src/main.jsx"></script>'), '');
-});
-
-test('hitToPost maps Algolia front_page hit to story shape', () => {
-  const { s } = hitToPost({
-    objectID: '12345',
-    title: 'Show HN: Fast',
-    author: 'alice',
-    points: 42,
-    num_comments: 7,
-    url: 'https://example.com',
-    created_at_i: 1700000000,
-    story_text: null,
-    _tags: ['story', 'front_page'],
-  });
-  assert.deepEqual(s, {
-    id: 12345,
-    title: 'Show HN: Fast',
-    by: 'alice',
-    score: 42,
-    descendants: 7,
-    url: 'https://example.com',
-    time: 1700000000,
-    text: '',
-    type: 'story',
-  });
 });
 
 test('where a thread leads next', async () => {
