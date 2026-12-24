@@ -86,7 +86,8 @@ test('all core views and components render without throwing', async () => {
   assert.match(getAppHtml, /Chrome \/ Edge/);
   assert.match(getAppHtml, /iPhone &amp; iPad/);
   assert.match(appHtml, /href="\/install"/);
-  assert.match(appHtml, /app-morph/);
+  assert.match(appHtml, /class="mm-pop" hidden/); // the menu's links are in the page while it's shut, for search engines
+  assert.match(appHtml, /href="\/about"/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
     themePref: 'system', setTheme: noop, hidden: ['medium.com'], setHidden: noop, counts: { saved: 3, read: 5 }, onBack: noop,

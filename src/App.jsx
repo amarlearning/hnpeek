@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, AppIcon, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
+import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, BOOKMARK, SHARE, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
+import Menu from './components/Menu.jsx';
 import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
@@ -285,9 +286,7 @@ export default function App() {
     history.pushState(null, '', '/' + searchToQuery(query, to));
     setOpenId(null);
   };
-  const prevFeed = useRef(feed === 'saved' ? 'topstories' : feed);
   const pickFeed = (k) => {
-    if (k !== 'saved') prevFeed.current = k;
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
     if (feed !== k) { feedScroll.current = 0; if (onFeed) window.scrollTo(0, 0); } // the tabs follow down the list, but another feed starts at its first story
@@ -303,12 +302,6 @@ export default function App() {
     setF(picked); setQ(picked);
     goFeed(picked, 'topstories');
   };
-  // Tapping Saved again while already on Saved returns to the feed you came from.
-  const toggleSaved = () => {
-    if (onFeed && feed === 'saved') return pickFeed(prevFeed.current || 'topstories');
-    if (feed !== 'saved') prevFeed.current = feed;
-    pickFeed('saved');
-  };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
     e.preventDefault();
@@ -323,6 +316,8 @@ export default function App() {
       window.scrollTo(0, 0);
     }
   };
+  // Saved, Rewind and the menu's pages: picking the open one again always goes Home, wherever it was opened from.
+  const toggleSaved = (e) => (onFeed && feed === 'saved' ? goHome(e) : pickFeed('saved'));
   const openPage = (path, page, pane) => {
     if (onFeed) feedScroll.current = window.scrollY;
     if (DESK) history.scrollRestoration = pane ? 'manual' : 'auto'; // closing the pane must not jump the feed back to where it was opened
@@ -346,7 +341,7 @@ export default function App() {
     openThread(+link.pathname.split('/').pop());
   };
   const wide = typeof openId === 'number' && !split; // the discussion page uses the wider column
-  const toPage = (p) => (e) => { e.preventDefault(); if (openId === p) closeThread(); else openPage('/' + p, p); };
+  const toPage = (p) => (e) => { e.preventDefault(); if (openId === p) goHome(e); else openPage('/' + p, p); };
   const closeThread = () => {
     if (history.state?.inApp) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
@@ -563,15 +558,14 @@ export default function App() {
   );
   return (
     <>
-      {/* Tier 1: brand and tools. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
+      {/* Tier 1: brand, HNPeek's own places and the menu. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
           <div className="tools">
-            <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
-            <button type="button" className="tool to-saved" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
-            {!standalone() && <a className="tool get-app" href="/install" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'install' ? 'page' : undefined} onClick={toPage('install')}><AppIcon /></a>}
-            <a className="tool to-hidden" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
+            <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="Classics, predictions and gems" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /><span>Rewind</span></a>
+            <button type="button" className="tool to-saved" aria-label={saved.length ? `Saved stories, ${saved.length}` : 'Saved stories'} data-tip="Saved stories" data-n={saved.length > 99 ? '99+' : saved.length || undefined} aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
+            <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} onKeys={() => setHelp(!help)} />
           </div>
         </div>
       </header>
@@ -718,18 +712,18 @@ export default function App() {
 
       {!(onFeed && feed !== 'dissected' && loading && !posts.length) && (
         <footer className={wide ? 'foot wide' : 'foot'}>
-          {/* An HN post about HNPeek itself. The upvote counts nothing. */}
-          <span className="foot-face" aria-hidden="true">{upvoted ? <Face mood="up" /> : <Logo />}</span>
-          <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
-          <p className="foot-title"><b>Show HN:</b> A readable comment section <span>Not rewritten in Rust (yet).</span></p>
-          <div className="foot-links">
-            <a href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback"><span>Roast /&nbsp;</span>Feedback</a>
-            <a href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener">Share on X</a>
-            <a href="/about" aria-current={openId === 'about' ? 'page' : undefined} onClick={toPage('about')}>About</a>
-            <button type="button" className="kbd-btn" aria-expanded={help} title="Or press ?" onClick={() => setHelp(!help)}>Shortcuts</button>
-            <a className="foot-sp" href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener">Sponsor</a>
+          {/* An HN post about HNPeek itself, then the two things worth asking for at the end of a page. The upvote counts nothing. */}
+          <div className="foot-card">
+            <div className="foot-post">
+              <span className="foot-face" aria-hidden="true">{upvoted ? <Face mood="up" /> : <Logo />}</span>
+              <p className="foot-title">A readable comment section<small><span>{upvoted ? '1 point · [self-promo]. ' : 'Not rewritten in Rust (yet). '}</span>Not affiliated with YC.</small></p>
+              <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
+            </div>
+            <div className="foot-two">
+              <a href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener"><Icon d={SHARE} /><span>Share on X</span></a>
+              <a href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener"><Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /><span>Sponsor<small>Free, with no ads</small></span></a>
+            </div>
           </div>
-          <span className="foot-note">{upvoted ? '1 point · [self-promo]' : 'unofficial · not affiliated with YC'}</span>
         </footer>
       )}
     </>
