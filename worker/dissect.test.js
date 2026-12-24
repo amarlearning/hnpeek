@@ -123,3 +123,26 @@ test('threads and teardowns that do not exist answer 404, a failed lookup does n
   assert.equal(await status('/dissected/1', { row: () => { throw new Error('D1 down'); } }), 200);
   assert.equal(await status('/about'), 200);
 });
+
+test('a teardown page carries its own text, safely, and never an etag', async (t) => {
+  let inner = null;
+  globalThis.HTMLRewriter = class { // only exists in Workers
+    on(sel, h) { if (sel === '#root') h.element({ setAttribute() { return this; }, setInnerContent(x) { inner = x; } }); return this; }
+    transform(r) { return r; }
+  };
+  t.after(() => { delete globalThis.HTMLRewriter; });
+  const map = { about: 'About </script><b>it</b> $& $1', by: 'amy', time: 1, total: 2, rest: [], parts: [{ label: 'Why?', n: 2, ex: [{ id: 5, by: 'bob', time: 1, replies: 0, text: 'Because.', hl: [] }] }] };
+  const env = {
+    ASSETS: { fetch: async (r) => (r.url.endsWith('/pre/dissected.txt')
+      ? new Response('<a href="x?id=__ID__"></a><!--card-->', { headers: { 'content-type': 'text/plain' } })
+      : new Response('<html>', { headers: { 'content-type': 'text/html', etag: 'x' } })) },
+    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ id: 7, title: 'SQLite', url: null, points: 1, comments: 2, map: JSON.stringify(map) }) }) }) },
+  };
+  const r = await worker.fetch(new Request('https://hnpeek.com/dissected/7'), env);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('etag'), null);
+  assert.match(inner, /x\?id=7/);
+  assert.match(inner, /About &lt;\/script&gt;&lt;b&gt;it&lt;\/b&gt; \$&amp; \$1/);
+  assert.equal(inner.split('</script>').length, 2); // only the one that closes the data
+  assert.deepEqual(JSON.parse(inner.match(/id="teardown">(.*)<\/script>/)[1]).map, map);
+});

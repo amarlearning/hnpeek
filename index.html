@@ -70,7 +70,7 @@
     function ours(t, tag) { return t && t.tagName === tag && (t.src || t.href || '').indexOf(location.origin + '/assets/') === 0; }
     addEventListener('error', function (e) {
       var root = document.getElementById('root');
-      if (ours(e.target, 'SCRIPT') && !(root && root.firstChild)) retry();
+      if (ours(e.target, 'SCRIPT') && !(root && root.firstChild && !root.dataset.pre)) retry(); // data-pre: text from the server, the app isn't running yet
     }, true);
     // A stylesheet answered with a web page counts as loaded, only empty. Checked during the first load only.
     function css(e) {

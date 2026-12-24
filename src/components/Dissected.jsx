@@ -38,22 +38,29 @@ const TeardownCard = ({ d, s, onOpen, onItem }) => (
   </article>
 );
 
+// The teardown the page arrived with, if any (worker/index.js): no need to ask for it again.
+const GIVEN = JSON.parse(document.getElementById('teardown')?.textContent || 'null');
+
 // Single-teardown permalink view at /dissected/<id>.
 export function DissectedItem({ id, onOpen, onBack }) {
-  const [d, setD] = useState(null);
+  const [d, setD] = useState(GIVEN?.id === id ? GIVEN : null);
   const [stat, setStat] = useState(null);
-  const [state, setState] = useState('loading'); // loading | ready | missing | error
+  const [state, setState] = useState(d ? 'ready' : 'loading'); // loading | ready | missing | error
 
+  const show = (row) => {
+    setD(row);
+    setState('ready');
+    item(row.id).then((s) => s && setStat(s), () => {});
+  };
   const load = () => {
+    if (GIVEN?.id === id) return show(GIVEN);
     setState('loading');
     fetch(`/api/dissected/${id}?v=2`).then(async (r) => {
       if (r.status === 404) return setState('missing');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const { item: row } = await r.json();
       if (!row.map) throw new Error('no map'); // an answer from before the map layout
-      setD(row);
-      setState('ready');
-      item(row.id).then((s) => s && setStat(s), () => {});
+      show(row);
     }).catch(() => setState('error'));
   };
 

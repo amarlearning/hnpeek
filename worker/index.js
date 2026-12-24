@@ -1,5 +1,6 @@
 // Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the 15-minute cron. Everything else is static assets.
 import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
+import { cardOf } from './card.js';
 import { checkPicks, mapOf, promptOf, readThread } from './dissect.js';
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'; // Workers AI: ~1,050 neurons per big thread, ~9 a day inside the free 10k
@@ -179,6 +180,22 @@ export const pageMeta = (pathname, data, hasOgImage = false, score = null) => {
   };
 };
 
+// The page itself as HTML, so it can be read without JavaScript: drawn at build time (scripts/prerender.mjs), with a teardown's
+// own words filled in here. The app takes over once it has loaded (src/main.jsx). null: the page arrives empty, as before.
+const PRE = { '/about': 'about', '/rewind': 'rewind', '/rewind/gems': 'gems', '/rewind/predictions': 'predictions' };
+const pageText = async (env, url, d) => {
+  const name = d ? 'dissected' : PRE[url.pathname.replace(/\/+$/, '')];
+  if (!name) return null;
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL(`/pre/${name}.txt`, url)));
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('text/plain')) return null;
+    const html = await r.text();
+    if (!d) return html;
+    const json = JSON.stringify(d).replace(/</g, '\\u003c'); // so a comment can't close the script tag
+    return `${html.replaceAll('__ID__', d.id).replace('<!--card-->', () => cardOf(d))}<script type="application/json" id="teardown">${json}</script>`;
+  } catch { return null; }
+};
+
 // Injects per-route <title>, description, Open Graph, Twitter and canonical tags into index.html for shared links and crawlers.
 const renderMeta = async (req, env, url) => {
   const asset = await env.ASSETS.fetch(new Request(new URL('/', req.url), req));
@@ -203,17 +220,19 @@ const renderMeta = async (req, env, url) => {
     const id = Number(dxMatch[1]);
     try {
       const [row, ogRes] = await Promise.all([
-        env.DB.prepare(`SELECT id, title, map FROM dissected WHERE id = ? AND map IS NOT NULL LIMIT 1`).bind(id).first(),
+        env.DB.prepare(`SELECT id, title, url, points, comments, map, created_at FROM dissected WHERE id = ? AND map IS NOT NULL LIMIT 1`).bind(id).first(),
         env.ASSETS.fetch(new Request(new URL(`/og/dissected/${id}.png`, req.url), { method: 'HEAD' })).catch(() => null),
       ]);
       missing = !row;
-      if (row) data = { ...row, map: JSON.parse(row.map) };
+      if (row) data = readRow(row);
       hasOgImage = Boolean(ogRes?.ok && (ogRes.headers.get('content-type') || '').includes('image/'));
     } catch {}
   }
   const meta = pageMeta(url.pathname, data, hasOgImage, url.searchParams.get('score'));
   if (!meta) return asset;
+  const text = await pageText(env, url, dxMatch && data);
   const page = new HTMLRewriter()
+    .on('#root', { element(el) { if (text) el.setAttribute('data-pre', '1').setInnerContent(text, { html: true }); } })
     .on('title', { element(el) { if (meta.title) el.setInnerContent(meta.title); } })
     .on('meta[name="description"]', { element(el) { if (meta.description) el.setAttribute('content', meta.description); } })
     .on('meta[property="og:title"]', { element(el) { if (meta.title) el.setAttribute('content', meta.title); } })
@@ -226,11 +245,12 @@ const renderMeta = async (req, env, url) => {
     .on('meta[name="twitter:image"]', { element(el) { if (meta.image) el.setAttribute('content', meta.image); } })
     .on('link[rel="canonical"]', { element(el) { if (meta.url) el.setAttribute('href', meta.canonical || meta.url); } })
     .transform(asset);
-  if (!missing) return page;
-  // The app still loads and says the thread isn't here; search engines get a real 404. No etag, or a revisit would be answered 304.
+  if (!missing && !text) return page;
+  // No etag: it is index.html's own, so a revisit would be answered 304 even though the text or the status has changed.
+  // Missing: the app still loads and says the thread isn't here; search engines get a real 404.
   const headers = new Headers(page.headers);
   headers.delete('etag');
-  return new Response(page.body, { status: 404, headers });
+  return new Response(page.body, { status: missing ? 404 : 200, headers });
 };
 
 const STATIC_ROUTES = ['/', '/dissected', '/rewind', '/rewind/gems', '/rewind/predictions', '/about', '/install'];

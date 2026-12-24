@@ -14,7 +14,7 @@ const page = (load, name = 'default') => {
   const get = () => load().then((m) => { ready = m[name]; return { default: ready }; });
   const Lazy = lazy(get);
   const Page = (props) => { const [C] = useState(() => ready ?? Lazy); return <C {...props} />; };
-  Page.load = () => { get().catch(() => {}); };
+  Page.load = () => get().catch(() => {});
   return Page;
 };
 const Discussion = page(() => import('./components/Discussion.jsx'));
@@ -27,6 +27,12 @@ const DissectedItem = page(() => import('./components/Dissected.jsx'), 'Dissecte
 const NotFound = page(() => import('./components/NotFound.jsx'));
 // A deploy removes the old page files, so a window left open fetches them all early and never needs them again.
 const loadPages = () => [Discussion, About, GetApp, Settings, Rewind, Dissected, DissectedItem, NotFound].forEach((p) => p.load());
+
+// The page this address opens: main.jsx waits for its file when the server already sent the page's text, and prerender.mjs draws it.
+export const loadOpened = () => {
+  const p = itemFromPath();
+  return ({ about: About, rewind: Rewind }[p] || (String(p).startsWith('dissected:') ? DissectedItem : null))?.load();
+};
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
 const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;

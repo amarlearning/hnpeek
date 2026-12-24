@@ -2,39 +2,12 @@
 // or undefined JSX symbols (like an unimported AiBadge) fail `npm test` before deploy.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import '../scripts/browser.mjs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-// Minimal browser globals needed when modules evaluate or render on the server.
-const storage = () => {
-  const m = new Map();
-  return new Proxy(
-    {
-      getItem: (k) => (m.has(k) ? m.get(k) : null),
-      setItem: (k, v) => m.set(k, String(v)),
-      removeItem: (k) => m.delete(k),
-      clear: () => m.clear(),
-    },
-    {
-      get: (t, p) => (p in t ? t[p] : m.get(p)),
-      set: (t, p, v) => { m.set(p, String(v)); return true; },
-    },
-  );
-};
-
 const noop = () => {};
-globalThis.window ??= globalThis;
-globalThis.addEventListener ??= noop;
-globalThis.removeEventListener ??= noop;
-globalThis.dispatchEvent ??= noop;
-globalThis.localStorage ??= storage();
-globalThis.sessionStorage ??= storage();
-globalThis.location ??= { pathname: '/', search: '', hash: '', assign: noop };
-globalThis.history ??= { state: null, pushState: noop, replaceState: noop, back: noop };
-globalThis.matchMedia ??= () => ({ matches: false });
-globalThis.document ??= { documentElement: { dataset: { theme: 'light' } }, title: 'HNPeek' };
-
 let vite;
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
@@ -193,4 +166,29 @@ test('nudges: the next comes right after a click, or on the next visit after ×,
   assert.equal(nextNudge({ ...one, at: 0 }, now)[0], 'classics'); // clicked
   assert.equal(nextNudge(one, now + 60 * min, '1'), undefined); // closed or ignored in this visit
   assert.equal(nextNudge({ seen: NUDGES.map(([k]) => k), at: 0 }, now), undefined);
+});
+
+test('the teardown HTML the Worker sends is the markup the app draws', async () => {
+  const { cardOf } = await import('../worker/card.js');
+  const ex = (id, o) => ({ id, by: 'bob', time: 1_700_000_000, replies: 3, text: 'It\'s <b>fast</b> & "small". '.repeat(30).trim(), hl: ['fast'], ...o });
+  const d = {
+    id: 42, title: 'Show HN: A <tiny> thing', url: 'https://www.example.com/a?b=1&c="2"', points: 1234, comments: 1500,
+    map: {
+      about: 'Someone\'s <script>alert(1)</script> thing.', by: 'alice', time: 1_700_000_000, total: 1500, rest: [3, 1],
+      parts: [{ label: 'Is it <fast>?', n: 40, ex: [ex(1), ex(2, { replies: 1, by: 'amy' })] }, { label: 'Who pays?', n: 9, ex: [ex(3, { replies: 0, text: 'Short.', hl: [] })] }],
+    },
+  };
+  const own = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  try {
+    for (const row of [d, { ...d, title: 'Word', url: null }]) {
+      globalThis.document.getElementById = () => ({ textContent: JSON.stringify(row) });
+      own.moduleGraph.invalidateAll(); // Dissected.jsx reads the page's teardown once, when it loads
+      const { DissectedItem } = await own.ssrLoadModule('/src/components/Dissected.jsx');
+      const html = renderToStaticMarkup(createElement(DissectedItem, { id: 42, onOpen: noop, onBack: noop }));
+      assert.equal(cardOf(row).replaceAll('&#39;', '&#x27;'), html.slice(html.indexOf('<article'), html.indexOf('</article>') + 10));
+    }
+  } finally {
+    globalThis.document.getElementById = () => null;
+    await own.close();
+  }
 });

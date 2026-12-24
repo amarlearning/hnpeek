@@ -410,6 +410,9 @@ time[data-tip]::after { left: 0; }
 /* Mini HN-style site footer (404 DNA) */
 .foot { position: relative; width: min(var(--col), calc(100% - 32px)); margin: auto auto 48px; padding: 16px 22px 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; } /* reads like an HN post */
 .foot.wide { --col: 880px; }
+/* The predictions list is in the page for search engines; whoever plays the game sees nothing until the game is there. */
+.pre-play :is(.g, .foot) { display: none; }
+[data-pre] * { transition: none !important; } /* text from the server: nothing should ease in from the browser's own colors */
 :root:has(main:not([hidden]) .skel) .foot { visibility: hidden; } /* a page still loading: the footer waits, or the content arriving would push it down the screen */
 .foot-face { position: absolute; right: 26px; bottom: 100%; width: 38px; height: 38px; overflow: hidden; pointer-events: none; } /* the logo peeks over the edge, and pops up when upvoted */
 .foot-face svg { display: block; width: 38px; height: 38px; transform: translateY(14px); transition: transform .4s var(--ease); }
