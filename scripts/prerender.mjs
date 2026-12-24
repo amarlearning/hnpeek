@@ -23,7 +23,7 @@ try {
   };
   const card = '<div class="skel skel-card" aria-hidden="true"><i></i><i></i><i></i></div>';
   const pages = {
-    about: await draw('/about', 'What makes HNPeek different'),
+    about: await draw('/about', 'Finally readable'),
     rewind: await draw('/rewind', 'tm-item'),
     gems: await draw('/rewind/gems', 'gem-q'),
     predictions: PLAY + await draw('/rewind/predictions', 'ar-out'),

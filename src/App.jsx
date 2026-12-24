@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
+import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
 import { Logo, RewindEyes, AppIcon, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -234,6 +234,14 @@ export default function App() {
     setFeed(k);
     if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
     goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k);
+  };
+  // A pick opened from About: Home, showing that pick.
+  const openPick = (key) => {
+    const picked = withPick(key);
+    localStorage.feed = 'topstories';
+    setFeed('topstories');
+    setF(picked); setQ(picked);
+    goFeed(picked, 'topstories');
   };
   // Tapping Saved again while already on Saved returns to the feed you came from.
   const toggleSaved = () => {
@@ -592,7 +600,7 @@ export default function App() {
         </aside>
       )}
 
-      {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></ErrorBoundary></main>}
+      {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} onOpen={openThread} onPage={openPage} onPick={openPick} /></Suspense></ErrorBoundary></main>}
       {openId === 'install' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
       {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (

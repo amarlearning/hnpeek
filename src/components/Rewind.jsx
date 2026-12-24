@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { domainOf, httpUrl } from '../hn.js';
 import { Icon, BACK, Eyes, EASE } from './ui.jsx';
 import { Title } from './Post.jsx';
@@ -91,8 +91,10 @@ export default function Rewind({ onBack, onOpen, read }) {
   useLayoutEffect(() => {
     window.scrollTo(0, Math.max(lastY[tab] || 0, from.current?.y || 0));
     if (from.current) glide(page.current, from.current.was);
-    document.title = TITLES[tab];
     markSeen([tab || 'classics']); // no nudge toward what's been opened
+  }, [tab]);
+  useEffect(() => { // not with the scroll above: the page before this one resets the title after layout effects
+    document.title = TITLES[tab];
     return () => { document.title = 'HNPeek'; };
   }, [tab]);
   const caption = TABS.find(([k]) => k === tab)[2];

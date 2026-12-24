@@ -107,7 +107,7 @@ const Node = ({ n, op, to, depth = 1 }) => {
 
 // Top-level comment card (Option C: Top-Level First). Shows the main comment + a 1-line top-reply preview;
 // clicking "View all N replies" expands the nested conversation inline.
-const ThreadCard = ({ n, op, open, onToggle }) => {
+export const ThreadCard = ({ n, op, open, onToggle }) => {
   const kids = (n.children || []).filter(valid);
   const count = size(n);
   const isOp = n.author === op;
