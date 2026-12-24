@@ -21,12 +21,18 @@ const detect = () => {
   return { ios, android, mac, safari, mobile: ios || android, key };
 };
 
-const TABS = [
-  ['chrome', 'Chrome / Edge', DESK_ICO],
-  ['safari', 'Safari (Mac)', DESK_ICO],
-  ['ios', 'iPhone & iPad', PHONE_ICO],
-  ['android', 'Android', PHONE_ICO],
-];
+const TAB_MAP = {
+  chrome: ['chrome', 'Chrome / Edge', DESK_ICO],
+  safari: ['safari', 'Safari (Mac)', DESK_ICO],
+  ios: ['ios', 'iPhone & iPad', PHONE_ICO],
+  android: ['android', 'Android', PHONE_ICO],
+};
+const tabsFor = (key) => ({
+  ios: ['ios', 'android', 'chrome', 'safari'],
+  android: ['android', 'ios', 'chrome', 'safari'],
+  safari: ['safari', 'chrome', 'ios', 'android'],
+  chrome: ['chrome', 'safari', 'ios', 'android'],
+}[key] || ['chrome', 'safari', 'ios', 'android']).map((k) => TAB_MAP[k]);
 
 // Miniature UI illustrations showing the exact browser toolbar or menu item to look for.
 const CUE = {
@@ -191,7 +197,7 @@ export default function GetApp({ onBack }) {
 
         <div className="ga-bar">
           <div className="ga-tabs" role="tablist" aria-label="Choose device">
-            {TABS.map(([k, label, ico]) => (
+            {tabsFor(d.key).map(([k, label, ico]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
                 <Icon d={ico} />
                 <span>{label}</span>
