@@ -30,8 +30,8 @@ const loadPages = () => [Discussion, About, GetApp, Settings, Rewind, Dissected,
 
 // The page this address opens: main.jsx waits for its file when the server already sent the page's text, and prerender.mjs draws it.
 export const loadOpened = () => {
-  const p = itemFromPath();
-  return ({ about: About, rewind: Rewind }[p] || (String(p).startsWith('dissected:') ? DissectedItem : null))?.load();
+  const p = itemFromPath() ?? pathNow(); // the feeds have no page of their own
+  return ({ '/dissected': Dissected, about: About, rewind: Rewind }[p] || (String(p).startsWith('dissected:') ? DissectedItem : null))?.load();
 };
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
@@ -172,7 +172,7 @@ export default function App() {
   const [ids, setIds] = useState([]);
   const [shown, setShown] = useState(0); // ids consumed so far
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(feed !== 'dissected'); // Dissected loads its own list
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0); // bumping it reloads the feed
   const [online, setOnline] = useState(navigator.onLine);

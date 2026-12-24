@@ -1,4 +1,4 @@
-// After `vite build`: draws Rewind, About and an empty teardown page with the app's own components into dist/pre/*.txt.
+// After `vite build`: draws Rewind, About, an empty teardown page and an empty Dissected feed with the app's own components into dist/pre/*.txt.
 // The Worker puts them into the page it sends (pageText in worker/index.js), so they can be read without JavaScript.
 import { mkdir, writeFile } from 'node:fs/promises';
 import './browser.mjs';
@@ -21,13 +21,14 @@ try {
     if (!html.includes(has)) throw new Error(`prerender: ${path} came out without "${has}"`);
     return html;
   };
-  const card = '<div class="skel skel-card" aria-hidden="true"><i></i><i></i><i></i></div></section>';
+  const card = '<div class="skel skel-card" aria-hidden="true"><i></i><i></i><i></i></div>';
   const pages = {
     about: await draw('/about', 'What makes HNPeek different'),
     rewind: await draw('/rewind', 'tm-item'),
     gems: await draw('/rewind/gems', 'gem-q'),
     predictions: PLAY + await draw('/rewind/predictions', 'ar-out'),
-    dissected: (await draw(`/dissected/${ID}`, card)).replace(card, '<!--card--></section>').replaceAll(ID, '__ID__'),
+    dissected: (await draw(`/dissected/${ID}`, card)).replace(card, '<!--card-->').replaceAll(ID, '__ID__'),
+    feed: (await draw('/dissected', card)).replace(card, '<!--card-->'),
   };
   await mkdir(OUT, { recursive: true });
   for (const [name, html] of Object.entries(pages)) await writeFile(new URL(`${name}.txt`, OUT), html);

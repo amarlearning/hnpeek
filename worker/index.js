@@ -1,6 +1,6 @@
 // Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the 15-minute cron. Everything else is static assets.
 import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
-import { cardOf } from './card.js';
+import { cardOf, feedOf } from './card.js';
 import { checkPicks, mapOf, promptOf, readThread } from './dissect.js';
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'; // Workers AI: ~1,050 neurons per big thread, ~9 a day inside the free 10k
@@ -16,15 +16,17 @@ const getJSON = async (url) => {
 const readRow = (r) => ({ ...r, map: JSON.parse(r.map), slides: [] });
 
 // GET /api/dissected?before=<created_at>: newest teardowns first, PAGE at a time.
-const list = async (url, env) => {
-  const before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+const newest = async (env, before = Number.MAX_SAFE_INTEGER) => {
   const { results } = await env.DB.prepare(
     `SELECT id, title, url, points, comments, map, created_at FROM dissected
      WHERE map IS NOT NULL AND created_at < ? ORDER BY created_at DESC LIMIT ?`,
   ).bind(before, PAGE + 1).all();
   const items = results.slice(0, PAGE).map(readRow);
-  const next = results.length > PAGE ? items.at(-1).created_at : null;
-  return Response.json({ items, next }, { headers: { 'cache-control': 'public, max-age=300' } });
+  return { items, next: results.length > PAGE ? items.at(-1).created_at : null };
+};
+const list = async (url, env) => {
+  const page = await newest(env, Number(url.searchParams.get('before')) || undefined);
+  return Response.json(page, { headers: { 'cache-control': 'public, max-age=300' } });
 };
 
 // GET /api/dissected/<id>: a single teardown for /dissected/<id> permalinks.
@@ -182,17 +184,19 @@ export const pageMeta = (pathname, data, hasOgImage = false, score = null) => {
 
 // The page itself as HTML, so it can be read without JavaScript: drawn at build time (scripts/prerender.mjs), with a teardown's
 // own words filled in here. The app takes over once it has loaded (src/main.jsx). null: the page arrives empty, as before.
-const PRE = { '/about': 'about', '/rewind': 'rewind', '/rewind/gems': 'gems', '/rewind/predictions': 'predictions' };
+const PRE = { '/about': 'about', '/rewind': 'rewind', '/rewind/gems': 'gems', '/rewind/predictions': 'predictions', '/dissected': 'feed' };
 const pageText = async (env, url, d) => {
-  const name = d ? 'dissected' : PRE[url.pathname.replace(/\/+$/, '')];
+  const path = url.pathname.replace(/\/+$/, '');
+  const name = d ? 'dissected' : PRE[path];
   if (!name) return null;
   try {
     const r = await env.ASSETS.fetch(new Request(new URL(`/pre/${name}.txt`, url)));
     if (!r.ok || !(r.headers.get('content-type') || '').includes('text/plain')) return null;
     const html = await r.text();
-    if (!d) return html;
-    const json = JSON.stringify(d).replace(/</g, '\\u003c'); // so a comment can't close the script tag
-    return `${html.replaceAll('__ID__', d.id).replace('<!--card-->', () => cardOf(d))}<script type="application/json" id="teardown">${json}</script>`;
+    const given = name === 'feed' ? await newest(env) : d;
+    if (!given || given.items?.length === 0) return name === 'feed' ? null : html;
+    const json = JSON.stringify(given).replace(/</g, '\\u003c'); // so a comment can't close the script tag
+    return `${html.replaceAll('__ID__', given.id).replace('<!--card-->', () => (given.items ? feedOf(given) : cardOf(given)))}<script type="application/json" id="teardown">${json}</script>`;
   } catch { return null; }
 };
 

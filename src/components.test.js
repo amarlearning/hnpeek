@@ -169,7 +169,7 @@ test('nudges: the next comes right after a click, or on the next visit after ×,
 });
 
 test('the teardown HTML the Worker sends is the markup the app draws', async () => {
-  const { cardOf } = await import('../worker/card.js');
+  const { cardOf, feedOf } = await import('../worker/card.js');
   const ex = (id, o) => ({ id, by: 'bob', time: 1_700_000_000, replies: 3, text: 'It\'s <b>fast</b> & "small". '.repeat(30).trim(), hl: ['fast'], ...o });
   const d = {
     id: 42, title: 'Show HN: A <tiny> thing', url: 'https://www.example.com/a?b=1&c="2"', points: 1234, comments: 1500,
@@ -187,6 +187,12 @@ test('the teardown HTML the Worker sends is the markup the app draws', async () 
       const html = renderToStaticMarkup(createElement(DissectedItem, { id: 42, onOpen: noop, onBack: noop }));
       assert.equal(cardOf(row).replaceAll('&#39;', '&#x27;'), html.slice(html.indexOf('<article'), html.indexOf('</article>') + 10));
     }
+    const feed = { items: [d, { ...d, id: 43 }], next: 5 };
+    globalThis.document.getElementById = () => ({ textContent: JSON.stringify(feed) });
+    own.moduleGraph.invalidateAll();
+    const { default: Dissected } = await own.ssrLoadModule('/src/components/Dissected.jsx');
+    const html = renderToStaticMarkup(createElement(Dissected, { onOpen: noop, onItem: noop }));
+    assert.equal(`${feedOf(feed).replaceAll('&#39;', '&#x27;')}</div>`, html.slice(html.indexOf('<article')));
   } finally {
     globalThis.document.getElementById = () => null;
     await own.close();

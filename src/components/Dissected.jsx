@@ -38,7 +38,7 @@ const TeardownCard = ({ d, s, onOpen, onItem }) => (
   </article>
 );
 
-// The teardown the page arrived with, if any (worker/index.js): no need to ask for it again.
+// What the page arrived with, if anything (worker/index.js): one teardown, or the feed's first page as { items, next }. No need to ask for it again.
 const GIVEN = JSON.parse(document.getElementById('teardown')?.textContent || 'null');
 
 // Single-teardown permalink view at /dissected/<id>.
@@ -105,12 +105,14 @@ export function DissectedItem({ id, onOpen, onBack }) {
 }
 
 export default function Dissected({ onOpen, onItem }) {
-  const [list, setList] = useState([]);
-  const [next, setNext] = useState(null); // created_at cursor for Load more
-  const [state, setState] = useState('loading'); // loading | ready | error
+  const [first] = useState(() => (GIVEN?.items && performance.now() < 300_000 ? GIVEN : null)); // later visits in the same window ask again
+  const [list, setList] = useState(first?.items ?? []);
+  const [next, setNext] = useState(first?.next ?? null); // created_at cursor for Load more
+  const [state, setState] = useState(first ? 'ready' : 'loading'); // loading | ready | error
   const [stats, setStats] = useState({}); // live points/comments per thread id
   const busy = useRef(false);
 
+  const live = (items) => items.forEach((d) => item(d.id).then((s) => s && setStats((m) => ({ ...m, [d.id]: s })), () => {}));
   const load = (before) => {
     if (busy.current) return;
     busy.current = true;
@@ -120,10 +122,10 @@ export default function Dissected({ onOpen, onItem }) {
       setList((l) => (before ? [...l, ...items] : items));
       setNext(n);
       setState('ready');
-      items.forEach((d) => item(d.id).then((s) => s && setStats((m) => ({ ...m, [d.id]: s })), () => {}));
+      live(items);
     }, () => setState('error')).finally(() => { busy.current = false; });
   };
-  useEffect(() => load(), []);
+  useEffect(() => { if (first) live(first.items); else load(); }, []);
 
   return (
     <div>

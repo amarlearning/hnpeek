@@ -10,7 +10,7 @@ const BUBBLE = icon('M12 20.5a8.5 8.5 0 1 0-7.4-4.3L3.5 20.5l4.4-1.1a8.5 8.5 0 0
 const SHARE = icon('M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z');
 const DOWN = icon('M6 9.5l6 6 6-6');
 const X = '<svg class="ico x-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>';
-const num = (n) => n.toLocaleString('en-US');
+const num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ','); // not toLocaleString: its first call costs ~7 ms of the 10 ms of CPU a request gets
 
 const marked = (text, hl) => pieces(text, hl).map(([t, on]) => (on ? `<mark>${esc(t)}</mark>` : esc(t))).join('');
 
@@ -23,17 +23,21 @@ const part = (p, i, d) => `<div class="dm-it${i ? '' : ' dm-on'}"><button type="
   + `<span class="dm-ch">${DOWN}</span><span class="dm-of">${i + 1}/${d.map.parts.length}</span></button>`
   + `<div class="dm-bd" id="dm-${d.id}-${i}"><div><div class="dm-talk">${p.ex.map((c) => say(c, d.id)).join('')}</div></div></div></div>`;
 
-export const cardOf = (d) => {
+// inFeed: the age links to the teardown's own page.
+export const cardOf = (d, inFeed) => {
   const { about, total, parts, by, time } = d.map;
   const dom = domainOf(d.url || '');
   const kind = /^(Ask|Show|Tell|Launch) HN:/.exec(d.title)?.[0] || '';
   const words = d.title.slice(kind.length).trim().split(' ');
   const tweet = `https://x.com/intent/tweet?text=${encodeURIComponent(`${d.title} — Dissected on HNPeek`)}&url=${encodeURIComponent(`https://hnpeek.com/dissected/${d.id}`)}`;
   return `<article class="dpost"><div class="dm"><h2><a href="/item/${d.id}">${kind && `<i>${kind} </i>`}${esc(words.slice(0, -1).join(' '))} <span class="dm-last">${esc(words.at(-1))}<span class="ai" title="AI picked and named these arguments">AI</span></span></a></h2>`
-    + `<div class="dm-by">${dom && `<a class="pill"${httpUrl(d.url) ? ` href="${esc(d.url)}"` : ''} target="_blank" rel="noopener">${esc(dom)}</a>`}${by ? `<b>${esc(by)}</b>` : ''}${time ? `<span>${ago(time)}</span>` : ''}</div>`
+    + `<div class="dm-by">${dom && `<a class="pill"${httpUrl(d.url) ? ` href="${esc(d.url)}"` : ''} target="_blank" rel="noopener">${esc(dom)}</a>`}${by ? `<b>${esc(by)}</b>` : ''}${!time ? '' : inFeed ? `<a class="dm-link" href="/dissected/${d.id}" aria-label="${ago(time)}, open this map on its own page">${ago(time)}</a>` : `<span>${ago(time)}</span>`}</div>`
     + `<p class="dm-about">${esc(about)}</p><div class="dm-map"><div class="dm-dots" style="height:236px"></div><small>${num(total)} comments, one dot each</small></div>`
     + `<div class="dm-ls">${parts.map((p, i) => part(p, i, d)).join('')}</div>`
     + `<div class="dm-end"><span class="act pts" title="Points">${UP}<span class="num">${num(d.points)}</span></span><button type="button" class="act" aria-label="Open the comments">${BUBBLE}<span class="num">${num(total)}</span></button>`
     + `<button type="button" class="act dx-share" aria-label="Copy Dissected link" data-tip="Copy Dissected link">${SHARE}</button><a class="act dx-x" href="${esc(tweet)}" target="_blank" rel="noopener" aria-label="Share on X" data-tip="Share on X">${X}</a>`
     + `<a class="dm-main" href="/item/${d.id}">${BUBBLE}Read the thread</a></div></div></article>`;
 };
+
+// The Dissected feed: the newest teardowns, as GET /api/dissected gives them.
+export const feedOf = ({ items, next }) => items.map((d) => cardOf(d, true)).join('') + (next ? '<div class="more"><button type="button" class="btn">Load more teardowns</button></div>' : '');
