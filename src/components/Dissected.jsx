@@ -129,16 +129,7 @@ export default function Dissected({ onOpen, onItem }) {
 
   return (
     <div>
-      <div className="dx-intro">
-        <h1>Understand the big threads <AiBadge /></h1>
-        <p>HN’s biggest discussions as maps. Every dot is a comment, and the big arguments have names. Open one to read what people said, then jump into the thread.</p>
-        <div className="dx-rule">
-          <span>From HN’s best list</span>
-          <span>Real comments, word for word</span>
-          <span>Tap one to read on</span>
-        </div>
-      </div>
-
+      <h1 className="dx-h1">Dissected: the big Hacker News threads as maps</h1>
       {list.map((d) => <TeardownCard key={d.id} d={d} s={stats[d.id]} onOpen={onOpen} onItem={onItem} />)}
 
       {state === 'loading' && <Skel kind="card" />}
