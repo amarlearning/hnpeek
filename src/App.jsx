@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, hasNew, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
+import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
+import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
@@ -52,11 +52,11 @@ const keepRow = ({ el, top }) => {
     if (performance.now() < until) raf = requestAnimationFrame(step);
   };
   step();
-  ['wheel', 'keydown'].forEach((t) => addEventListener(t, stop, { once: true, passive: true })); // the reader scrolls: let go
+  ['wheel', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, stop, { once: true, passive: true })); // the reader scrolls: let go
   return stop;
 };
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
-const STALE = 600_000; // app only: coming back to the window after this long checks for new stories
+const STALE = 600_000; // coming back to the window after this long checks for new stories
 const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
 const readSwr = (k) => {
   try {
@@ -346,11 +346,13 @@ export default function App() {
     }
   };
 
-  const [fresh, setFresh] = useState(false); // newer stories are waiting behind the New stories button
+  const [fresh, setFresh] = useState(0); // how many newer stories are waiting behind the New stories button
+  const freshAt = useRef(null); // the story on screen when the button's row came in above it
+  useLayoutEffect(() => (fresh && freshAt.current ? keepRow(freshAt.current) : undefined), [fresh]);
   const checkedAt = useRef(0);
   useEffect(() => {
     const t = ++token.current;
-    setFresh(false);
+    setFresh(0);
     checkedAt.current = Date.now();
     const swr = !isSearch(q) && feed !== 'saved' && feed !== 'dissected' ? readSwr(feed) : null;
     setIds([]); setPosts(swr || []); setShown(0); setError(false); setLoading(feed !== 'dissected' && !swr);
@@ -366,7 +368,7 @@ export default function App() {
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
 
-  // App only: coming back to the window after a while: if the top of the feed changed, offer it rather than moving the list under the reader.
+  // Coming back to the window after a while: if the top of the feed changed, offer it rather than moving the list under the reader.
   const onReturn = useRef();
   onReturn.current = async () => {
     if (document.hidden || fresh || loading || !ids.length || searching || feed === 'saved' || feed === 'dissected' || Date.now() - checkedAt.current < STALE) return;
@@ -374,10 +376,9 @@ export default function App() {
     checkedAt.current = Date.now();
     const now = await feedIds(feed).catch(() => null);
     if (t !== token.current) return;
-    if (now) setFresh(hasNew(now, ids, FIRST)); else checkedAt.current = 0; // no answer: try again next time
+    if (now) { freshAt.current = holdRow(-1); setFresh(newCount(now, ids, FIRST)); } else checkedAt.current = 0; // no answer: try again next time
   };
   useEffect(() => {
-    if (!APP) return;
     const on = () => onReturn.current();
     addEventListener('focus', on); document.addEventListener('visibilitychange', on);
     return () => { removeEventListener('focus', on); document.removeEventListener('visibilitychange', on); };
@@ -493,9 +494,6 @@ export default function App() {
           }}>Undo</button>
         </div>
       )}
-      {fresh && onFeed && (
-        <div className="fresh" role="status"><button type="button" onClick={showFresh}><Icon d="M12 19V5M5 12l7-7 7 7" />New stories</button></div>
-      )}
       {noTitle && launch /* the top bar sits beside the window buttons, so the strip goes under it */}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
@@ -534,6 +532,12 @@ export default function App() {
       <InstallPill off={openId !== null} />
       <Nudge on={onFeed} onOpen={(path) => openPage(path, 'rewind')} />
       <main className="panel" ref={list} aria-live="polite" hidden={!onFeed} onClickCapture={openRow}>
+        {fresh > 0 && ( // its own row at the top of the list; scrolled past that, the button follows under the top bar
+          <>
+            <div className="fresh"><button type="button" onClick={showFresh}><Eyes mood="ahead" />Show {fresh} new {fresh === 1 ? 'story' : 'stories'}<Icon d="M12 19V5M5 12l7-7 7 7" /></button></div>
+            <div className="fresh-row" />
+          </>
+        )}
         {feed === 'saved' && (
           <div className="saved-bar">
             <b>Saved</b>

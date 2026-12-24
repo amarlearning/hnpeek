@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, hasNew, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, hitToPost, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -217,10 +217,10 @@ test('siteColor never repeats among neighbours and stays put', () => {
   assert.deepEqual(doms.map(siteColor), cs);
 });
 
-test('hasNew looks at the top n only and ignores reordering', () => {
-  assert.equal(hasNew([2, 1, 9], [1, 2, 3], 2), false);
-  assert.equal(hasNew([9, 1, 2], [1, 2, 3], 2), true);
-  assert.equal(hasNew([], [1], 2), false);
+test('newCount looks at the top n only and ignores reordering', () => {
+  assert.equal(newCount([2, 1, 9], [1, 2, 3], 2), 0);
+  assert.equal(newCount([9, 8, 7], [1, 2, 3], 2), 2);
+  assert.equal(newCount([], [1], 2), 0);
 });
 
 test('buildOf names the main files, in any order, and nothing else', () => {
