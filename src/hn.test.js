@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -254,4 +254,79 @@ test('where a thread leads next', async () => {
     assert.equal(await hasTeardown({ id: FIRST_ID - 1, descendants: 900 }), false);
     assert.deepEqual(asked, []); // threads that can't have one never reach the server
   } finally { globalThis.fetch = real; }
+});
+
+// Node has no DOMParser. This one is just enough for well-formed test HTML; what's under test is what clean() lets through.
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#x27': "'", '#x2F': '/' };
+const text = (t) => t.replace(/&(#?\w+);/g, (m, e) => ENT[e] ?? m);
+class TinyParser {
+  parseFromString(html) {
+    const node = (nodeName, attrs = {}) => ({
+      nodeType: 1, nodeName, childNodes: [], getAttribute: (k) => attrs[k] ?? null,
+      get textContent() { return this.childNodes.map((c) => c.textContent).join(''); },
+    });
+    const body = node('BODY'), open = [body];
+    for (const [, close, tag, attrs, words] of html.matchAll(/<(\/?)(\w+)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*>|([^<]+)/g)) {
+      if (words !== undefined) { open.at(-1).childNodes.push({ nodeType: 3, nodeName: '#text', textContent: text(words) }); continue; }
+      const name = tag.toUpperCase();
+      if (close || (name === 'P' && open.at(-1).nodeName === 'P')) open.pop(); // HN never closes its <p>
+      if (close) continue;
+      const el = node(name, Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, text(v)])));
+      open.at(-1).childNodes.push(el);
+      if (name !== 'IMG') open.push(el);
+    }
+    return { body };
+  }
+}
+const cleaned = (html) => {
+  globalThis.DOMParser = TinyParser;
+  try { return clean(html); } finally { delete globalThis.DOMParser; }
+};
+
+test('clean lets no script, handler, image or unsafe link through', () => {
+  const bad = [
+    '<script>alert(1)</script>', '<img src="x" onerror="alert(1)">', '<iframe src="https://evil.example"></iframe>', '<svg onload="alert(1)"></svg>',
+    '<p onclick="alert(1)">hi</p>', '<i style="position:fixed">hi</i>', '<a href="javascript:alert(1)">x</a>', '<a href="data:text/html,hi">x</a>',
+    '<a href=" javascript:alert(1)">https://looks.fine</a>', '<a href="https://ok.example" onmouseover="alert(1)">x</a>',
+  ];
+  for (const html of bad) {
+    const out = cleaned(html);
+    assert.doesNotMatch(out, /<(?!\/?(p|i|pre|code|a|blockquote)\b)/, html);
+    assert.doesNotMatch(out, /\son\w+=|style=|href="(?!https?:)/i, html);
+  }
+  assert.equal(cleaned('&lt;script&gt;alert(1)&lt;/script&gt;'), '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'); // typed out, stays text
+  assert.match(cleaned('<a href="https://a.example/?q=&quot;onclick=&quot;x">x</a>'), /href="https:\/\/a\.example\/\?q=&quot;onclick=&quot;x"/); // can't break out of the link
+  assert.equal(cleaned(null), '');
+});
+
+test('clean keeps what HN comments are made of', () => {
+  assert.equal(cleaned('One<p>two <i>three</i><p><pre><code>a &lt; b</code></pre>'), '<p>One</p><p>two <i>three</i></p><p><pre><code>a &lt; b</code></pre></p>');
+  assert.equal(cleaned('&gt; quoted<p>reply'), '<blockquote class="q">quoted</blockquote><p>reply</p>');
+  assert.equal(cleaned('hi<p>&gt;later quote'), '<p>hi</p><blockquote class="q">later quote</blockquote>');
+  assert.equal(cleaned('<a href="https://a.example/x" rel="nofollow">here</a>'), '<p><a href="https://a.example/x" target="_blank" rel="noopener nofollow">here</a></p>');
+  const long = `https://www.a.example/${'x'.repeat(60)}`;
+  const chip = cleaned(`<a href="${long}">${long.slice(0, 40)}...</a>`);
+  assert.ok(chip.includes(`href="${long}"`)); // shortened to read, whole to click
+  assert.match(chip, /class="url-chip".*>↗ a\.example\/x+…<\/a>/);
+});
+
+test('sortComments: HN order, biggest conversation, newest; empty and deleted ones drop out', () => {
+  const c = (id, at, children = []) => ({ id, author: 'a', text: 't', created_at_i: at, children });
+  const t = { children: [c(1, 10), c(2, 30, [c(5, 31)]), { id: 9, author: null, text: null, children: [c(6, 1)] }, c(3, 20, [c(7, 21, [c(8, 22)])]), c(4, 40)] };
+  const ids = (how, kids = [3, 1, 2]) => sortComments(t, { kids }, how).map((n) => n.id);
+  assert.deepEqual(ids('top'), [3, 1, 2, 4]); // 4 isn't ranked yet: last
+  assert.deepEqual(ids('discussed'), [3, 2, 1, 4]);
+  assert.deepEqual(ids('new'), [4, 2, 3, 1]);
+  assert.deepEqual(sortComments(t, {}, 'top').map((n) => n.id), [1, 2, 3, 4]); // no ranking known: as they came
+  assert.deepEqual(t.children.map((n) => n.id), [1, 2, 9, 3, 4]); // the tree itself is left alone
+  assert.equal(size(t.children[3]), 2);
+  assert.ok(!valid({ author: 'a', text: '' }) && !valid(null));
+});
+
+test('topComments keeps HN order, looks at four and skips the dead', async (t) => {
+  const rows = { 7001: { id: 7001, text: 'a' }, 7002: { id: 7002, deleted: true }, 7003: { id: 7003, text: 'c', dead: true }, 7004: { id: 7004, text: 'd' }, 7005: { id: 7005, text: 'e' } };
+  t.mock.method(globalThis, 'fetch', async (u) => Response.json(rows[u.match(/(\d+)\.json/)[1]]));
+  assert.deepEqual((await topComments({ id: 1, kids: [7004, 7002, 7003, 7001, 7005] })).map((x) => x.id), [7004, 7001]);
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
+  assert.deepEqual(await topComments({ id: 1, kids: [7999] }), []);
 });
