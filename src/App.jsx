@@ -222,12 +222,20 @@ export default function App() {
     history.pushState(null, '', '/' + searchToQuery(query, to));
     setOpenId(null);
   };
+  const prevFeed = useRef(feed === 'saved' ? 'topstories' : feed);
   const pickFeed = (k) => {
+    if (k !== 'saved') prevFeed.current = k;
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
     setFeed(k);
     if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
     goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k);
+  };
+  // Tapping Saved again while already on Saved returns to the feed you came from.
+  const toggleSaved = () => {
+    if (onFeed && feed === 'saved') return pickFeed(prevFeed.current || 'topstories');
+    if (feed !== 'saved') prevFeed.current = feed;
+    pickFeed('saved');
   };
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
@@ -266,7 +274,7 @@ export default function App() {
     openThread(+link.pathname.split('/').pop());
   };
   const wide = typeof openId === 'number' && !split; // the discussion page uses the wider column
-  const toPage = (p) => (e) => { e.preventDefault(); if (openId !== p) openPage('/' + p, p); };
+  const toPage = (p) => (e) => { e.preventDefault(); if (openId === p) closeThread(); else openPage('/' + p, p); };
   const closeThread = () => {
     if (history.state?.inApp) return history.back(); // popstate syncs the state
     history.pushState(null, '', '/');
@@ -472,7 +480,7 @@ export default function App() {
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
-            <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
+            <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
             {!standalone() && <a className="tool get-app" href="/app" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'app' ? 'page' : undefined} onClick={toPage('app')}><AppIcon /></a>}
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
           </div>
