@@ -69,8 +69,8 @@ const writeSwr = (k, list) => {
 
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
 
-// /item/<id> is the discussion page, /about, /app, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
-const PAGES = ['/about', '/app', '/settings', '/rewind'];
+// /item/<id> is the discussion page, /about, /install, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
+const PAGES = ['/about', '/install', '/settings', '/rewind'];
 const pathNow = () => location.pathname.replace(/\/+$/, '') || '/';
 const itemFromPath = () => {
   const p = pathNow();
@@ -471,7 +471,7 @@ export default function App() {
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
-            {!standalone() && <a className="tool get-app" href="/app" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'app' ? 'page' : undefined} onClick={toPage('app')}><AppIcon /></a>}
+            {!standalone() && <a className="tool get-app" href="/install" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'install' ? 'page' : undefined} onClick={toPage('install')}><AppIcon /></a>}
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
           </div>
         </div>
@@ -497,7 +497,8 @@ export default function App() {
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
         <div className="pills" style={{ '--i': Math.max(0, onFeed ? ['dissected', ...FEEDS.map((x) => x.key)].indexOf(feed) : -1) }}>
           <span className={onFeed && (feed === 'dissected' || FEEDS.some((x) => x.key === feed)) ? 'pills-glide on' : 'pills-glide'} aria-hidden="true" />
-          <button type="button" className="fp dx-pill" aria-current={onFeed && feed === 'dissected' ? 'true' : undefined} onClick={() => pickFeed('dissected')}>
+          {/* a real link, so search engines find Dissected */}
+          <a className="fp dx-pill" href="/dissected" aria-current={onFeed && feed === 'dissected' ? 'true' : undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pickFeed('dissected'); }}>
             <Icon d={DX} />
             <span className="dx-word">Dissected
               {/* hand-drawn underline so the one AI section gets noticed */}
@@ -507,7 +508,7 @@ export default function App() {
               </svg>
             </span>
             <AiBadge />
-          </button>
+          </a>
           {FEEDS.map((f) => (
             <button key={f.key} type="button" className="fp" aria-current={onFeed && f.key === feed ? 'true' : undefined} onClick={() => pickFeed(f.key)}><Icon d={f.icon} /><span>{f.label}</span></button>
           ))}
@@ -549,7 +550,7 @@ export default function App() {
         )}
         {feed === 'dissected' && (
           <ErrorBoundary resetKey={feed} onReset={() => pickFeed('topstories')}>
-            <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} /></Suspense>
+            <Suspense fallback={<Skel kind="card" />}><Dissected onOpen={openThread} onItem={(id) => openPage(`/dissected/${id}`, `dissected:${id}`)} /></Suspense>
           </ErrorBoundary>
         )}
         {visible.map(({ s }, i) => compact
@@ -586,7 +587,7 @@ export default function App() {
       )}
 
       {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></ErrorBoundary></main>}
-      {openId === 'app' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
+      {openId === 'install' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
       {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (
         <main className="panel">

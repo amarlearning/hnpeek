@@ -73,6 +73,7 @@ test('passage starts at the sentence before the marked words and runs on', () =>
 
 test('pageMeta builds per-route title, description, and canonical url', () => {
   assert.equal(pageMeta('/about').title, 'About · HNPeek');
+  assert.equal(pageMeta('/install').url, 'https://hnpeek.com/install');
   assert.equal(pageMeta('/dissected').title, 'Dissected · HNPeek');
   assert.equal(pageMeta('/dissected').url, 'https://hnpeek.com/dissected');
   assert.equal(pageMeta('/rewind/gems').url, 'https://hnpeek.com/rewind/gems');

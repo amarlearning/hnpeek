@@ -28,6 +28,8 @@ const TABS = [
   ['predictions', 'Predictions', 'What HN said would happen, and how it turned out. Every outcome is sourced.'],
   ['gems', 'Gems', 'Old comments still worth reading. Picked by hand; quotes are word for word.'],
 ];
+// Page titles per tab, the same as PAGE_META in worker/index.js.
+const TITLES = { '': 'HN Rewind · HNPeek', gems: 'Forgotten Gems · HN Rewind · HNPeek', predictions: 'Predictions · HN Rewind · HNPeek' };
 const tabOf = () => location.pathname.split('/')[2] || '';
 const lastY = {}; // where the reader was on each tab, so Back from a thread lands in the same spot
 
@@ -89,7 +91,7 @@ export default function Rewind({ onBack, onOpen, read }) {
   useLayoutEffect(() => {
     window.scrollTo(0, Math.max(lastY[tab] || 0, from.current?.y || 0));
     if (from.current) glide(page.current, from.current.was);
-    document.title = 'HN Rewind · HNPeek';
+    document.title = TITLES[tab];
     markSeen([tab || 'classics']); // no nudge toward what's been opened
     return () => { document.title = 'HNPeek'; };
   }, [tab]);

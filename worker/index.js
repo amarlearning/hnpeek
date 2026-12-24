@@ -128,6 +128,10 @@ const PAGE_META = {
     title: 'About · HNPeek',
     description: 'HNPeek is for people who open Hacker News and go straight to the comments: readable threads, the big arguments mapped out, and the best of HN since 2007.',
   },
+  '/install': {
+    title: 'Get the app · HNPeek',
+    description: 'Install HNPeek on your computer or phone straight from the browser. Steps for Chrome, Edge, Safari, iPhone, iPad and Android, no app store needed.',
+  },
   '/dissected': {
     title: 'Dissected · HNPeek',
     description: 'Hacker News’s biggest discussions as maps: every comment a dot, the big arguments named, and what people said word for word.',
@@ -219,7 +223,7 @@ const renderMeta = async (req, env, url) => {
     .transform(asset);
 };
 
-const STATIC_ROUTES = ['/', '/dissected', '/rewind', '/rewind/gems', '/rewind/predictions', '/about'];
+const STATIC_ROUTES = ['/', '/dissected', '/rewind', '/rewind/gems', '/rewind/predictions', '/about', '/install'];
 // Dynamic /sitemap.xml: core static routes plus all published /dissected/<id> teardowns from D1.
 const sitemap = async (env) => {
   const entries = STATIC_ROUTES.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`);

@@ -139,7 +139,7 @@ const GUIDES = {
   ],
 };
 
-// /app: compact platform switcher at top, with the installation steps as the hero.
+// /install: compact platform switcher at top, with the installation steps as the hero.
 export default function GetApp({ onBack }) {
   const [can, ask] = useInstall();
   const [done, setDone] = useState(false);

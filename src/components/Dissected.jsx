@@ -27,9 +27,10 @@ const TeardownShare = ({ d }) => {
   );
 };
 
-const TeardownCard = ({ d, s, onOpen }) => (
+// onItem: in the feed, the age links to the teardown's own page.
+const TeardownCard = ({ d, s, onOpen, onItem }) => (
   <article className="dpost">
-    <DissectedMap d={d} s={s} onOpen={onOpen}>
+    <DissectedMap d={d} s={s} onOpen={onOpen} onItem={onItem}>
       <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{(s?.score ?? d.points).toLocaleString('en-US')}</span></span>
       <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
       <TeardownShare d={d} />
@@ -96,7 +97,7 @@ export function DissectedItem({ id, onOpen, onBack }) {
   );
 }
 
-export default function Dissected({ onOpen }) {
+export default function Dissected({ onOpen, onItem }) {
   const [list, setList] = useState([]);
   const [next, setNext] = useState(null); // created_at cursor for Load more
   const [state, setState] = useState('loading'); // loading | ready | error
@@ -129,7 +130,7 @@ export default function Dissected({ onOpen }) {
         </div>
       </div>
 
-      {list.map((d) => <TeardownCard key={d.id} d={d} s={stats[d.id]} onOpen={onOpen} />)}
+      {list.map((d) => <TeardownCard key={d.id} d={d} s={stats[d.id]} onOpen={onOpen} onItem={onItem} />)}
 
       {state === 'loading' && <Skel kind="card" />}
       {state === 'error' && (

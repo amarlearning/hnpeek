@@ -33,7 +33,7 @@ const Say = ({ c, story, open }) => (
 
 // A teardown as a map: every comment is a dot, every conversation a cluster, and the arguments picked from it are named.
 // Computers list the arguments and open one in place; phones swipe them as cards, and the orange on the map follows.
-export default function DissectedMap({ d, s, onOpen, children }) {
+export default function DissectedMap({ d, s, onOpen, onItem, children }) {
   const { about, total, rest, parts } = d.map;
   const box = useRef(null);
   const list = useRef(null);
@@ -126,7 +126,9 @@ export default function DissectedMap({ d, s, onOpen, children }) {
       </h2>
       <div className="dm-by">
         {dom && <a className="pill" href={httpUrl(d.url)} target="_blank" rel="noopener">{dom}</a>}
-        {by && <b>{by}</b>}{time && <span>{ago(time)}</span>}
+        {by && <b>{by}</b>}{time && (onItem
+          ? <a className="dm-link" href={`/dissected/${d.id}`} aria-label={`${ago(time)}, open this map on its own page`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onItem(d.id); }}>{ago(time)}</a>
+          : <span>{ago(time)}</span>)}
       </div>
       <p className="dm-about">{about}</p>
 

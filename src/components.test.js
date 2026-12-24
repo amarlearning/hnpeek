@@ -104,7 +104,7 @@ test('all core views and components render without throwing', async () => {
   for (const p of ['/dissected', '/dissected/']) { // the bare link opens the Dissected feed, not the 404 page
     globalThis.location.pathname = p;
     const html = renderToStaticMarkup(createElement(App));
-    assert.match(html, /class="fp dx-pill" aria-current="true"/);
+    assert.match(html, /class="fp dx-pill" href="\/dissected" aria-current="true"/);
     assert.match(html, /<main class="panel" aria-live="polite">/);
   }
   globalThis.location.pathname = pathname;
@@ -113,7 +113,7 @@ test('all core views and components render without throwing', async () => {
   assert.match(getAppHtml, /HNPeek for desktop and mobile/);
   assert.match(getAppHtml, /Chrome \/ Edge/);
   assert.match(getAppHtml, /iPhone &amp; iPad/);
-  assert.match(appHtml, /href="\/app"/);
+  assert.match(appHtml, /href="\/install"/);
   assert.match(appHtml, /app-morph/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,

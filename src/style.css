@@ -92,7 +92,7 @@ h1, h2, h3, p { margin: 0; }
 .feeds { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 4px 0 14px; }
 .pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .pills-glide { display: none; }
-.fp { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; transition: color .15s, background .15s, border-color .15s; }
+.fp { text-decoration: none; flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; transition: color .15s, background .15s, border-color .15s; }
 .fp:hover { color: var(--ink); border-color: var(--dot); }
 .fp[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .fp .ico { display: none; }
@@ -410,6 +410,7 @@ time[data-tip]::after { left: 0; }
 /* Mini HN-style site footer (404 DNA) */
 .foot { position: relative; width: min(var(--col), calc(100% - 32px)); margin: auto auto 48px; padding: 16px 22px 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; } /* reads like an HN post */
 .foot.wide { --col: 880px; }
+:root:has(main:not([hidden]) .skel) .foot { visibility: hidden; } /* a page still loading: the footer waits, or the content arriving would push it down the screen */
 .foot-face { position: absolute; right: 26px; bottom: 100%; width: 38px; height: 38px; overflow: hidden; pointer-events: none; } /* the logo peeks over the edge, and pops up when upvoted */
 .foot-face svg { display: block; width: 38px; height: 38px; transform: translateY(14px); transition: transform .4s var(--ease); }
 .foot:has(.foot-up:hover) .foot-face svg { transform: translateY(10px); }
@@ -471,6 +472,8 @@ time[data-tip]::after { left: 0; }
 .dm-last { white-space: nowrap; }
 .dm-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-top: 10px; font-size: 13px; color: var(--mute); }
 .dm-by b { font-weight: 600; color: var(--ink-2); }
+.dm-by a.dm-link { text-decoration: none; }
+.dm-by a.dm-link:hover { text-decoration: underline; }
 .dm-about { margin-top: 14px; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 
 /* the map */
