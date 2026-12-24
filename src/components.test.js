@@ -70,6 +70,7 @@ test('all core views and components render without throwing', async () => {
   const [
     { default: App },
     { default: About },
+    { default: GetApp },
     { default: Settings },
     { default: Rewind },
     { default: Discussion },
@@ -82,6 +83,7 @@ test('all core views and components render without throwing', async () => {
   ] = await Promise.all([
     load('/src/App.jsx'),
     load('/src/components/About.jsx'),
+    load('/src/components/GetApp.jsx'),
     load('/src/components/Settings.jsx'),
     load('/src/components/Rewind.jsx'),
     load('/src/components/Discussion.jsx'),
@@ -107,6 +109,12 @@ test('all core views and components render without throwing', async () => {
   }
   globalThis.location.pathname = pathname;
   assert.match(renderToStaticMarkup(createElement(About, { onBack: noop })), /About/);
+  const getAppHtml = renderToStaticMarkup(createElement(GetApp, { onBack: noop }));
+  assert.match(getAppHtml, /HNPeek for desktop and mobile/);
+  assert.match(getAppHtml, /Chrome \/ Edge/);
+  assert.match(getAppHtml, /iPhone &amp; iPad/);
+  assert.match(appHtml, /href="\/app"/);
+  assert.match(appHtml, /app-morph/);
   assert.match(renderToStaticMarkup(createElement(Settings, {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
     themePref: 'system', setTheme: noop, hidden: ['medium.com'], setHidden: noop, counts: { saved: 3, read: 5 }, onBack: noop,

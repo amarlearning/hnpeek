@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
+import { Logo, RewindEyes, AppIcon, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
@@ -20,13 +20,14 @@ const page = (load, name = 'default') => {
 };
 const Discussion = page(() => import('./components/Discussion.jsx'));
 const About = page(() => import('./components/About.jsx'));
+const GetApp = page(() => import('./components/GetApp.jsx'));
 const Settings = page(() => import('./components/Settings.jsx'));
 const Rewind = page(() => import('./components/Rewind.jsx'));
 const Dissected = page(() => import('./components/Dissected.jsx'));
 const DissectedItem = page(() => import('./components/Dissected.jsx'), 'DissectedItem');
 const NotFound = page(() => import('./components/NotFound.jsx'));
 // A deploy removes the old page files, so a window left open fetches them all early and never needs them again.
-const loadPages = () => [Discussion, About, Settings, Rewind, Dissected, DissectedItem, NotFound].forEach((p) => p.load());
+const loadPages = () => [Discussion, About, GetApp, Settings, Rewind, Dissected, DissectedItem, NotFound].forEach((p) => p.load());
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
 const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
@@ -70,8 +71,8 @@ const writeSwr = (k, list) => {
 
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
 
-// /item/<id> is the discussion page, /about, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
-const PAGES = ['/about', '/settings', '/rewind'];
+// /item/<id> is the discussion page, /about, /app, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
+const PAGES = ['/about', '/app', '/settings', '/rewind'];
 const pathNow = () => location.pathname.replace(/\/+$/, '') || '/';
 const itemFromPath = () => {
   const p = pathNow();
@@ -472,6 +473,7 @@ export default function App() {
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
             <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={() => pickFeed('saved')}><Icon d={BOOKMARK} /></button>
+            {!standalone() && <a className="tool get-app" href="/app" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'app' ? 'page' : undefined} onClick={toPage('app')}><AppIcon /></a>}
             <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
           </div>
         </div>
@@ -587,6 +589,7 @@ export default function App() {
       )}
 
       {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} /></Suspense></ErrorBoundary></main>}
+      {openId === 'app' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
       {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (
         <main className="panel">

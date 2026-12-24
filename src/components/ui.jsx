@@ -34,6 +34,19 @@ export const RewindEyes = () => (
     <circle className="rw-pupil" cx="3.9" cy="12" r="2.6" fill="#121211" /><circle className="rw-pupil" cx="15.1" cy="12" r="2.6" fill="#121211" />
   </svg>
 );
+// Animated desktop ↔ phone icon for the "Get the app" header button (motion in style.css).
+export const AppIcon = () => (
+  <svg className="ico app-morph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g className="app-desk">
+      <rect x="3" y="4.5" width="18" height="12" rx="2" />
+      <path d="M8.5 20h7M12 16.5V20" />
+    </g>
+    <g className="app-phone">
+      <rect x="7" y="3" width="10" height="18" rx="2.2" />
+      <path d="M10.5 17.5h3" />
+    </g>
+  </svg>
+);
 // The logo's eyes in other moods, for the picks and search messages: intrigued, up, mad, sly or sad. Never the logo's own glance.
 const PUPILS = { intrigued: [0, .4], up: [1.2, -2.2], mad: [0, .8], sly: [-2.4, .8], sad: [0, 2.2] };
 export const Face = ({ mood }) => {

@@ -15,7 +15,7 @@ const computer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 const iphone = () => /iP(hone|od|ad)/.test(navigator.userAgent);
 
 // can: the browser has an install prompt ready (never in the installed app). ask() shows it once and says whether it was accepted.
-const useInstall = () => {
+export const useInstall = () => {
   const [can, setCan] = useState(!!deferred);
   useEffect(() => {
     const on = () => setCan(!!deferred);
