@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getJSON, item } from '../hn.js';
-import { Icon, UP, BUBBLE, OUT, SHARE, BACK, AiBadge, State, Skel, XMark } from './ui.jsx';
+import { Icon, UP, BUBBLE, OUT, SHARE, CHECK, BACK, AiBadge, State, Skel, XMark } from './ui.jsx';
 import DissectedMap from './DissectedMap.jsx';
 
 const ORIGIN = 'https://hnpeek.com';
@@ -17,8 +17,8 @@ const TeardownShare = ({ d }) => {
   };
   return (
     <>
-      <button type="button" className="act dx-share" onClick={copy} aria-label="Copy Dissected link" data-tip="Copy Dissected link">
-        <Icon d={SHARE} />{copied && <span className="copied">Link copied</span>}
+      <button type="button" className={copied ? 'act dx-share done' : 'act dx-share'} onClick={copy} aria-label={copied ? 'Link copied' : 'Copy Dissected link'} data-tip="Copy Dissected link">
+        <Icon d={copied ? CHECK : SHARE} />
       </button>
       <a className="act dx-x" href={xUrl} target="_blank" rel="noopener" aria-label="Share on X" data-tip="Share on X">
         <XMark />

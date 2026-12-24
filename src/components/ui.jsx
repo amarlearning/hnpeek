@@ -79,11 +79,63 @@ export const Eyes = ({ mood }) => {
 };
 export const DX = 'M5 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM19.5 8v8';
 export const DOWN = 'M12 4v11M7 10.5l5 5 5-5M5 20h14';
+export const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 export const CLOSE = 'M6 6l12 12M18 6L6 18';
 
 export const Icon = ({ d }) => (
   <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
+
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+// The top bar logo's eyes look at each point in turn, then glance back.
+const watch = (points, duration) => {
+  const logo = document.querySelector('.mark svg');
+  if (!logo) return;
+  const [lx, ly] = mid(logo);
+  const looks = points.map(([x, y]) => {
+    const d = Math.hypot(x - lx, y - ly) || 1;
+    return `translate(${(x - lx) / d * 2.6 - 2.2}px, ${(y - ly) / d * 2.6 - .6}px)`; // the logo's own glance is 2.2 right, .6 down
+  });
+  logo.querySelectorAll('circle:nth-of-type(n + 3)').forEach((c) => c.animate(
+    { transform: ['none', looks[0], looks[1], looks[1], 'none'], offset: [0, .12, .6, .85, 1] }, { duration, easing: 'ease-in-out' }));
+};
+// Shows where a tap went: a copy of the button's icon arcs up to its top bar button (to: its class), which bumps.
+// back: the same way in reverse, for Undo.
+export const fly = (from, to, back = false) => {
+  const end = document.querySelector(`.tool.${to}`);
+  const icon = from?.querySelector('svg');
+  if (!end || !icon || still()) return;
+  const [x, y] = mid(icon);
+  const [ex, ey] = mid(end);
+  const box = document.createElement('span'); // the box goes across, the icon in it goes up: different easings make the arc
+  box.className = `fly ${to}`;
+  box.setAttribute('aria-hidden', 'true');
+  Object.assign(box.style, { left: `${x - 10}px`, top: `${y - 10}px` });
+  const svg = box.appendChild(icon.cloneNode(true));
+  document.body.append(box);
+  const time = { duration: 650, fill: 'both', direction: back ? 'reverse' : 'normal' };
+  watch(back ? [[ex, ey], [x, y]] : [[x, y], [ex, ey]], 1100);
+  svg.animate({ transform: ['none', `translateY(${ey - y}px)`] }, { ...time, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+  box.animate({ transform: ['none', `translateX(${ex - x}px)`] }, { ...time, easing: 'cubic-bezier(.6, 0, .7, 1)' }).onfinish = () => {
+    box.remove();
+    if (!back) end.animate([{ transform: 'none' }, { transform: 'scale(1.22)', color: 'var(--orange)', borderColor: 'var(--orange)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+  };
+};
+export const inView = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.bottom > 0 && r.top < innerHeight; };
+// Folds a story's row shut, or open from wherever it is now. A shut row stays shut until it is taken off the page.
+export const fold = (el, shut, delay = 0) => {
+  const now = el.offsetHeight;
+  el.getAnimations().forEach((a) => a.cancel());
+  el.inert = shut;
+  el.style.contentVisibility = 'visible'; // a row the browser hasn't drawn yet answers with a placeholder height
+  const { height, paddingTop, paddingBottom, borderBottomWidth } = getComputedStyle(el);
+  const flat = { height: '0px', paddingTop: '0px', paddingBottom: '0px', borderBottomWidth: '0px', opacity: 0, overflow: 'clip' };
+  const full = { height, paddingTop, paddingBottom, borderBottomWidth, opacity: 1, overflow: 'clip' };
+  const from = now < el.offsetHeight ? { ...flat, height: `${now}px` } : flat;
+  el.style.contentVisibility = '';
+  return el.animate(shut ? [full, flat] : [from, full], { duration: 350, delay, easing: EASE, fill: shut ? 'forwards' : 'backwards' });
+};
 
 // HN's vote arrows: the predictions game and the footer.
 export const Vote = ({ up }) => (

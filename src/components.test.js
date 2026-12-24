@@ -100,12 +100,15 @@ test('all core views and components render without throwing', async () => {
   const cardHtml = renderToStaticMarkup(createElement(Post, { s: SAMPLE_STORY, m: marks, onOpen: noop, onHide: noop }));
   assert.match(cardHtml, /<h2 class="title"><a href="\/item\/1"/);
   assert.match(cardHtml, /class="av mark-sq"/);
+  assert.match(cardHtml, /<div class="byline">.*?Hide stories from.*?<\/div>/); // hide sits by the domain, save by the counts
+  assert.match(cardHtml, /class="actions">.*Save for later/);
   assert.match(cardHtml, /class="tops tops-skel"/);
   const quietCard = renderToStaticMarkup(createElement(Post, { s: { ...SAMPLE_STORY, descendants: 0 }, m: marks, onOpen: noop, onHide: noop }));
   assert.doesNotMatch(quietCard, /tops-skel/);
   const compactHtml = renderToStaticMarkup(createElement(CompactPost, { s: { ...SAMPLE_STORY, descendants: 1 }, m: marks, onOpen: noop, onHide: noop }));
   assert.match(compactHtml, /<h2 class="title"><a href="\/item\/1"/);
   assert.match(compactHtml, />1 comment<\/a>/);
+  assert.match(compactHtml, /class="crow-meta">.*Save for later/);
   assert.match(renderToStaticMarkup(createElement(Search, { f: BLANK, setF: noop, label: 'Hacker News' })), /Filters/);
   const busySearch = renderToStaticMarkup(createElement(Search, { f: { ...BLANK, q: 'rust' }, setF: noop, busy: true, label: 'Hacker News' }));
   assert.match(busySearch, /aria-busy="true"/);

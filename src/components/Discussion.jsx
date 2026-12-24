@@ -271,7 +271,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
                 <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
                 <Share id={story.id} title={story.title} />
                 {brief && <a className="brief" href={`/dissected/${id}`} onClick={here(onBrief)}><Logo />Short on time?<AiBadge /></a>}
-                {onSave && <Save m={{ saved, onSave }} className="act save hide" />}
+                {onSave && <Save m={{ saved, onSave }} className="act save" />}
               </div>
             </div>
           ) : t === null && <div className="op"><Skel kind="op" /></div>}

@@ -304,7 +304,7 @@ h1, h2, h3, p { margin: 0; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: none; }
 .crow-act[data-tip]::after { left: 0; }
 time[data-tip]::after { left: 0; }
-.act.hide[data-tip]::after, .act.save[data-tip]::after { right: 0; }
+.act.save[data-tip]::after { right: 0; }
 /* Top-bar tools: tips centred under each button; the last one hugs the right edge */
 .tool[data-tip]::after { right: 50%; transform: translate(50%, -2px); }
 .tool[data-tip]:hover::after, .tool[data-tip]:focus-visible::after { transform: translate(50%, 0); }
@@ -312,8 +312,7 @@ time[data-tip]::after { left: 0; }
 .tools > :last-child[data-tip]:hover::after, .tools > :last-child[data-tip]:focus-visible::after { transform: none; }
 
 /* Saved: a filled orange bookmark; unread dot and greyed read titles */
-.act.save { color: var(--mute); }
-.act.hide + .act.save { margin-left: 0; }
+.act.save { margin-left: auto; color: var(--mute); }
 .act.save.on, .crow-act.on { color: var(--orange); opacity: 1; }
 .on .ico path { fill: currentColor; }
 .title.read, .title-link.read { color: var(--mute); }
@@ -330,13 +329,18 @@ time[data-tip]::after { left: 0; }
 .saved-mark:hover { background: var(--soft); color: var(--ink); }
 .saved-foot { display: flex; align-items: center; gap: 7px; margin-top: -1px; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--soft); font-size: 12.5px; color: var(--mute); }
 .saved-foot .ico { width: 13px; height: 13px; flex: none; }
-.act.hide { margin-left: auto; color: var(--mute); }
-.act.hide:hover { color: var(--ink); }
-/* Compact rows: the hide button sits right after the domain it hides */
+/* The hide button sits right after the domain it hides; save sits with the story's own counts */
 .crow-top { display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 24px; }
 .crow-act { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; color: var(--mute); opacity: .7; transition: opacity .15s, background .15s; }
 .crow-act:hover, .crow-act:focus-visible { opacity: 1; background: var(--soft); color: var(--ink); }
 .crow-act .ico { width: 13px; height: 13px; }
+.byline .crow-act { margin: 0 -2px 0 -6px; }
+.crow-meta .crow-save { margin: -4px 0 -4px -6px; }
+.crow-meta .crow-save.on:hover { color: var(--orange); }
+/* Save and hide fly their icon up to the top bar button that keeps the list (fly in ui.jsx) */
+.fly { position: fixed; z-index: 20; width: 20px; height: 20px; color: var(--orange); pointer-events: none; }
+.fly svg { display: block; width: 100%; height: 100%; }
+.fly.to-saved path { fill: currentColor; }
 .toast { position: fixed; z-index: 7; left: 0; right: 0; bottom: 24px; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--ink); color: var(--panel); font-size: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .18); animation: rise .25s var(--ease); }
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast button { height: 30px; padding: 0 12px; border-radius: 9px; font-weight: 650; color: inherit; background: color-mix(in srgb, var(--panel) 16%, transparent); }
@@ -615,7 +619,7 @@ time[data-tip]::after { left: 0; }
 .who .dom:hover { color: var(--orange-ink); }
 .badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px; background: var(--tint); font-size: 11px; font-weight: 600; color: var(--orange-ink); line-height: 1.4; }
 .title { display: block; margin-top: 2px; text-align: left; font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; }
-.title-link { color: inherit; text-decoration: none; }
+.title-link { color: inherit; text-decoration: none; transition: color .25s; }
 .title-link:hover, button.title:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .title .kind { color: var(--orange-ink); font-weight: 600; }
 .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 13px; color: var(--mute); }
@@ -1011,7 +1015,7 @@ time[data-tip]::after { left: 0; }
 .crow-dom { display: block; margin-right: 4px; font: 12px var(--mono); color: var(--mute); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crow-dom:hover { color: var(--orange-ink); }
 .crow .title { margin-top: 1px; font-size: 15px; line-height: 1.3; }
-.crow-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 6px; font: 12px var(--mono); color: var(--mute); }
+.crow-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 6px; font: 12px var(--mono); color: var(--mute); }
 .crow-meta .pts { color: var(--orange-ink); }
 .crow-meta button, .crow-meta a { color: inherit; text-decoration: none; }
 .crow-meta button:hover, .crow-meta a:hover { color: var(--ink); text-decoration: underline; }
@@ -1047,7 +1051,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .tops-skel i { display: block; height: 11px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--soft), var(--line)); background-size: 200% 100%; animation: sh 1.4s linear infinite; }
 .tops-skel i:first-child { width: 32%; margin: 4px 0 10px; }
 .tops-skel i:last-child { width: 88%; height: 66px; }
-.copied { font-size: 12px; color: var(--mute); }
+/* Link copied: the share icon turns into a tick that draws itself */
+.act.done { color: var(--orange-ink); }
+.act.done path { stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw .3s var(--ease) forwards; }
+@media (prefers-reduced-motion: reduce) { .act.done path { stroke-dashoffset: 0; } }
 
 /* Loading placeholders, shaped like what is coming */
 .skel { position: relative; display: grid; gap: 8px; margin: 18px 20px; }

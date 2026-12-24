@@ -75,7 +75,7 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
               ))}
             </ul>
           )}
-          <p className="fine">{hidden.length ? 'Stories from these sites never show up. Tap × to bring one back.' : <>None yet. Tap <Icon d={HIDE} /> on a story to stop seeing its site.</>}</p>
+          <p className="fine">{hidden.length ? 'Stories from these sites never show up. Tap × to bring one back.' : <>None yet. Tap <Icon d={HIDE} /> next to a site’s name to stop seeing it.</>}</p>
         </section>
         <section className="set">
           <h2>Your data</h2>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ago, color, when, cleanTitle, siteColor, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
-import { Avatar, Icon, UP, BUBBLE, SHARE, HIDE, BOOKMARK } from './ui.jsx';
+import { Avatar, Icon, fly, UP, BUBBLE, SHARE, CHECK, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
 
 // Normal click navigates in-app; Cmd/Ctrl/middle click opens the thread in a new tab.
@@ -29,13 +29,14 @@ export const Who = ({ name, op, time }) => (
   </div>
 );
 
-// Byline under the title: a domain pill (opens the link), then author and age.
-export const Byline = ({ s }) => {
+// Byline under the title: a domain pill (opens the link) with its hide button, then author and age.
+export const Byline = ({ s, onHide }) => {
   const url = httpUrl(s.url);
   const dom = url && domainOf(url);
   return (
     <div className="byline">
       {dom && <a className="pill" href={url} target="_blank" rel="noopener">{dom}</a>}
+      <Hide dom={dom} onHide={onHide} className="crow-act crow-hide" />
       <a className="by" href={userUrl(s.by)} target="_blank" rel="noopener">{s.by}</a>
       <Ago t={s.time} className="t" />
     </div>
@@ -50,8 +51,8 @@ export const Share = ({ id, title }) => {
     ? navigator.share({ title, url }).catch(() => {})
     : navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
   return (
-    <button type="button" className="act" onClick={share} aria-label="Share">
-      <Icon d={SHARE} />{copied && <span className="copied">Link copied</span>}
+    <button type="button" className={copied ? 'act done' : 'act'} onClick={share} aria-label={copied ? 'Link copied' : 'Share'}>
+      <Icon d={copied ? CHECK : SHARE} />
     </button>
   );
 };
@@ -59,12 +60,12 @@ export const Share = ({ id, title }) => {
 // Compact view: domain, title and counts, with a small cover thumbnail. Same clicks as the card.
 // One tap stops showing a site; App shows an Undo note and Settings lists what's hidden.
 const Hide = ({ dom, onHide, className }) => dom && onHide && (
-  <button type="button" className={className} onClick={() => onHide(dom)} aria-label={`Hide stories from ${dom}`} data-tip={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
+  <button type="button" className={className} onClick={(e) => { fly(e.currentTarget, 'to-hidden'); onHide(dom); }} aria-label={`Hide stories from ${dom}`} data-tip={`Hide stories from ${dom}`}><Icon d={HIDE} /></button>
 );
 
 // Save for later: a bookmark, filled when saved. Saved stories live in localStorage (App).
 export const Save = ({ m, className }) => (
-  <button type="button" className={m.saved ? className + ' on' : className} onClick={m.onSave} aria-pressed={m.saved}
+  <button type="button" className={m.saved ? className + ' on' : className} onClick={(e) => { if (!m.saved) fly(e.currentTarget, 'to-saved'); m.onSave(); }} aria-pressed={m.saved}
     aria-label={m.saved ? 'Remove from saved' : 'Save for later'} data-tip={m.saved ? 'Saved · tap to remove' : 'Save for later'}><Icon d={BOOKMARK} /></button>
 );
 
@@ -89,14 +90,14 @@ export function CompactPost({ s, m, onOpen, onHide, onPrefetch, sel }) {
           {url
             ? <a className="crow-dom" href={url} target="_blank" rel="noopener">{domainOf(url)}</a>
             : <span className="crow-dom">by {s.by}</span>}
-          {url && <Hide dom={domainOf(url)} onHide={onHide} className="crow-act" />}
-          <Save m={m} className="crow-act crow-save" />
+          {url && <Hide dom={domainOf(url)} onHide={onHide} className="crow-act crow-hide" />}
         </div>
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
         <div className="crow-meta">
           <span className="pts">▲ {s.score ?? 0}</span>
           {s.type !== 'job' && <a href={`/item/${s.id}`} onClick={navClick(onOpen)}>{n} {n === 1 ? 'comment' : 'comments'}</a>}
           <Ago t={s.time} />
+          <Save m={m} className="crow-act crow-save" />
         </div>
       </div>
       <Thumb s={s} url={url} onOpen={onOpen} />
@@ -140,7 +141,7 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
       <div className="rail"><SourceMark dom={dom} by={s.by} /></div>
       <div className="post-main">
         <Title s={s} onOpen={onOpen} read={m.read} dot={m.dot} />
-        <Byline s={s} />
+        <Byline s={s} onHide={onHide} />
         <Cover s={s} url={url} onOpen={onOpen} />
         {talk && top === null && (
           <div className="tops tops-skel" aria-hidden="true">
@@ -173,8 +174,7 @@ export default function Post({ s, m, onOpen, onHide, onPrefetch, sel }) {
             <button type="button" className="act" onClick={onOpen} aria-label={`${n} ${n === 1 ? 'comment' : 'comments'}`}><Icon d={BUBBLE} /><span className="num">{n}</span></button>
           )}
           <Share id={s.id} title={s.title} />
-          <Hide dom={url && domainOf(url)} onHide={onHide} className="act hide" />
-          <Save m={m} className={url && onHide ? 'act save' : 'act save hide'} />
+          <Save m={m} className="act save" />
         </div>
 
       </div>

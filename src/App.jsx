@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
-import { Logo, RewindEyes, AppIcon, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel } from './components/ui.jsx';
+import { Logo, RewindEyes, AppIcon, Eyes, Icon, ROWS, CARDS, CLOSE, DX, PREFS, BOOKMARK, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Hint from './components/Hint.jsx';
@@ -60,6 +60,7 @@ const keepRow = ({ el, top }) => {
   ['wheel', 'keydown', 'touchstart'].forEach((t) => addEventListener(t, stop, { once: true, passive: true })); // the reader scrolls: let go
   return stop;
 };
+const rowOf = (id) => document.querySelector(`main:not([hidden]):not(.pane) .title-link[href="/item/${id}"]`)?.closest('article');
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
 const STALE = 600_000; // coming back to the window after this long checks for new stories
 const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
@@ -137,18 +138,61 @@ export default function App() {
   const [saved, setSavedS] = useState(() => readList('saved')); // newest first
   const [savedFilter, setSavedFilter] = useState('all'); // 'all' | 'unread' on Saved
   const [undo, setUndo] = useState(null); // { kind: 'hide', d } | { kind: 'unsave', id, idx }
-  const toggleSave = (id) => setSavedS((v) => {
-    const idx = v.indexOf(id);
-    const next = idx >= 0 ? v.filter((x) => x !== id) : [id, ...v];
-    if (idx >= 0 && feed === 'saved') setUndo({ kind: 'unsave', id, idx });
-    localStorage.saved = JSON.stringify(next);
-    return next;
-  });
+  // Stories leaving the list (hidden, unsaved) are gone at once in the data; the ones on screen stay drawn until they have folded shut.
+  const [leaving, setLeaving] = useState([]);
+  const foldAway = (gone) => {
+    const now = still() ? [] : gone.filter((id) => inView(rowOf(id)));
+    if (!now.length) return;
+    setLeaving((v) => [...v, ...now]);
+    Promise.allSettled(now.map((id) => fold(rowOf(id), true).finished)).then(() => setLeaving((v) => v.filter((id) => !now.includes(id))));
+  };
+  const toggleSave = (id) => {
+    if (feed === 'saved' && saved.includes(id)) foldAway([id]);
+    setSavedS((v) => {
+      const idx = v.indexOf(id);
+      const next = idx >= 0 ? v.filter((x) => x !== id) : [id, ...v];
+      if (idx >= 0 && feed === 'saved') setUndo({ kind: 'unsave', id, idx });
+      localStorage.saved = JSON.stringify(next);
+      return next;
+    });
+  };
   const [read, setReadS] = useState(() => new Set(readList('read')));
   // ponytail: keeps the last 2000 read ids; older stories just stop looking read.
   const markRead = (more) => setReadS((r) => { const all = [...new Set([...r, ...more])].slice(-2000); localStorage.read = JSON.stringify(all); return new Set(all); });
   const setHidden = (h) => { localStorage.hidden = JSON.stringify(h); setHiddenS(h); };
-  const hide = (d) => { setHidden([...hidden, d]); setUndo({ kind: 'hide', d }); };
+  const fromSite = (d) => posts.filter(({ s }) => domainOf(s.url || '') === d).map(({ s }) => s.id);
+  const hide = (d) => { foldAway(fromSite(d)); setHidden([...hidden, d]); setUndo({ kind: 'hide', d }); };
+  // Undo: the stories fold open again, and the icon flies back down (hide) or up once more (save).
+  const opening = useRef(null);
+  const undoIt = () => {
+    if (undo.kind === 'hide') {
+      opening.current = fromSite(undo.d);
+      setHidden(hidden.filter((x) => x !== undo.d));
+    } else {
+      opening.current = [undo.id];
+      setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
+    }
+    setUndo(null);
+  };
+  useLayoutEffect(() => {
+    const rows = (opening.current || []).map(rowOf).filter(Boolean);
+    opening.current = null;
+    const seen = still() ? [] : rows.filter(inView);
+    rows.forEach((el) => { el.inert = false; });
+    if (!seen.length) return;
+    if (feed === 'saved') fly(seen[0].querySelector('.save, .crow-save'), 'to-saved');
+    else fly(seen[0].querySelector('.crow-hide'), 'to-hidden', true);
+    seen.forEach((el) => fold(el, false));
+  }, [hidden, saved]);
+  // Mark all read: the orange dots pop one after another, then the titles go grey.
+  const readAll = () => {
+    const dots = still() ? [] : [...list.current.querySelectorAll('.unread')].filter(inView);
+    const done = () => { if (savedFilter === 'unread') foldAway(posts.map(({ s }) => s.id)); markRead(saved); };
+    if (!dots.length) return done();
+    Promise.allSettled(dots.map((el, i) => el.animate(
+      [{ transform: 'none' }, { transform: 'scale(1.8)', width: '8px', marginRight: '7px', offset: .4 }, { transform: 'scale(0)', width: '0px', marginRight: '0px' }],
+      { duration: 280, delay: i * 50, easing: 'ease-out', fill: 'forwards' }).finished)).then(done);
+  };
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 5000); return () => clearTimeout(t); }, [undo]);
   // Search: f follows the inputs; q is the settled copy (300ms) that drives fetching and URL sync.
   const [f, setF] = useState(initialSearch);
@@ -295,9 +339,9 @@ export default function App() {
   const token = useRef(0); // drops results from a feed the user already left
 
   // Hidden sites drop out of feeds (not of Saved); on Saved, an unsaved story drops out without a reload.
-  const visible = feed === 'saved'
-    ? posts.filter(({ s }) => saved.includes(s.id) && (savedFilter === 'all' || !read.has(s.id)))
-    : posts.filter(({ s }) => !hidden.includes(domainOf(s.url || '')));
+  const visible = posts.filter(({ s }) => leaving.includes(s.id) || (feed === 'saved'
+    ? saved.includes(s.id) && (savedFilter === 'all' || !read.has(s.id))
+    : !hidden.includes(domainOf(s.url || ''))));
   const unread = saved.filter((id) => !read.has(id)).length;
   const marks = (s) => ({ saved: saved.includes(s.id), onSave: () => toggleSave(s.id), read: read.has(s.id), dot: feed === 'saved' && !read.has(s.id), onRead: () => markRead([s.id]) });
 
@@ -339,7 +383,7 @@ export default function App() {
       const url = httpUrl(s.url);
       if (e.key === 'o' && url) { markRead([s.id]); window.open(url, '_blank', 'noopener'); }
       else openThread(s.id);
-    } else if (e.key === 's' && visible[at]) toggleSave(visible[at].s.id);
+    } else if (e.key === 's' && visible[at]) document.querySelectorAll('main:not([hidden]):not(.pane) article')[at]?.querySelector('.save, .crow-save')?.click(); // the button, so its icon flies too
     else return;
     e.preventDefault();
   };
@@ -430,7 +474,21 @@ export default function App() {
     return () => { checkUpdate.current = () => {}; removeEventListener('focus', check); removeEventListener('online', check); document.removeEventListener('visibilitychange', check); };
   }, [update]);
   useEffect(() => { checkUpdate.current(); }, [feed, openId]);
-  const showFresh = () => { setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
+  // The new stories fold open at the top one after another, tinted orange for a moment so they stand out from the ones already seen.
+  const knew = useRef(null);
+  useLayoutEffect(() => {
+    if (!knew.current) return;
+    if (knew.current.feed !== feed || searching) { knew.current = null; return; }
+    const more = visible.slice(0, FIRST).filter(({ s }) => !knew.current.ids.includes(s.id));
+    if (!more.length) return; // the old list is still up, or loading
+    knew.current = null;
+    if (still()) return;
+    more.map(({ s }) => rowOf(s.id)).filter(inView).forEach((el, i) => {
+      fold(el, false, i * 90);
+      el.animate({ backgroundColor: ['color-mix(in srgb, var(--orange) 16%, transparent)', 'color-mix(in srgb, var(--orange) 16%, transparent)', 'transparent'] }, { duration: 2600, easing: 'ease-out' });
+    });
+  }, [posts]);
+  const showFresh = () => { knew.current = { feed, ids }; setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
   const tryAgain = () => {
@@ -484,9 +542,9 @@ export default function App() {
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
           <div className="tools">
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="HN Rewind" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /></a>
-            <button type="button" className="tool" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
+            <button type="button" className="tool to-saved" aria-label="Saved stories" data-tip="Saved stories" aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
             {!standalone() && <a className="tool get-app" href="/install" aria-label="Get the app" data-tip="Get the app" aria-current={openId === 'install' ? 'page' : undefined} onClick={toPage('install')}><AppIcon /></a>}
-            <a className="tool" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
+            <a className="tool to-hidden" href="/settings" aria-label="Settings" data-tip="Settings" aria-current={openId === 'settings' ? 'page' : undefined} onClick={toPage('settings')}><Icon d={PREFS} /></a>
           </div>
         </div>
       </header>
@@ -501,11 +559,7 @@ export default function App() {
         <div className="toast" role="status">
           <Logo />
           <span>{undo.kind === 'hide' ? <>Hiding stories from <b>{undo.d}</b></> : 'Removed from saved'}</span>
-          <button type="button" onClick={() => {
-            if (undo.kind === 'hide') setHidden(hidden.filter((x) => x !== undo.d));
-            else setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
-            setUndo(null);
-          }}>Undo</button>
+          <button type="button" onClick={undoIt}>Undo</button>
         </div>
       )}
       <nav className={wide ? 'feeds wide' : 'feeds'} aria-label="Feeds">
@@ -559,7 +613,7 @@ export default function App() {
               <button type="button" aria-pressed={savedFilter === 'all'} onClick={() => setSavedFilter('all')}>All <span>{saved.length}</span></button>
               <button type="button" aria-pressed={savedFilter === 'unread'} onClick={() => setSavedFilter('unread')}>Unread <span>{unread}</span></button>
             </div>
-            {unread > 0 && <button type="button" className="saved-mark" onClick={() => markRead(saved)}>Mark all read</button>}
+            {unread > 0 && <button type="button" className="saved-mark" onClick={readAll}>Mark all read</button>}
           </div>
         )}
         {feed === 'dissected' && (
