@@ -161,12 +161,13 @@ h1, h2, h3, p { margin: 0; }
 .rw-tabs span { display: block; }
 .rw-pill { position: absolute; z-index: -1; inset: 0; }
 /* Rewind's header on computers and tablets: three HNPeek faces peek over the page, one per tab; the open one is orange and
-   stands tallest. It follows while scrolling, tucked --cut under the top bar, so the faces duck. Phones have the bar at the bottom. */
+   stands tallest. It stays put under the top bar while the page scrolls. Phones have the bar at the bottom. */
 @media (min-width: 701px) {
-  .tm { --strip: 126px; --cut: 44px; }
+  .tm { --strip: 126px; }
+  :root:has(.tm) .bar { background: var(--page); backdrop-filter: none; box-shadow: 0 1px var(--page); } /* solid, or the drawers show through it above the faces */
   .panel:has(.tm) { border-top-color: transparent; border-top-left-radius: 14px; border-top-right-radius: 14px; }
   .tm-head:not(.g-head), .rw-pill { display: none !important; }
-  .rw-top { position: sticky; top: calc(var(--bar) - var(--cut)); z-index: 3; isolation: isolate; height: var(--strip); margin: -1px -1px 0; padding: 0 26px; overflow: clip; }
+  .rw-top { position: sticky; top: var(--bar); z-index: 3; isolation: isolate; height: var(--strip); margin: -1px -1px 0; padding: 0 26px; overflow: clip; }
   .rw-top::before { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--page); } /* masks content behind the 14px corners */
   .rw-top::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--orange) 14%, var(--page)); }
   .rw-tabs { gap: 10px; box-sizing: border-box; height: 123px; padding-top: 12px; overflow: clip; } /* ends behind the wavy line, or a hairline of the faces shows under it */
@@ -1898,7 +1899,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .rw-top:has(~ .g) .rw-tabs::before { background: linear-gradient(90deg, var(--panel) 54.955%, var(--side) 0); }
   .rw-top:has(~ .gems) .rw-tabs::before { background: linear-gradient(90deg, var(--side) 45.045%, var(--panel) 0); }
   /* Predictions: one strip over Play and Read, so the toggle never moves. It follows under the faces. */
-  .tm .tm-head.g-head { position: sticky; z-index: 2; top: calc(var(--bar) - var(--cut) + var(--strip)); height: 56px; padding: 0 20px 0 0; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, var(--panel) 54.955%, var(--side) 0); }
+  .tm .tm-head.g-head { position: sticky; z-index: 2; top: calc(var(--bar) + var(--strip)); height: 56px; padding: 0 20px 0 0; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, var(--panel) 54.955%, var(--side) 0); }
   .tm .ar-cols { position: absolute; inset: 0; display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; margin: 0; font-size: 15px; color: var(--mute); pointer-events: none; }
   .ar-cols b { padding-left: 40px; font-weight: 600; } .ar-cols b + b { padding-left: 32px; }
 
