@@ -53,7 +53,7 @@ export const Face = ({ mood }) => {
 export const Eyes = ({ mood }) => {
   const [x, y] = { back: [-2.2, 0], shiny: [0, 0], ahead: [1.5, -1.7] }[mood];
   return (
-    <svg className="eyes" data-glide="eyes" viewBox="0 0 24 13" aria-hidden="true">
+    <svg className="eyes" viewBox="0 0 24 13" aria-hidden="true">
       {[6.5, 17.5].map((cx) => (
         <g key={cx} transform={`translate(${cx} 6.5)`}>
           <circle r="5.2" fill="#fff" />
@@ -162,3 +162,5 @@ export class ErrorBoundary extends Component {
     );
   }
 }
+// HN Rewind's top row: the tab's name (phones only, elsewhere the tabs say it) and, in the game, how far along it is.
+export const RowName = ({ name, note }) => <p className="rw-name"><b>{name}</b>{note && <span>{note}</span>}</p>;

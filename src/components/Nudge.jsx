@@ -7,7 +7,7 @@ import { Icon, Eyes, CLOSE } from './ui.jsx';
 // tab counts as a visit. localStorage.nudges: { seen: [tabs], at: when the last one was shown or closed, 0 after a click }.
 export const NUDGES = [
   ['predictions', 'ahead', 'Was HN right?', 'Try the predictions game'],
-  ['classics', 'back', 'Dropbox’s first post, 2007', 'See the HN timeline'],
+  ['classics', 'back', 'Dropbox’s first post, 2007', 'Open the drawers'],
   ['gems', 'shiny', 'Too good to lose', 'Read forgotten gems'],
 ];
 const WAIT = 20, SOON = 5 * 60e3, VISIT = 6 * 3600e3; // a window left open for hours counts as a new visit

@@ -24,7 +24,7 @@ try {
   const card = '<div class="skel skel-card" aria-hidden="true"><i></i><i></i><i></i></div>';
   const pages = {
     about: await draw('/about', 'Finally readable'),
-    rewind: await draw('/rewind', 'tm-item'),
+    rewind: await draw('/rewind', 'cl-say'),
     gems: await draw('/rewind/gems', 'gem-q'),
     predictions: PLAY + await draw('/rewind/predictions', 'ar-out'),
     dissected: (await draw(`/dissected/${ID}`, card)).replace(card, '<!--card-->').replaceAll(ID, '__ID__'),

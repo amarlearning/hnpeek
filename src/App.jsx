@@ -562,8 +562,11 @@ export default function App() {
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
           <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
-          <div className="tools">
+          <nav className="bar-nav" aria-label="Main">
+            <a className="bn-feed" href="/" aria-label="Feed" aria-current={onFeed && feed !== 'saved' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); pickFeed(feed === 'saved' ? 'topstories' : feed); }}><Icon d="M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4zM8 9h8M8 13h8M8 17h5" /><span>Feed</span></a>
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="Classics, predictions and gems" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /><span>Rewind</span></a>
+          </nav>
+          <div className="tools">
             <button type="button" className="tool to-saved" aria-label={saved.length ? `Saved stories, ${saved.length}` : 'Saved stories'} data-tip="Saved stories" data-n={saved.length > 99 ? '99+' : saved.length || undefined} aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
             <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} onKeys={() => setHelp(!help)} />
           </div>

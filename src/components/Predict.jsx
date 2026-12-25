@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { httpUrl } from '../hn.js';
-import { Vote, XMark } from './ui.jsx';
+import { Vote, XMark, RowName } from './ui.jsx';
 import Hint from './Hint.jsx';
 import ARCHIVES from '../archives.json';
 
@@ -208,7 +208,7 @@ export const Deck = ({ p, next, list, first, said, told, ok, guess, tossed, nudg
   );
 };
 
-export default function Predict({ caption, open, children }) {
+export default function Predict({ open, children }) {
   const [mode, setModeS] = useState(localStorage.predictions === 'read' ? 'read' : 'play');
   const [list, setList] = useState(resume);
   const [said, setSaid] = useState(stored);
@@ -356,7 +356,7 @@ export default function Predict({ caption, open, children }) {
   return (
     <div className="g" ref={root}>
       <div className={`tm-head g-head ${mode}`}>
-        {mode === 'read' ? <p>{caption}</p> : <p className="g-prog"><b>{p ? `${n + 1} of ${P.length}` : 'All done'}</b>{p && <span>Did HN get it right?</span>}</p>}
+        <RowName name="Predictions" note={mode === 'play' && p && `${n + 1} of ${P.length}`} />
         <div className="seg" role="group" aria-label="Play or read">
           {[['play', 'Play'], ['read', 'Read']].map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => mode !== k && setMode(k)}>{l}</button>)}
         </div>

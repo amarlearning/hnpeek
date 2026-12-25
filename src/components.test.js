@@ -121,6 +121,18 @@ test('all core views and components render without throwing', async () => {
   assert.match(nfHtml, /\[dead\]/);
 });
 
+test('Classics: every year has a drawer on both layouts, a sticker, and a comment on each thread', async () => {
+  const { default: Cabinet, YEARS, DESK, PHONE } = await load('/src/components/Cabinet.jsx');
+  for (const rows of [DESK, PHONE]) {
+    assert.equal(rows.flatMap(([, ...w]) => w).length, YEARS.length);
+    rows.forEach(([, ...w]) => assert.equal(w.reduce((a, b) => a + b), 60)); // a full row, or a drawer would slip into the next
+  }
+  assert.ok(YEARS.every((d) => d.sticker && d.list.every((s) => s.quote.id && s.quote.by && s.quote.text)));
+  const html = renderToStaticMarkup(createElement(Cabinet, { open: noop, read: new Set() }));
+  assert.equal(html.match(/class="cl"/g).length, YEARS.flatMap((d) => d.list).length); // shut drawers are in the page too, for search engines
+  assert.match(html, /href="\/item\/8863#c9224"/);
+});
+
 test('every Rewind sticker sits on a story, at most one a year', async () => {
   const [{ STICKERS }, { default: stories }] = await Promise.all([load('/src/components/Sticker.jsx'), load('/src/rewind.json')]);
   const years = Object.keys(STICKERS).map((id) => new Date(stories.find((s) => s.id === Number(id)).time * 1000).getUTCFullYear());
@@ -135,7 +147,7 @@ test('Predictions: the game scores guesses and renders every state on computers 
   assert.ok(new Set(deals.map((d) => d[0])).size > 5); // no two games alike
   assert.ok(isRight({ verdict: 'came true' }, '1') && isRight({ verdict: "didn't happen" }, '0') && isRight({ verdict: 'partly' }, '0'));
   assert.ok(!isRight({ verdict: 'came true' }, '0') && !isRight({ verdict: "didn't happen" }, '1'));
-  const html = renderToStaticMarkup(createElement(Predict, { caption: 'x', open: noop }));
+  const html = renderToStaticMarkup(createElement(Predict, { open: noop }));
   assert.match(html, /1 of 20/);
   assert.doesNotMatch(html, /didn’t happen/); // the answer isn't in the page before the guess
   const said = '1'.repeat(list.length);

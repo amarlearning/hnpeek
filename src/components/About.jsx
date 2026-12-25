@@ -4,7 +4,7 @@ import { layout, rings } from '../map.js';
 import rewind from '../rewind.json';
 import thread from '../demo.json';
 import { ThreadCard } from './Discussion.jsx';
-import Sticker, { STICKERS } from './Sticker.jsx';
+import Sticker from './Sticker.jsx';
 import { Avatar, Icon, BACK, BOOKMARK, Face, Logo, Vote } from './ui.jsx';
 
 // /about: shown, not told, in the order someone would use HNPeek: read a thread, get the gist of a big one, find a good one,
@@ -112,7 +112,7 @@ function Arguments({ link }) {
 }
 
 // The moments that have a sticker in Rewind, on one line.
-const MOMENTS = rewind.filter((s) => STICKERS[s.id]);
+const MOMENTS = rewind.filter((s) => [8863, 3078128, 3742902, 7373566, 12907201, 19624226, 25015967, 33804874, 37011324, 41002195].includes(s.id)); // ten of the twenty stickers: all of them wouldn't fit on a line
 
 // One card of the predictions game, playable here (markessien's, 403148 in src/archives.json). As in the game, the card turns
 // orange when the reader's guess is right and black when it's wrong.

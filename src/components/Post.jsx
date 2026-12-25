@@ -4,7 +4,7 @@ import { Avatar, Icon, fly, UP, BUBBLE, SHARE, CHECK, HIDE, BOOKMARK } from './u
 import Cover, { Thumb } from './Cover.jsx';
 
 // Normal click navigates in-app; Cmd/Ctrl/middle click opens the thread in a new tab.
-const navClick = (fn) => (e) => {
+export const navClick = (fn) => (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
   fn();

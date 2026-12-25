@@ -22,6 +22,7 @@
   --mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --col: 800px; /* feed */
   --bar: 60px;  /* top bar height; everything sticky sits under it */
+  --strip: 54px; --tabs: #3D3D38; --tabs-ink: #EDEDE6; --track: #282824;
   --ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
   accent-color: var(--orange);
@@ -44,6 +45,7 @@
   --thread-card: #22221D;
   --thread-border: #36362F;
   --peek-bg: #2C2C26;
+  --tabs: #33332D; --tabs-ink: #D8D8CF; --track: #1C1C19;
   color-scheme: dark;
 }
 
@@ -63,12 +65,13 @@ h1, h2, h3, p { margin: 0; }
 .bar { position: sticky; top: 0; z-index: 5; height: var(--bar); background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
 .bar-in { width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
 .bar.wide, .feeds.wide { --col: 880px; }
-.bar-in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.mark { display: flex; align-items: center; gap: 10px; font-weight: 620; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
+.bar-in { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.mark { justify-self: start; display: flex; align-items: center; gap: 10px; font-weight: 620; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
 .mark svg { width: 28px; height: 28px; flex: none; }
-.tools { display: flex; align-items: center; gap: 8px; }
-.tool { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--panel); color: var(--mute); transition: color .15s, border-color .15s; }
+.tools { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.tool { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--panel); color: var(--mute); transition: color .15s, border-color .15s, transform 120ms cubic-bezier(.23, 1, .32, 1); }
 .tool:hover, .tool[aria-current='page'] { color: var(--ink); border-color: var(--dot); }
+.tool:active { transform: scale(.94); }
 .tool .ico { width: 18px; height: 18px; }
 /* How many stories are saved, on the bookmark's corner */
 .to-saved[data-n]::before { content: attr(data-n); position: absolute; box-sizing: border-box; top: -6px; right: -6px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--orange); color: #121211; font: 650 11px/18px var(--mono); text-align: center; }
@@ -102,38 +105,78 @@ h1, h2, h3, p { margin: 0; }
 .feed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the tabs already say which feed; shown on phones */
 
 /* HN Rewind: a filled way in, then a timeline, oldest first */
-/* HN Rewind button: the one filled button in the bar, HN orange with googly eyes */
-.tool.rewind { background: var(--orange); border-color: var(--orange); color: #fff; }
-.tool.rewind:hover, .tool.rewind[aria-current='page'] { background: color-mix(in srgb, var(--orange) 86%, #000); border-color: transparent; color: #fff; }
-/* Googly eyes that keep rolling backwards, one faster than the other, with a short wobble between rolls.
+/* HN Rewind button: googly eyes that keep rolling backwards, one faster than the other, with a short wobble between rolls.
    They hold still under the pointer, on the Rewind page and for reduced motion. */
-.tool .rw-eyes { width: 34px; height: 34px; }
 .rw-pupil { --roll: -1080deg; transform-origin: 6.4px 12px; animation: rw-roll 5s infinite; }
 .rw-pupil + .rw-pupil { --roll: -1440deg; transform-origin: 17.6px 12px; }
 .tool.rewind:is(:hover, :focus-visible) .rw-pupil { animation-play-state: paused; }
 .tool.rewind[aria-current='page'] .rw-pupil { animation: none; }
-/* Computers and tablets: its name in plain type like the tabs, the eyes in a small orange square. Phones keep the round button. */
-.tool.rewind span { display: none; }
-@media (min-width: 701px) {
-  .tool.rewind { width: auto; display: flex; align-items: center; gap: 7px; padding: 0 12px; font-size: 15px; font-weight: 520; text-decoration: none; transition: background .15s, color .15s; }
-  .tool.rewind, .tool.rewind:hover, .tool.rewind[aria-current='page'] { border-color: transparent; background: none; color: var(--ink-2); }
-  .tool.rewind:hover, .tool.rewind[aria-current='page'] { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
-  .tool.rewind .rw-eyes { width: 26px; height: 26px; padding: 1px; border-radius: 8px; background: var(--orange); }
-  .tool.rewind span { display: inline; }
+/* Feed | Rewind: centred tactile gliding pill switch across desktop, tablet and phones (icons only on phones and tablets). */
+.bar-nav { justify-self: center; position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6.5%, var(--page)); box-shadow: inset 0 1px 2px rgb(0 0 0 / .07), inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
+:root[data-theme='dark'] .bar-nav { background: color-mix(in srgb, var(--ink) 7%, var(--page)); box-shadow: inset 0 1px 2px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .07); }
+.bar-nav::before { content: ''; position: absolute; inset: 3px 50% 3px 3px; border-radius: 15px; background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 2px 6px rgb(0 0 0 / .06), 0 0 0 .5px color-mix(in srgb, var(--ink) 6%, transparent); opacity: 0; transition: translate 240ms cubic-bezier(.23, 1, .32, 1), opacity 180ms ease; will-change: translate; }
+:root[data-theme='dark'] .bar-nav::before { background: color-mix(in srgb, var(--ink) 16%, var(--panel)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 2px 6px rgb(0 0 0 / .42); }
+.bar-nav:has([aria-current='page'])::before { opacity: 1; }
+.bar-nav:has(:last-child[aria-current='page'])::before { translate: 100%; }
+.bar-nav a { position: relative; z-index: 1; width: auto; height: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; border: 0; border-radius: 15px; background: none; font-size: 14px; font-weight: 560; letter-spacing: -.005em; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color 180ms ease, background 150ms ease, transform 120ms cubic-bezier(.23, 1, .32, 1); }
+.bar-nav a[aria-current='page'] { color: var(--ink); border-color: transparent; background: none; }
+.bar-nav a:active { transform: scale(.96); }
+.bar-nav a:focus-visible { outline-offset: -2px; border-radius: 15px; }
+.bar-nav a[aria-current='page'][data-tip]::after { display: none; }
+.bn-feed .ico { width: 16px; height: 16px; transition: color 180ms ease; }
+.bn-feed[aria-current='page'] .ico { color: var(--orange); }
+/* Inactive Rewind eyes stay calm so they never out-shout the active Feed tab; they light up orange on hover or when Rewind is open. */
+.bar-nav .rw-eyes { width: 18px; height: 18px; padding: 1px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 26%, transparent); transition: background 180ms ease; }
+:root[data-theme='dark'] .bar-nav .rw-eyes { background: rgb(255 255 255 / .24); }
+.bar-nav .tool.rewind[aria-current='page'] .rw-eyes { background: var(--orange); }
+@media (hover: hover) and (pointer: fine) {
+  .bar-nav a:not([aria-current='page']):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 4.5%, transparent); border-color: transparent; }
+  .bar-nav .tool.rewind:hover .rw-eyes { background: var(--orange); }
+}
+/* Phones and tablets: icon-only pill (~86px wide, 36px tall matching Saved and Menu). */
+@media (max-width: 1024px), (pointer: coarse) {
+  .bar-nav span, .bar-nav [data-tip]::after { display: none; }
+  .bar-nav a { width: 40px; padding: 0; }
+  .bn-feed .ico { width: 17px; height: 17px; }
+  .bar-nav .rw-eyes { width: 19px; height: 19px; }
+}
+@media (max-width: 359px) { .bar-in { display: flex; justify-content: space-between; } }
+@media (min-width: 701px) and (pointer: coarse) {
+  .bar-nav { border-radius: 21px; }
+  .bar-nav::before, .bar-nav a { border-radius: 18px; }
+  .bar-nav a { width: 46px; height: 36px; }
 }
 @keyframes rw-roll { 0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 82% { transform: rotate(calc(var(--roll) - 40deg)); animation-timing-function: ease-in-out; } 89% { transform: rotate(calc(var(--roll) + 18deg)); animation-timing-function: ease-in-out; } 95%, 100% { transform: rotate(var(--roll)); } }
-.tm-head { padding: 12px 24px; border-bottom: 1px solid var(--line); }
-.tm-head p { margin: 0; font-size: 14px; color: var(--mute); line-height: 1.5; }
-.rw-top { position: sticky; top: var(--bar); z-index: 3; gap: 8px; padding-right: 20px; background: var(--panel); }
-/* One grey switch, like Cards / Compact. Only the open tab has eyes. */
-.rw-tabs { display: flex; isolation: isolate; margin-left: auto; padding: 3px; border-radius: 13px; background: var(--soft); }
-.rw-tabs a { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 560; color: var(--mute); text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
-.rw-tabs a:hover { color: var(--ink); }
-/* The white button is its own element, so it can glide under the words while the eyes pass over them (glide in Rewind.jsx). */
-.rw-tabs a[aria-current] { color: var(--ink); }
+/* A tab's own row: its name on phones, and Predictions' count and Play / Read. */
+.tm .tm-head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 52px; padding: 0 28px 0 40px; }
+.rw-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.rw-name b { display: none; font-size: 19px; font-weight: 660; letter-spacing: -.02em; color: var(--ink); }
+.rw-name span { overflow: hidden; text-overflow: ellipsis; font: 12px var(--mono); color: var(--mute); }
+.rw-tabs { display: flex; }
+.rw-tabs a { position: relative; z-index: 1; display: flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.rw-tabs a:focus-visible { outline-offset: -5px; }
 .rw-tabs span { display: block; }
-.rw-pill { position: absolute; z-index: -1; inset: 0; border-radius: 10px; background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-:root[data-theme='dark'] .rw-pill { background: color-mix(in srgb, var(--ink) 16%, var(--panel)); }
+.rw-pill { position: absolute; z-index: -1; inset: 0; }
+/* Rewind's header on computers and tablets: three HNPeek faces peek over the page, one per tab; the open one is orange and
+   stands tallest. It follows while scrolling, tucked --cut under the top bar, so the faces duck. Phones have the bar at the bottom. */
+@media (min-width: 701px) {
+  .tm { --strip: 114px; --cut: 32px; }
+  .panel:has(.tm) { border-top-color: transparent; border-top-left-radius: 14px; border-top-right-radius: 14px; }
+  .tm-head:not(.g-head), .rw-pill { display: none !important; }
+  .rw-top { position: sticky; top: calc(var(--bar) - var(--cut)); z-index: 3; isolation: isolate; height: var(--strip); margin: -1px -1px 0; padding: 0 26px; overflow: clip; }
+  .rw-top::before { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--page); } /* masks content behind the 14px corners */
+  .rw-top::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--orange) 14%, var(--page)); }
+  .rw-tabs { gap: 10px; height: 111px; overflow: clip; } /* ends behind the wavy line, or a hairline of the faces shows under it */
+  .rw-tabs a { flex-direction: column; gap: 4px; width: 138px; height: 120px; padding-top: 10px; border-radius: 34px 34px 0 0; background: var(--tabs); font-size: 15px; font-weight: 500; color: var(--tabs-ink); translate: 0 24px; transition: translate .4s var(--ease), background .3s, color .3s; }
+  .rw-tabs a:hover:not([aria-current]) { translate: 0 16px; }
+  .rw-tabs a[aria-current] { background: var(--orange); font-weight: 680; color: #121211; translate: 0 8px; }
+  .rw-tabs .eyes { width: 62px; height: 34px; padding: 0; background: none; }
+  /* The edge is a wavy orange line with the page's color under it. The open face runs into it: the same orange. */
+  .rw-tabs::before, .rw-tabs::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; bottom: -2px; height: 20px; pointer-events: none; }
+  .rw-tabs::before { background: var(--panel); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M-24 9Q-12 -1 0 9T24 9T48 9T72 9V20H-24z'/%3E%3C/svg%3E") repeat-x 50% 0; }
+  .rw-tabs::after { background: var(--orange); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M-24 9Q-12 -1 0 9T24 9T48 9T72 9' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") repeat-x 50% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rw-tabs a { transition: none !important; } }
 .eyes { position: relative; z-index: 1; flex: none; box-sizing: content-box; width: 24px; height: 13px; padding: 4px; border-radius: 999px; background: var(--orange); }
 .ar-list { margin: 0; padding: 16px 24px 32px; list-style: none; display: grid; gap: 12px; }
 .gem { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; }
@@ -166,21 +209,78 @@ h1, h2, h3, p { margin: 0; }
 .ar-out { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
 .ar-out a { margin-left: 4px; color: var(--orange-ink); }
 .c.hl > .text { margin-inline: -8px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--orange) 11%, transparent); }
-.tm-years { position: sticky; top: calc(var(--bar) + 52px); z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.tm-years button { flex: none; height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font: 12px var(--mono); color: var(--mute); transition: all .15s; }
-.tm-years button:hover { color: var(--orange-ink); border-color: var(--orange); }
-.tm-list, .tm-list ol { margin: 0; padding: 0; list-style: none; }
-.tm-list { padding: 4px 24px 28px; }
-.tm-year { scroll-margin-top: 84px; }
-.tm-year > h2 { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 8px; font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
-.tm-year > h2 span { font: 12px var(--mono); letter-spacing: 0; color: var(--mute); }
-.tm-item { position: relative; display: grid; grid-template-columns: 58px 1fr; align-items: baseline; gap: 12px; margin-left: 6px; padding: 9px 0 9px 18px; border-left: 2px solid color-mix(in srgb, var(--orange) 30%, var(--line)); }
-.tm-item::before { content: ''; position: absolute; left: -7px; top: 15px; width: 8px; height: 8px; border-radius: 6px; border: 2px solid var(--orange); background: var(--panel); }
-/* A sticker in place of the dot, centred on the line, with a white die-cut edge in both themes (Sticker.jsx) */
-.stk { position: absolute; left: -17px; top: 5px; width: 32px; height: 32px; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
-.tm-item:has(.stk)::before { content: none; }
-.tm-day { padding-top: 3px; font: 12px var(--mono); color: var(--mute); }
-.tm-item .title { font-size: 16px; }
+/* Rewind's stickers, with a white die-cut edge in both themes (Sticker.jsx) */
+.stk { filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
+
+/* Rewind's Classics: a chest of drawers, one a year (Cabinet.jsx). It stands on the beige the threads use. */
+.panel:has(.room) { background: var(--threads-bg); }
+@media (min-width: 701px) { .rw-top:has(~ .room) { --panel: var(--threads-bg); } }
+.room { --in: #2A2A26; --wood: var(--tabs); padding: 14px 20px 30px; }
+.cab-top { display: flex; align-items: flex-end; height: 84px; padding: 0 34px; color: #3E3E38; }
+.cab-lamp { height: 80px; } .cab-crt { height: 84px; margin-left: auto; } .cab-mug { height: 30px; margin-left: 22px; } .cab-plant { height: 68px; margin-left: auto; }
+.cab-pup { transition: transform .5s var(--ease); }
+.cab { position: relative; display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); grid-auto-flow: dense; padding: 18px 6px 2px; border-radius: 6px 6px 10px 10px; background: var(--in); }
+.cab::before { content: ''; position: absolute; left: -8px; right: -8px; top: 0; height: 10px; border-radius: 5px; background: var(--wood); box-shadow: 0 2px 5px rgb(0 0 0 / .35); }
+.cab-legs { display: flex; justify-content: space-between; padding: 0 34px; }
+.cab-legs i { width: 26px; height: 18px; background: var(--wood); clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%); }
+/* A drawer: --w of the 60 columns and --h high (--pw, --ph on phones). Its tray follows it in the page, and a dense grid
+   lifts the row's other drawers up beside it, so the tray lands under the whole row. */
+.dr { --f: #FFFFFF; --m: #3E3E38; --e: rgb(0 0 0 / .13); position: relative; grid-column: span var(--w); min-width: 0; height: var(--h); margin: 0 4px 8px; }
+.dr[data-look='sand'] { --f: #E3DFCB; } .dr[data-look='peach'] { --f: #F8D9C2; } .dr[data-look='orange'] { --f: #FF6600; --m: #121211; }
+.dr[data-look='char'] { --f: #4A4A43; --m: #D9D5C3; --e: rgb(255 255 255 / .1); }
+.dr:is(:hover, :focus-visible, [aria-expanded='true']) { z-index: 2; }
+.dr:focus-visible { outline: 0; } .dr:focus-visible .dr-front { outline: 3px solid var(--orange); outline-offset: 2px; }
+.dr-front { position: absolute; inset: 0; border-radius: 7px; background: var(--f); box-shadow: inset 0 0 0 1px var(--e), inset 0 -3px 0 var(--e), 0 3px 6px rgb(0 0 0 / .28); transition: transform .38s var(--ease), box-shadow .38s; }
+.dr-year { position: absolute; left: 11px; top: 11px; padding: 5px 9px 4px; border-radius: 4px; background: #FBF5E0; color: #121211; box-shadow: 0 0 0 2px #2A2A26, 0 0 0 3px rgb(255 255 255 / .22); font-size: 21px; font-weight: 790; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.dr-pull { position: absolute; left: 14px; bottom: 14px; width: 46px; height: 12px; border-radius: 3px 3px 12px 12px; background: var(--m); transform-origin: left bottom; }
+.dr-pull[data-kind='1'] { width: 17px; height: 17px; border-radius: 50%; box-shadow: inset -2px -2px 0 rgb(0 0 0 / .22); }
+.dr-pull[data-kind='2'] { width: 54px; height: 6px; bottom: 17px; border-radius: 3px; }
+.dr-pull[data-kind='3'] { width: 24px; height: 18px; border: solid var(--m); border-width: 0 4px 4px; border-radius: 0 0 13px 13px; background: none; }
+.dr .stk { position: absolute; right: 12px; bottom: 11px; width: 60px; height: 60px; transition: scale .3s var(--ease); }
+.dr[data-small] .stk { right: 6px; bottom: 6px; width: 40px; height: 40px; }
+.dr-eyes { position: absolute; top: 2px; left: 50%; width: 40px; translate: -50% 24px; transition: translate .38s var(--ease); }
+.dr[data-paper] .dr-eyes { left: 32%; } /* clear of the paper */
+.dr[data-paper]::before { content: ''; position: absolute; top: -5px; right: 12%; width: 38px; height: 22px; rotate: 5deg; border-radius: 2px; background: repeating-linear-gradient(#FBF7E9 0 4px, #CFC9B4 4px 5px); }
+.dr:is(:focus-visible, [aria-expanded='true']) .dr-front { transform: translateY(24px); box-shadow: inset 0 0 0 1px var(--e), inset 0 -3px 0 var(--e), 0 14px 22px rgb(0 0 0 / .45); }
+.dr:is(:focus-visible, [aria-expanded='true']) .dr-eyes { translate: -50% 0; }
+@media (hover: hover) {
+  .room:hover .cab-pup { transform: translateY(6px); }
+  .dr:hover .dr-front { transform: translateY(24px); box-shadow: inset 0 0 0 1px var(--e), inset 0 -3px 0 var(--e), 0 14px 22px rgb(0 0 0 / .45); }
+  .dr:hover .dr-eyes { translate: -50% 0; } .dr:hover .stk { scale: 1.08; }
+}
+.tray { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s var(--ease); }
+.tray[data-open] { grid-template-rows: 1fr; }
+.tray > ol { visibility: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; min-height: 0; margin: 0; padding: 0 8px; list-style: none; overflow: hidden; transition: visibility 0s .38s; } /* hidden: a shut drawer's links can't be tabbed to */
+.tray[data-open] > ol { visibility: visible; transition-delay: 0s; }
+.tray > ol::before { content: ''; grid-column: 1 / -1; height: 28px; }
+/* A thread in its drawer: an HN post with one of its comments as the reply */
+.cl { position: relative; display: grid; grid-template-columns: 20px 1fr auto; align-content: start; margin-bottom: 10px; padding: 16px 16px 16px 14px; border-radius: 8px; background: var(--panel); }
+.cl:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tray[data-open] .cl { animation: cl-rise .45s calc(var(--k) * 45ms) var(--ease) backwards; }
+@keyframes cl-rise { from { opacity: 0; transform: translateY(34px); } }
+.cl a { color: inherit; text-decoration: none; }
+.cl-up { grid-area: 1 / 1; width: 11px; margin-top: 6px; fill: var(--orange); } .cl-up + div { grid-area: 1 / 2; }
+.cl .title { font-size: 16px; font-weight: 640; line-height: 1.28; letter-spacing: -.015em; }
+.cl .title a:hover, .cl-meta a:hover { color: var(--orange-ink); } .cl .title .read { color: var(--mute); }
+.cl-meta { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 0; font: 11.5px/1.6 var(--mono); color: var(--mute); } .cl-meta b { font-weight: 600; color: var(--ink-2); } .cl-meta a { white-space: nowrap; }
+.cl .stk { grid-area: 1 / 3; width: 44px; height: 44px; margin-left: 10px; }
+.cl-say { grid-area: 2 / 2 / 3 / 4; display: grid; grid-template-columns: 22px 1fr; align-items: end; justify-items: start; gap: 7px; margin-top: 8px; }
+.cl-say > span { padding: 7px 13px 9px; border-radius: 15px 15px 15px 5px; background: var(--tint); font-size: 14px; line-height: 1.42; overflow-wrap: anywhere; } .cl-say b { display: block; font-size: 13px; font-weight: 620; }
+.cl::before { content: ''; grid-area: 1 / 1 / 3; width: 12px; margin: 20px 0 10px 5px; border: solid var(--dot); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 11px; }
+[data-theme='dark'] .room { --in: #1D1D1A; }
+[data-theme='dark'] .cab-top { color: #5A5A52; }
+[data-theme='dark'] .dr { --f: #CBC8BB; --m: #2F2F2A; } [data-theme='dark'] .dr[data-look='sand'] { --f: #A5A18D; } [data-theme='dark'] .dr[data-look='peach'] { --f: #C09C82; } [data-theme='dark'] .dr[data-look='orange'] { --f: #D95700; }
+[data-theme='dark'] .dr[data-look='char'] { --f: #3B3B36; --m: #A8A494; } [data-theme='dark'] .dr-year { background: #EBE4CB; }
+@media (max-width: 700px) {
+  .room { padding: 8px 16px 20px; }
+  .cab-top { height: 52px; padding: 0 16px; } .cab-lamp { height: 48px; } .cab-crt { height: 52px; } .cab-mug { height: 22px; margin-left: 12px; } .cab-plant { height: 48px; }
+  .cab { padding: 15px 4px 1px; } .dr { grid-column: span var(--pw); height: var(--ph); margin: 0 3px 6px; }
+  .dr-year { left: 8px; top: 8px; padding: 4px 6px 3px; font-size: 16px; }
+  .dr-pull { left: 10px; bottom: 9px; scale: .6; } .dr .stk, .dr[data-small] .stk { right: 4px; bottom: 5px; width: 29px; height: 29px; }
+  .tray > ol { grid-template-columns: minmax(0, 1fr); padding: 0 5px; }
+}
+@media (scripting: none) { .tray { grid-template-rows: 1fr; } .tray > ol { visibility: visible; } } /* without JavaScript every drawer is open */
+@media (prefers-reduced-motion: reduce) { .dr *, .tray, .tray > ol, .tray[data-open] .cl, .cab-pup { transition: none; animation: none; } }
 
 /* Search bar (tier 2, under the feeds). Its filters stay behind the Filters button; the picks sit under it on Home. */
 .face { flex: none; width: 24px; height: 24px; }
@@ -1353,23 +1453,35 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tiles:not(.two) label { padding: 5px 5px 10px; }
   .tiles:not(.two) b { gap: 6px; margin: 9px 4px 0; font-size: 13.5px; }
   .set-foot { flex-direction: column; align-items: start; gap: 14px; }
-  .tm-head { padding: 12px 16px 14px; }
-  .tm-list { padding: 0 16px 24px; }
+  /* One slim row on every Rewind tab, the same as the feed's: its name and its one control, nothing else. */
+  .tm .tm-head { position: sticky; top: var(--bar); z-index: 4; gap: 12px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .rw-name b { display: block; }
   .ar-list { padding: 12px 12px 24px; gap: 10px; }
   .ar-then { padding: 14px 14px 12px; }
   .ar-now { padding: 12px 14px; }
   .gem { padding: 14px; }
   .gem-q { font-size: 16px; }
   .gem-foot { flex-direction: column; gap: 8px; }
-  /* One row: the back arrow and the tabs. The title stays for screen readers only. */
-  .rw-top { gap: 4px; padding: 0 12px 0 4px; }
-  .rw-top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .rw-tabs { flex: 1; margin: 0; }
-  .rw-tabs a { flex: auto; height: 36px; padding: 0 9px; }
-  .tm-years { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px 16px; }
-  .tm-years::-webkit-scrollbar { display: none; }
-  .tm-item { grid-template-columns: 1fr; gap: 2px; }
-  .tm-year > h2 { font-size: 28px; }
+  /* Phones on Rewind: hide the Feed bottom dock and turn Classics / Predictions / Gems into the same floating frosted-glass bottom dock. */
+  :root:has(.tm) .pills { display: none; }
+  .panel:has(.tm) { border-radius: 0; }
+  .rw-top { height: 0; }
+  .rw-tabs { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); align-items: center; gap: 0; height: auto; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--panel) 84%, transparent); backdrop-filter: saturate(1.6) blur(18px); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: 0 8px 28px rgb(0 0 0 / .12); }
+  :root[data-theme='dark'] .rw-tabs { border-color: rgb(255 255 255 / .12); box-shadow: 0 8px 28px rgb(0 0 0 / .45); }
+  .rw-tabs a { flex: 1 1 auto; flex-direction: row; justify-content: center; gap: 6px; height: 48px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 560; line-height: 1; color: var(--mute); transition: color 180ms ease; }
+  .rw-tabs a:hover:not([aria-current]) { color: var(--mute); }
+  .rw-tabs a[aria-current] { color: #fff; font-weight: 620; transition: color 160ms 70ms ease; }
+  .rw-tabs a:not([aria-current]) .eyes { display: block; background: color-mix(in srgb, var(--ink) 26%, transparent); }
+  :root[data-theme='dark'] .rw-tabs a:not([aria-current]) .eyes { background: rgb(255 255 255 / .24); }
+  .rw-tabs .eyes { width: 22px; height: 12px; padding: 3px; transition: background 180ms ease; }
+  .rw-tabs a[aria-current] .eyes { background: rgb(0 0 0 / .22); }
+  .rw-pill { border-radius: 999px; background: var(--orange); }
+}
+@media (max-width: 360px) {
+  .rw-tabs a { flex: 1 1 0; flex-direction: column; gap: 3px; padding: 0 4px; font-size: 10px; line-height: 1.1; }
+  .rw-tabs .eyes { width: 24px; height: 13px; }
+  .tm .g-head .seg button { padding: 0 9px; }
+  .rw-name { gap: 6px; }
 }
 
 /* ---------- Predictions, the guessing game (Predict.jsx) ---------- */
@@ -1377,15 +1489,16 @@ button.act:hover, a.act:hover { background: var(--soft); }
 :root[data-theme='dark'] .g { --face: #ECEAE0; --blank: #ECEAE0; --ring: transparent; --bad: #262521; --cap: #4B4943; --cap-ink: #F6F6EF; --lip: #22211E; --sol: #F6F6EF; --sol-ink: #121211; --sol-lip: #A5A398; }
 .g .yay { --face: #FF6600; --fring: transparent; }
 .g .oops { --face: var(--bad); --face-ink: #F6F6EF; --fring: transparent; --rim: #5A5850; }
-.g-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 20px; }
 .g-head .seg { flex: none; background: var(--soft); }
-.g-head .seg button { padding: 0 18px; font-size: 14px; font-weight: 600; }
+.g-head .seg button { padding: 0 14px; font-size: 14px; font-weight: 600; }
 .g-head .hint { top: calc(100% - 1px); right: 14px; }
 .g-head .hint::before { right: 32px; }
 .g-head:has(.hint) .seg button:last-child { color: var(--ink); animation: hint-ring 1.1s ease-out .3s 3; }
-.g-head .g-prog { display: flex; align-items: center; font-size: 15px; white-space: nowrap; }
-.g-prog > b { font-weight: 650; color: var(--ink); }
-.g-prog > span { margin-left: 14px; }
+@media (min-width: 701px) {
+  .g-head .seg { background: color-mix(in srgb, var(--ink) 9%, var(--panel)); }
+  .g-head .seg button { height: 28px; }
+  .g-head .hint { top: calc(100% + 1px); right: 28px; }
+}
 .g-body { outline: none; }
 
 .g-year { margin: 0; font-weight: 800; line-height: .95; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
@@ -1441,7 +1554,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .g-vs .h { background: linear-gradient(90deg, #121211 50%, transparent 50%); }
 
 /* Computers: two halves. */
-.g-split { --den: #EFEDE2; --say: #121211; --note: #4F4D46; --link: #B84300; display: grid; grid-template-columns: 1.22fr 1fr; height: clamp(560px, 100dvh - var(--bar) - 361px, 800px); container-type: size; background: var(--den); } /* fills a tall window down to the footer (361px: what's above and below it) */
+.g-split { --den: #EFEDE2; --say: #121211; --note: #4F4D46; --link: #B84300; display: grid; grid-template-columns: 1.22fr 1fr; height: clamp(560px, 100dvh - var(--bar) - 425px, 800px); container-type: size; background: var(--den); } /* fills a tall window down to the footer (425px: what's above and below it) */
 :root:has(.g-split) .foot { margin-top: 0; }
 :root[data-theme='dark'] .g-split { --den: #3A3934; --say: #F6F6EF; --note: #D6D4CA; --link: #FF9A5A; }
 .g-half { position: relative; z-index: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: var(--face-ink); background: var(--blank); transition: color .16s; }
@@ -1537,10 +1650,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .g-deck.g-end .g-year { font-size: 104px; }
 .g-deck.g-end .g-quote { margin-top: 8px; font-size: 23px; }
 .g-deck .g-vs { margin-top: 20px; }
-@media (max-width: 700px) {
-  .g-head.play { height: 56px; padding: 0 12px 0 16px; }
-  .g-head.read { align-items: flex-start; padding-right: 12px; }
-}
 @media (max-width: 700px) and (max-height: 800px) {
   .told .g-back .g-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .g-face { padding-top: 18px; }
@@ -1565,13 +1674,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .g .g-btns .g-restart { height: 32px; border-radius: 11px; font-size: 14px; }
   .g-btns button, .g-btns a { height: 50px; }
   .g-btns .g-share b { margin-top: -8px; }
-  .g-head.play { height: 52px; }
   .g-face .g-eyes { width: 84px; margin-left: -42px; }
   .g-back .g-eyes { translate: 0 max(var(--sink, 20px), 28px); } /* clear of the longest answer */
 }
 @media (max-width: 380px) {
-  .g-head .g-prog { font-size: 14px; }
-  .g-prog > span { margin-left: 10px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1619,10 +1725,10 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .tool { width: 30px; height: 30px; }
   .tool .ico { width: 16px; height: 16px; }
   .post, .crow { scroll-margin-top: calc(var(--bar) + 12px); }
-  .tm-year { scroll-margin-top: calc(var(--bar) + 24px); }
   .thread, .c { scroll-margin-top: calc(var(--bar) + 70px); }
 }
-@media (display-mode: window-controls-overlay) and (max-width: 700px) { .mark span { display: none; } .tools { gap: 0; } }
+@media (display-mode: window-controls-overlay) { .bar-nav a { height: 24px; } }
+@media (display-mode: window-controls-overlay) and (max-width: 700px) { .mark span { display: none; } .bar-nav a { width: 34px; } .tools { gap: 0; } }
 
 /* ---------- Computers (website and app), wide windows: the reading pane ----------
    .pane exists only there (App.jsx). Opening a story slides the feed left and narrows it to 40%; the thread gets 60%. */
@@ -1702,8 +1808,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
    A charcoal strip whose open tab is part of the white page below. Strip, layout switch and search box are separate sticky pieces, so they
    follow under the top bar while the picks and the results line scroll away. */
 @media (min-width: 701px) {
-  :root { --strip: 54px; --tabs: #3D3D38; --tabs-ink: #EDEDE6; --track: #282824; }
-  :root[data-theme='dark'] { --tabs: #33332D; --tabs-ink: #D8D8CF; --track: #1C1C19; }
   .pills, .feeds-row, .f-box, .picks, .f-stat { flex: none; width: min(var(--col), calc(100% - 32px)); margin: 0 auto; }
   .pills { container-type: inline-size; position: relative; z-index: 4; isolation: isolate; height: var(--strip); }
   .dx-pill { margin-left: 17px; }
@@ -1720,6 +1824,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .pills-glide::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--panel) 10px); }
   .feeds-row, .f-box { position: sticky; }
   .feeds:is(:has([aria-current]), :has(.feeds-row)) .pills { position: sticky; top: var(--bar); } /* on the feeds only: full pages have their own sticky bars */
+  .feeds:not(:has([aria-current]), :has(.feeds-row)) .pills { display: none; } /* standalone pages (Rewind, Settings, About, full-page threads) drop the inactive feed strip */
   .post, .crow { scroll-margin-top: calc(var(--bar) + var(--strip) + 8px); }
   .fresh { top: calc(var(--bar) + var(--strip)); }
 
@@ -1750,7 +1855,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .pick:not([aria-pressed='true']):hover { background: var(--soft); }
   .f-stat { position: relative; z-index: 0; height: 72px; padding: 12px 18px 12px 24px; border: solid var(--line); border-width: 0 1px 1px; border-radius: 0; background: var(--panel); }
   .f-stat::before { content: ''; position: absolute; z-index: -1; inset: 12px 14px; border-radius: 12px; background: var(--tint); }
-  .panel:not(.pane) { border-top-color: transparent; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .feeds:is(:has([aria-current]), :has(.feeds-row)) ~ .panel:not(.pane) { border-top-color: transparent; border-top-left-radius: 0; border-top-right-radius: 0; }
   .feeds:is(:has(.picks), :has(.f-stat), :has(.f-row)) ~ .panel:not(.pane) { border-top-color: var(--line); }
 
   /* Less room (tablets, beside the reading pane): search takes the whole strip while typing and the tabs fade out; left with a search on,
