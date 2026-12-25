@@ -213,3 +213,14 @@ test('the teardown HTML the Worker sends is the markup the app draws', async () 
     await own.close();
   }
 });
+
+test('the logo dresses up for the holidays only', async () => {
+  const { lookOf, FRONT } = await load('/src/components/Holiday.jsx');
+  const { Logo } = await load('/src/components/ui.jsx');
+  const on = (m, d, r = 0) => lookOf(new Date(2026, m - 1, d), r);
+  assert.deepEqual([on(12, 14), on(1, 3), on(7, 1)], [undefined, undefined, undefined]);
+  assert.deepEqual([0, .5, .99].map((r) => on(12, 25, r)), ['santa', 'reindeer', 'snow']);
+  assert.deepEqual([on(12, 15), on(12, 30), on(12, 31), on(1, 2)], ['santa', 'santa', 'party', 'party']);
+  // the pupils are the 3rd and 4th circle: a look must not add any
+  for (const look of [undefined, ...Object.keys(FRONT)]) assert.equal(renderToStaticMarkup(createElement(Logo, { look })).split('<circle').length - 1, 4);
+});

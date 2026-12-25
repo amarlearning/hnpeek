@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
 import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, BOOKMARK, SHARE, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
+import { lookOf } from './components/Holiday.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
 import Menu from './components/Menu.jsx';
@@ -63,6 +64,7 @@ const keepRow = ({ el, top }) => {
 };
 const rowOf = (id) => document.querySelector(`main:not([hidden]):not(.pane) .title-link[href="/item/${id}"]`)?.closest('article');
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
+const LOOK = lookOf(new Date(), Math.random()); // the logo's holiday dress: a new pick on every load
 const STALE = 600_000; // coming back to the window after this long checks for new stories
 const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
 const readSwr = (k) => {
@@ -561,7 +563,7 @@ export default function App() {
       {/* Tier 1: brand, HNPeek's own places and the menu. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
-          <a className="mark" href="/" onClick={goHome}><Logo /><span>HNPeek</span></a>
+          <a className="mark" href="/" onClick={goHome}><Logo look={LOOK} /><span>HNPeek</span></a>
           <nav className="bar-nav" aria-label="Main">
             <a className="bn-feed" href="/" aria-label="Feed" aria-current={onFeed && feed !== 'saved' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); pickFeed(feed === 'saved' ? 'topstories' : feed); }}><Icon d="M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4zM8 9h8M8 13h8M8 17h5" /><span>Feed</span></a>
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="Classics, predictions and gems" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /><span>Rewind</span></a>

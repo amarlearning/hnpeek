@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { BEHIND, FRONT } from './Holiday.jsx';
 import { color } from '../hn.js';
 
 // The glide of every switch, and of replies opening. Also in style.css (.seg).
@@ -20,11 +21,14 @@ export const State = ({ title, children }) => <div className="state" role="statu
 // Placeholder shaped like what is loading: 'card', 'row' (compact), 'op' (thread header) or 'thread'.
 export const Skel = ({ kind }) => <div className={`skel skel-${kind}`} aria-hidden="true"><i /><i /><i /></div>;
 // HNPeek's mark: two eyes glancing sideways on HN's orange. Same drawing as public/favicon.svg.
-export const Logo = () => (
-  <svg viewBox="0 0 32 32" aria-hidden="true">
+// look: its holiday dress, in the top bar only (Holiday.jsx).
+export const Logo = ({ look }) => (
+  <svg viewBox="0 0 32 32" aria-hidden="true" overflow={look && 'visible'}>
+    {BEHIND[look]}
     <rect width="32" height="32" rx="8" fill="#FF6600" />
     <circle cx="10.8" cy="17" r="5.2" fill="#fff" /><circle cx="21.2" cy="17" r="5.2" fill="#fff" />
     <circle cx="13" cy="17.6" r="2.5" fill="#121211" /><circle cx="23.4" cy="17.6" r="2.5" fill="#121211" />
+    {FRONT[look]}
   </svg>
 );
 // HN Rewind's googly eyes, looking back and rolling backwards (motion in style.css).
