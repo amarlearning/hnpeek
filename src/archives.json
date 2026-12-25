@@ -104,6 +104,7 @@
  "predictions": [
   {
    "id": 31501,
+   "about": "JavaScript editors",
    "story": 31059,
    "title": "Stevey's Blog Rants: Rhino on Rails (straight from the horse's mouth)",
    "year": 2007,
@@ -123,6 +124,7 @@
   },
   {
    "id": 403148,
+   "about": "Android",
    "hint": "The first Android phone was two months old",
    "story": 402756,
    "title": "IPhone Dev Spends $500k on Development, Still Not Approved by Apple",
@@ -143,6 +145,7 @@
   },
   {
    "id": 896570,
+   "about": "NoSQL",
    "story": 896322,
    "title": "Monty, Stallman, MySQL, Oracle, and Sun: Open Letter Wars",
    "year": 2009,
@@ -162,6 +165,7 @@
   },
   {
    "id": 1025748,
+   "about": "These predictions",
    "last": true,
    "story": 1025681,
    "title": "Ask HN: A New Decade. Any Predictions?",
@@ -182,6 +186,7 @@
   },
   {
    "id": 1025770,
+   "about": "Duke Nukem Forever",
    "hint": "About a game announced in 1997, and the ten years ahead",
    "story": 1025681,
    "title": "Ask HN: A New Decade. Any Predictions?",
@@ -202,6 +207,7 @@
   },
   {
    "id": 1026260,
+   "about": "Solar and wind",
    "hint": "About the ten years ahead",
    "story": 1025681,
    "title": "Ask HN: A New Decade. Any Predictions?",
@@ -222,6 +228,7 @@
   },
   {
    "id": 1623599,
+   "about": "BlackBerry",
    "hint": "RIM made the BlackBerry",
    "story": 1623394,
    "title": "RIM Must Switch To Android Now, Before It's Too Late",
@@ -242,6 +249,7 @@
   },
   {
    "id": 3199176,
+   "about": "Kotlin",
    "story": 3197798,
    "title": "Eclipse launches new language to cut down Java boilerplate - Extend",
    "year": 2011,
@@ -261,6 +269,7 @@
   },
   {
    "id": 3649177,
+   "about": "Windows Phone",
    "story": 3647912,
    "title": "Windows 8 Consumer Preview released.",
    "year": 2012,
@@ -280,6 +289,7 @@
   },
   {
    "id": 4459679,
+   "about": "Go generics",
    "hint": "About Go, Google's programming language",
    "story": 4457854,
    "title": "\"100% of our production system is now running Go\"",
@@ -300,6 +310,7 @@
   },
   {
    "id": 6815517,
+   "about": "Coinbase",
    "story": 6815269,
    "title": "It's practically impossible for regular people to buy Bitcoin",
    "year": 2013,
@@ -319,6 +330,7 @@
   },
   {
    "id": 7923905,
+   "about": "Firefox and Servo",
    "hint": "Servo was Mozilla’s new browser engine",
    "story": 7922196,
    "title": "Servo – Render in parallel",
@@ -343,6 +355,7 @@
   },
   {
    "id": 8604296,
+   "about": "Self-driving cars",
    "hint": "About self-driving cars",
    "story": 8601985,
    "title": "Larry Page is making huge bets on new technology",
@@ -363,6 +376,7 @@
   },
   {
    "id": 8720554,
+   "about": "The Mac App Store",
    "hint": "MAS is the Mac App Store",
    "story": 8718596,
    "title": "At Apple’s request, we removed the ability to “Send” files to other services",
@@ -383,6 +397,7 @@
   },
   {
    "id": 8741880,
+   "about": "Rust",
    "story": 8740751,
    "title": "Rust 1.0: Scheduling the trains",
    "year": 2014,
@@ -402,6 +417,7 @@
   },
   {
    "id": 9430447,
+   "about": "AWS",
    "story": 9429865,
    "title": "Amazon Finally Discloses Cloud Services Sales, Showing 49% Jump",
    "year": 2015,
@@ -421,6 +437,7 @@
   },
   {
    "id": 9870529,
+   "about": "WebAssembly",
    "story": 9870451,
    "title": "Programming Languages Every Programmer Should Learn",
    "year": 2015,
@@ -440,6 +457,7 @@
   },
   {
    "id": 9948736,
+   "about": "Python 3",
    "story": 9948041,
    "title": "Why Debian returned to FFmpeg",
    "year": 2015,
@@ -459,6 +477,7 @@
   },
   {
    "id": 12377812,
+   "about": "Docker",
    "story": 12377457,
    "title": "Docker not ready for primetime",
    "year": 2016,
@@ -478,6 +497,7 @@
   },
   {
    "id": 21596253,
+   "about": "Stadia",
    "hint": "Google's game streaming service, two days after it launched",
    "story": 21596003,
    "title": "When will Google shut down Stadia?",

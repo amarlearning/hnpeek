@@ -357,6 +357,9 @@ export default function Predict({ open, children }) {
     <div className="g" ref={root}>
       <div className={`tm-head g-head ${mode}`}>
         <RowName name="Predictions" note={mode === 'play' && p && `${n + 1} of ${P.length}`} />
+        {mode === 'read'
+          ? <p className="ar-cols" aria-hidden="true"><b>What they said</b><b>What happened</b></p>
+          : <p className="ar-cols"><b>{p ? 'Can you guess what happened?' : 'Here’s how you did'}</b>{p && <b>{n + 1} of {P.length}</b>}</p>}
         <div className="seg" role="group" aria-label="Play or read">
           {[['play', 'Play'], ['read', 'Read']].map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => mode !== k && setMode(k)}>{l}</button>)}
         </div>

@@ -62,7 +62,8 @@ export default function Cabinet({ open, read }) {
     Promise.allSettled(tray.getAnimations().map((a) => a.finished)).then(() => {
       if (!live) return;
       const top = drawer(year).getBoundingClientRect().top, end = tray.getBoundingClientRect().bottom;
-      const bar = Math.max(...['.rw-top', '.tm-head'].map((q) => document.querySelector(q).getBoundingClientRect().bottom)) + 10, dock = matchMedia('(max-width: 700px)').matches ? 90 : 0;
+      const bar = Math.max(...['.bar', '.rw-top', '.tm-head'].map((q) => document.querySelector(q)).filter((e) => getComputedStyle(e).position !== 'fixed').map((e) => e.getBoundingClientRect().bottom)) + 10, // not the faces when they stand at the side
+        dock = matchMedia('(max-width: 700px)').matches ? 90 : 0;
       if (end > innerHeight - dock || top < bar) scrollBy({ top: top - bar, behavior: still() ? 'auto' : 'smooth' });
     });
     return () => { live = false; };
@@ -88,7 +89,7 @@ export default function Cabinet({ open, read }) {
           const [w, h] = desk[i], [pw, ph] = phone[i];
           return [
             <button key={y} type="button" className="dr" data-y={y} data-look={LOOKS[i % LOOKS.length]} data-small={w < 13 || undefined} data-paper={PAPERS.includes(i) || undefined}
-              style={{ '--w': w, '--h': `${h}px`, '--pw': pw, '--ph': `${ph}px` }} aria-label={`${y}, ${list.length} threads`} aria-expanded={year === y} aria-controls={`y${y}`} onClick={() => pull(y)}>
+              style={{ '--w': w, '--h': h, '--pw': pw, '--ph': `${ph}px` }} aria-label={`${y}, ${list.length} threads`} aria-expanded={year === y} aria-controls={`y${y}`} onClick={() => pull(y)}>
               <svg className="dr-eyes" viewBox="0 0 48 24" aria-hidden="true">{[13, 35].map((x) => <g key={x}><circle cx={x} cy="12" r="10" fill="#fff" /><circle cx={x + 1} cy="9" r="4.8" fill="#121211" /></g>)}</svg>
               <span className="dr-front"><span className="dr-year">{y}</span><i className="dr-pull" data-kind={i * 3 % 4} /><Sticker id={sticker} /></span>
             </button>,
