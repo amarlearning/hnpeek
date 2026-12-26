@@ -10,7 +10,7 @@ const THEMES = [
 
 // The top bar's menu: everything about HNPeek itself, in one place. The links are in the page even while it's shut, for search engines.
 // The button is also where a hidden site's icon flies (to-hidden): Settings lists them.
-export default function Menu({ openId, toPage, themePref, setTheme }) {
+export default function Menu({ openId, toPage, themePref, setTheme, festive, setFestive }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   useEffect(() => {
@@ -33,6 +33,11 @@ export default function Menu({ openId, toPage, themePref, setTheme }) {
             {THEMES.map(([k, name, d]) => <button key={k} type="button" title={name} aria-label={name} aria-pressed={themePref === k} onClick={() => setTheme(k)}><Icon d={d} /></button>)}
           </div>
         </div>
+        {festive !== undefined && ( // only around Christmas and New Year; stays open, like Theme
+          <button type="button" className="mm-fest" role="switch" aria-checked={festive} onClick={() => setFestive(!festive)}>
+            <Icon d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500" />Festive mode<i />
+          </button>
+        )}
         <a {...page('settings')}><Icon d={PREFS} />Settings</a>
         {!standalone() && <a {...page('install')}><Icon d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" />Get the app</a>}
         <hr />

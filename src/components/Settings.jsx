@@ -41,8 +41,8 @@ const Clear = () => {
   );
 };
 
-// /settings: everything is saved in this browser's localStorage, nowhere else. counts: { saved, read }.
-export default function Settings({ start, setStart, compact, setDensity, themePref, setTheme, hidden, setHidden, counts }) {
+// /settings: everything is saved in this browser's localStorage, nowhere else. counts: { saved, read }. festive: undefined outside the holidays.
+export default function Settings({ start, setStart, compact, setDensity, themePref, setTheme, festive, setFestive, hidden, setHidden, counts }) {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = 'Settings · HNPeek';
@@ -58,6 +58,11 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
         <Pick title="Theme" name="theme" className="tiles" value={themePref} set={setTheme}>
           {[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => [v, <><Eyes kind={v} /><b>{l}</b></>])}
         </Pick>
+        {festive !== undefined && (
+          <Pick title="Festive mode" name="holiday" className="starts" value={festive ? 'on' : 'off'} set={(v) => setFestive(v === 'on')}>
+            {[['on', <span>Snow and hats</span>], ['off', <span>None</span>]]}
+          </Pick>
+        )}
         <Pick title="Open HNPeek on" name="start" className="starts" value={start} set={setStart}>
           {STARTS.map(([v, l, icon]) => [v, <span>{icon && <Icon d={icon} />}{l}</span>])}
         </Pick>

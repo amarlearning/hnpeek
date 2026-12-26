@@ -394,6 +394,18 @@ export default function App() {
     setOpenId(page);
   };
   useEffect(() => { const t = setTimeout(() => { loadPages(); addSplash(); }, 3000); return () => clearTimeout(t); }, []); // after the feed is up
+  // The holiday look: the logo's dress and the snow, by the date and unless switched off in Settings.
+  const [festive, setFest] = useState(() => !!LOOK && localStorage.holiday !== 'off');
+  const setFestive = (on) => { if (on) localStorage.removeItem('holiday'); else localStorage.holiday = 'off'; setFest(on); };
+  const early = useRef(true); // the first snow waits for the feed, switching it on again doesn't
+  useEffect(() => {
+    const wait = early.current ? 2500 : 0;
+    early.current = false;
+    if (!festive) return;
+    let stop, off = false;
+    const t = setTimeout(() => import('./snow.js').then(({ snow }) => { if (!off) stop = snow(); }, () => {}), wait);
+    return () => { off = true; clearTimeout(t); stop?.(); };
+  }, [festive]);
   const openThread = (id, focus) => {
     Discussion.load(); tree(id).catch(() => {}); markRead([id]);
     const path = `/item/${id}${focus ? `#c${focus}` : ''}`;
@@ -627,14 +639,14 @@ export default function App() {
       {/* Tier 1: brand, HNPeek's own places and the menu. Tier 2: the feeds (a bottom bar on phones) plus the layout switch. Both line up with the page column. */}
       <header className={wide ? 'bar wide' : 'bar'}>
         <div className="bar-in">
-          <a className="mark" href="/" onClick={goHome}><Logo look={LOOK} /><span>HNPeek</span></a>
+          <a className="mark" href="/" onClick={goHome}><Logo look={festive ? LOOK : undefined} /><span>HNPeek</span></a>
           <nav className="bar-nav" aria-label="Main">
             <a className="bn-feed" href="/" aria-label="Feed" aria-current={onFeed && feed !== 'saved' ? 'page' : undefined} onClick={(e) => { e.preventDefault(); pickFeed(feed === 'saved' ? 'topstories' : feed); }}><Icon d="M5 4h14a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4zM8 9h8M8 13h8M8 17h5" /><span>Feed</span></a>
             <a className="tool rewind" href="/rewind" aria-label="HN Rewind" data-tip="Classics, predictions and gems" aria-current={openId === 'rewind' ? 'page' : undefined} onClick={toPage('rewind')}><RewindEyes /><span>Rewind</span></a>
           </nav>
           <div className="tools">
             <button type="button" className="tool to-saved" aria-label={saved.length ? `Saved stories, ${saved.length}` : 'Saved stories'} data-tip="Saved stories" data-n={saved.length > 99 ? '99+' : saved.length || undefined} aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
-            <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} />
+            <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} festive={LOOK && festive} setFestive={setFestive} />
           </div>
         </div>
       </header>
@@ -729,7 +741,7 @@ export default function App() {
         <main className="panel">
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} counts={{ saved: saved.length, read: read.size }} />
+              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} festive={LOOK && festive} setFestive={setFestive} hidden={hidden} setHidden={setHidden} counts={{ saved: saved.length, read: read.size }} />
             </Suspense>
           </ErrorBoundary>
         </main>

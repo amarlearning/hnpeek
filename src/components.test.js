@@ -92,6 +92,9 @@ test('all core views and components render without throwing', async () => {
     start: 'last', setStart: noop, compact: true, setDensity: noop,
     themePref: 'system', setTheme: noop, hidden: ['medium.com'], setHidden: noop, counts: { saved: 3, read: 5 },
   })), /name="theme" checked="" value="system"|value="system" checked=""/);
+  const holiday = (festive) => renderToStaticMarkup(createElement(Settings, { start: 'last', compact: true, themePref: 'system', festive, hidden: [], counts: { saved: 0, read: 0 } }));
+  assert.match(holiday(false), /Festive mode/);
+  assert.doesNotMatch(holiday(undefined), /Festive mode/); // the rest of the year there is nothing to switch
   assert.match(renderToStaticMarkup(createElement(Rewind, { onBack: noop, onOpen: noop, read: new Set() })), /HN Rewind/);
   const discHtml = renderToStaticMarkup(createElement(Discussion, { id: 1, known: SAMPLE_STORY, saved: true, onSave: noop, onBack: noop }));
   assert.match(discHtml, /Thread/);
