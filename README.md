@@ -6,14 +6,21 @@ Didn’t read the article, went straight to the comments? Same. Readable threads
 
 Live at **https://hnpeek.com**. Unofficial, not affiliated with Hacker News or Y Combinator.
 
+[<img src="https://i.ytimg.com/vi/gSFyEhrf6zU/maxresdefault.jpg" width="560" alt="Watch the HNPeek video on YouTube">](https://www.youtube.com/watch?v=gSFyEhrf6zU)
+
+**[▶ Watch the video](https://www.youtube.com/watch?v=gSFyEhrf6zU)** (1 min 18 s, with sound)
+
 ## What's inside
 
-- **Feeds**: `Dissected`, `Home`, `New`, `Show HN`, `Ask HN`, plus `Saved` (stored locally in your browser)
-- **Cards & Compact views**: Cards with generated covers and the top 2 comments inline (where new visitors start), or Compact for fast scanning
-- **Discussion pages (`/item/<id>`)**: Full comment trees with `Top`, `Most discussed`, and `Newest` sorts, collapsible branches, Author badges, and a direct `HN` link
-- **HN Rewind (`/rewind`)**: Hand-picked defining HN threads since 2007, plus **Forgotten gems** and **Predictions**
+- **Feeds**: `Dissected`, `Home`, `New`, `Show HN`, `Ask HN`, plus `Saved` (kept in your browser, no account)
+- **Cards and Compact**: Cards show the top comments under each story (where new visitors start), Compact is for fast scanning
+- **Threads (`/item/<id>`)**: replies open in place and fold away, sorted by `HN order`, `Most discussed` or `Newest`. On a wide screen the thread opens beside the feed
 - **Dissected**: the biggest threads as maps, one dot per comment, with the main arguments picked and named with the help of AI and shown in the commenters' own words
-- **Search, filters & preferences**: Algolia-powered title search, period/score/comment/site filters, one-tap picks (Today's best, Big arguments, Quiet gems), one-tap site hiding, dark mode, and installable PWA
+- **HN Rewind (`/rewind`)**: the threads that defined HN, in a chest of drawers with one drawer per year since 2007, plus **Forgotten gems**
+- **Predictions (`/rewind/predictions`)**: 20 old HN predictions. Guess which came true, then see what happened
+- **Search and filters**: by time, points, comments or site, with one-tap picks (Today's best, Big arguments, Quiet gems)
+- **Installable**: works as an app on computers and phones, no app store. On Android, share any link to HNPeek to find its HN thread
+- **Yours to set**: dark mode, hidden sites and the feed you start on
 
 ## Run locally
 
@@ -42,7 +49,7 @@ Every push to `main` is tested, built and deployed to hnpeek.com by [GitHub Acti
 ## Data sources
 
 - [HN Firebase API](https://github.com/HackerNews/API): story lists, items, ranked `kids`
-- [Algolia HN Search API](https://hn.algolia.com/api): front page, search, and full comment trees
+- [Algolia HN Search API](https://hn.algolia.com/api): search and full comment trees
 
 ## License
 
