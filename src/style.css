@@ -88,7 +88,6 @@ h1, h2, h3, p { margin: 0; }
 .mm-pop > :is(a, button), .mm-theme { width: 100%; height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 11px; border-radius: 10px; font-size: 15px; font-weight: 520; color: var(--ink); text-decoration: none; }
 .mm-pop > :is(a, button):is(:hover, :focus-visible, [aria-current='page']) { background: var(--soft); }
 .mm-pop .ico { flex: none; width: 18px; height: 18px; color: var(--mute); }
-.mm-pop kbd { margin-left: auto; padding: 0 7px; border-radius: 6px; background: var(--soft); color: var(--mute); font: 500 12px/20px var(--mono); }
 .mm-pop hr { margin: 6px 10px; border: 0; border-top: 1px solid var(--line); }
 .mm-theme { padding-right: 5px; }
 .mm-set { --w: 32px; --h: 26px; position: relative; display: flex; margin-left: auto; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
@@ -98,7 +97,7 @@ h1, h2, h3, p { margin: 0; }
 .mm-set .ico { width: 16px; height: 16px; transition: color .15s; }
 .mm-set button:hover .ico { color: var(--ink); }
 .mm-set button[aria-pressed='true'] .ico { color: var(--orange-ink); }
-@media (hover: none), (max-width: 700px) { .mm-keys { display: none !important; } .mm-set { --w: 40px; --h: 32px; } .mm-pop { width: 256px; } .mm-pop > :is(a, button), .mm-theme { height: 46px; } } /* no keyboard; targets a thumb can hit */
+@media (hover: none), (max-width: 700px) { .mm-set { --w: 40px; --h: 32px; } .mm-pop { width: 256px; } .mm-pop > :is(a, button), .mm-theme { height: 46px; } } /* targets a thumb can hit */
 
 .feeds, .search { display: contents; } /* their parts sit in the page one by one, so some can stick and others scroll away */
 .pills { display: flex; }
@@ -793,7 +792,7 @@ time[data-tip]::after { left: 0; }
 @keyframes hint-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 70%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 
 
-/* Keyboard selection (j/k) */
+/* The story open in the pane */
 .post, .crow { scroll-margin-top: 72px; }
 .post.sel, .crow.sel { content-visibility: visible; }
 :is(.post, .crow, .thread):is(:hover, :focus-within) { content-visibility: visible; } /* auto clips at the box edge, which cut tooltips off */
@@ -801,7 +800,7 @@ time[data-tip]::after { left: 0; }
 
 /* The header and body of /install */
 .about-hero { display: flex; align-items: flex-start; gap: 16px; padding: 24px 24px 22px; border-bottom: 1px solid var(--line); }
-.about-hero > svg { flex: none; width: 42px; height: 42px; margin-top: 2px; }
+
 .about-hero-copy { min-width: 0; }
 .about-hero h1 { font-size: 24px; font-weight: 640; letter-spacing: -.02em; line-height: 1.18; color: var(--ink); }
 .about-hero p { margin-top: 8px; font-size: 14.5px; line-height: 1.62; color: var(--ink-2); max-width: 65ch; }
@@ -1107,11 +1106,6 @@ time[data-tip]::after { left: 0; }
 
 /* Shortcuts reference (? key) */
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-.keys { position: fixed; left: 20px; bottom: 20px; z-index: 6; width: 250px; padding: 6px 8px 12px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 8px 30px rgb(0 0 0 / .14); animation: rise .25s var(--ease); }
-.keys-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
-.keys ul { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.keys li { display: flex; align-items: center; gap: 10px; }
-.keys kbd { min-width: 30px; padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--soft); font: 12px var(--mono); text-align: center; color: var(--ink); }
 
 /* Compact view: one row per story, cover shrunk to a square thumbnail */
 .crow { display: flex; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 92px; }
@@ -1420,7 +1414,6 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .f-btn { height: 34px; }
   .fresh { top: calc(var(--bar) + 52px); }
   .about-hero { padding: 18px 16px 16px; gap: 12px; }
-  .about-hero > svg { width: 36px; height: 36px; }
   .about-hero h1 { font-size: 21px; }
   .about-body { padding: 18px 16px 22px; gap: 20px; }
   #root { min-height: calc(100dvh - 94px - env(safe-area-inset-bottom)); }

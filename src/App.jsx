@@ -80,8 +80,6 @@ const writeSwr = (k, list) => {
   try { sessionStorage.setItem('swr:' + k, JSON.stringify({ at: Date.now(), posts: list.slice(0, FIRST) })); } catch {}
 };
 
-const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
-
 // /item/<id> is the discussion page, /about, /install, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
 const PAGES = ['/about', '/install', '/settings', '/rewind', '/share'];
 const pathNow = () => location.pathname.replace(/\/+$/, '') || '/';
@@ -310,12 +308,30 @@ export default function App() {
     addEventListener('scroll', onScroll, { passive: true });
     return () => removeEventListener('scroll', onScroll);
   }, []);
-  useLayoutEffect(() => { // back on an earlier feed: down to where it was, if the stories already here reach that far
+  // Back on an earlier feed: down to where it was. If the stories here don't reach that far yet, as far as they go,
+  // which loads the next ones; then on from there, unless the reader has started scrolling.
+  useLayoutEffect(() => {
     const y = backTo.current;
     if (!y || !posts.length) return;
-    backTo.current = 0;
-    if (document.documentElement.scrollHeight - innerHeight >= y) { feedScroll.current = y; if (onFeed) window.scrollTo(0, y); }
+    const far = Math.min(y, document.documentElement.scrollHeight - innerHeight);
+    feedScroll.current = far;
+    if (onFeed) window.scrollTo(0, far);
+    if (far < y && posts.length < AUTO_MAX) return;
+    // There. Hold it for a moment: the browser puts the page where it thinks it was, a little later and often too high.
+    const until = performance.now() + 500;
+    let raf = requestAnimationFrame(function hold() {
+      if (!backTo.current) return;
+      if (splitRef.current || itemFromPath() === null) window.scrollTo(0, far);
+      if (performance.now() < until) raf = requestAnimationFrame(hold); else backTo.current = 0;
+    });
+    return () => cancelAnimationFrame(raf);
   }, [posts]);
+  useEffect(() => {
+    const mine = () => { backTo.current = 0; };
+    const input = ['wheel', 'touchmove', 'keydown'];
+    input.forEach((e) => addEventListener(e, mine, { passive: true }));
+    return () => input.forEach((e) => removeEventListener(e, mine));
+  }, []);
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (onFeed) window.scrollTo(0, feedScroll.current); }, [onFeed]);
 
@@ -417,11 +433,8 @@ export default function App() {
   const unread = saved.filter((id) => !read.has(id)).length;
   const marks = (s) => ({ saved: saved.includes(s.id), onSave: () => toggleSave(s.id), read: read.has(s.id), dot: feed === 'saved' && !read.has(s.id), onRead: () => markRead([s.id]) });
 
-  // Keyboard: j/k move the selection, o opens the link, c the comments, Esc goes back, ? shows the list.
-  const [sel, setSel] = useState(-1);
-  const at = split ? visible.findIndex(({ s }) => s.id === openId) : sel; // with the pane open, the selection is the open story
-  const [help, setHelp] = useState(false);
-  const paneAt = useRef(-1); // where j/k carry on from once the pane is closed: closing it leaves nothing highlighted
+  const at = split ? visible.findIndex(({ s }) => s.id === openId) : -1; // the story open in the pane
+  const paneAt = useRef(-1); // which one it was, for holding its place when the pane closes
   if (split && at >= 0) paneAt.current = at; // -1: the pane moved on to a thread that isn't in the feed
   // The feed is narrower beside the pane, so titles wrap differently: the story being opened or closed stays where it was on screen.
   const held = useRef(null);
@@ -431,33 +444,13 @@ export default function App() {
     held.current = null;
     return h ? keepRow(h) : undefined;
   }, [split]);
-  useEffect(() => { if (split) setSel(-1); }, [split]);
-  useEffect(() => { setSel(-1); paneAt.current = -1; }, [feed]);
+  useEffect(() => { paneAt.current = -1; }, [feed]);
   const onKey = useRef();
   onKey.current = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    if (e.key === 'Escape') return help ? setHelp(false) : openId !== null ? closeThread() : setSel(-1);
-    if (e.key === '?' || (e.key === '/' && e.shiftKey)) return setHelp(!help);
+    if (e.key === 'Escape') { if (openId !== null) closeThread(); return; }
     if (!onFeed || feed === 'dissected') return;
     if (e.key === '/') { e.preventDefault(); return searchRef.current?.focus(); }
-    if (split && e.repeat && /^[jk]$/.test(e.key)) return; // holding j would fetch every thread on the way
-    const from = at < 0 ? paneAt.current : at;
-    const go = (i) => {
-      if (!split) { setSel(i); paneAt.current = -1; } else if (visible[i]) openThread(visible[i].s.id);
-      document.querySelectorAll('main:not([hidden]):not(.pane) article')[i]?.scrollIntoView({ block: 'start' });
-    };
-    if (e.key === 'j') {
-      if (from + 1 < visible.length) go(from + 1);
-      else if (!loading && shown < ids.length) loadPage(ids, shown, token.current, NEXT);
-    } else if (e.key === 'k') go(Math.max(from - 1, 0));
-    else if ((e.key === 'o' || e.key === 'c') && visible[at]) {
-      const { s } = visible[at];
-      const url = httpUrl(s.url);
-      if (e.key === 'o' && url) { markRead([s.id]); window.open(url, '_blank', 'noopener'); }
-      else openThread(s.id);
-    } else if (e.key === 's' && visible[at]) document.querySelectorAll('main:not([hidden]):not(.pane) article')[at]?.querySelector('.save, .crow-save')?.click(); // the button, so its icon flies too
-    else return;
-    e.preventDefault();
   };
   useEffect(() => {
     const h = (e) => onKey.current(e);
@@ -574,7 +567,7 @@ export default function App() {
       el.animate({ backgroundColor: ['color-mix(in srgb, var(--orange) 16%, transparent)', 'color-mix(in srgb, var(--orange) 16%, transparent)', 'transparent'] }, { duration: 2600, easing: 'ease-out' });
     });
   }, [posts]);
-  const showFresh = () => { knew.current = { feed, ids }; setSel(-1); setRetry((r) => r + 1); window.scrollTo(0, 0); };
+  const showFresh = () => { knew.current = { feed, ids }; setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
   const tryAgain = () => {
@@ -590,7 +583,7 @@ export default function App() {
     const el = all[Math.max(0, all.length - AHEAD)];
     if (!el) return;
     const batch = Math.min(NEXT, AUTO_MAX - shown);
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, batch), { rootMargin: '0px 0px 400px 0px' });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadPage(ids, shown, token.current, batch), { rootMargin: '99999px 0px 400px 0px' }); // also when a jump (End, Back) has gone past it
     io.observe(el);
     return () => io.disconnect();
   }, [visible.length, shown, loading, error, ids, onFeed]);
@@ -601,7 +594,7 @@ export default function App() {
   }, []);
   useEffect(() => { if (online && error) tryAgain(); }, [online]);
 
-  // Warm the Discussion chunk on hover/focus/j-k (free, no API call), and start tree() on pointerdown or direct /item/<id> load.
+  // Warm the Discussion chunk on hover/focus (free, no API call), and start tree() on pointerdown or direct /item/<id> load.
   useEffect(() => { if (typeof openId === 'number') tree(openId).catch(() => {}); }, []);
   const prefetch = (id, eager) => {
     const c = navigator.connection;
@@ -609,8 +602,6 @@ export default function App() {
     Discussion.load();
     if (eager && id != null) tree(id).catch(() => {});
   };
-  const selId = openId === null && sel >= 0 ? visible[sel]?.s.id : null;
-  useEffect(() => { if (selId) prefetch(selId, false); }, [selId]);
 
   const stories = posts.map((p) => p.s);
   const feedName = feed === 'topstories' ? 'Top stories' : feed === 'saved' ? 'Saved' : FEEDS.find((x) => x.key === feed)?.label;
@@ -643,7 +634,7 @@ export default function App() {
           </nav>
           <div className="tools">
             <button type="button" className="tool to-saved" aria-label={saved.length ? `Saved stories, ${saved.length}` : 'Saved stories'} data-tip="Saved stories" data-n={saved.length > 99 ? '99+' : saved.length || undefined} aria-current={feed === 'saved' && onFeed ? 'page' : undefined} onClick={toggleSaved}><Icon d={BOOKMARK} /></button>
-            <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} onKeys={() => setHelp(!help)} />
+            <Menu openId={openId} toPage={toPage} themePref={themePref} setTheme={setTheme} />
           </div>
         </div>
       </header>
@@ -731,21 +722,14 @@ export default function App() {
         )}
       </main>
 
-      {help && (
-        <aside className="keys" aria-label="Keyboard shortcuts">
-          <div className="keys-head"><b>Keyboard shortcuts</b><button type="button" className="x" aria-label="Close" onClick={() => setHelp(false)}><Icon d={CLOSE} /></button></div>
-          <ul>{KEYS.map(([k, l]) => <li key={k}><kbd>{k}</kbd>{l}</li>)}</ul>
-        </aside>
-      )}
-
-      {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} onOpen={openThread} onPage={openPage} onPick={openPick} /></Suspense></ErrorBoundary></main>}
-      {openId === 'install' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
+      {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onOpen={openThread} onPage={openPage} onPick={openPick} /></Suspense></ErrorBoundary></main>}
+      {openId === 'install' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp /></Suspense></ErrorBoundary></main>}
       {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind key={launches} onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (
         <main className="panel">
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
-              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} counts={{ saved: saved.length, read: read.size }} onBack={closeThread} />
+              <Settings start={start} setStart={setStart} compact={compact} setDensity={setDensity} themePref={themePref} setTheme={setTheme} hidden={hidden} setHidden={setHidden} counts={{ saved: saved.length, read: read.size }} />
             </Suspense>
           </ErrorBoundary>
         </main>

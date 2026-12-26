@@ -5,7 +5,7 @@ import rewind from '../rewind.json';
 import thread from '../demo.json';
 import { ThreadCard } from './Discussion.jsx';
 import Sticker from './Sticker.jsx';
-import { Avatar, Icon, BACK, BOOKMARK, Face, Logo, Vote } from './ui.jsx';
+import { Avatar, Icon, BOOKMARK, Face, Logo, Vote } from './ui.jsx';
 
 // /about: shown, not told, in the order someone would use HNPeek: read a thread, get the gist of a big one, find a good one,
 // dig in the archive, play, save, install. One idea and one picture per section; then your data, in plain text.
@@ -151,7 +151,7 @@ const SAVED = [
   ['mozilla.org', 'Switch from Chrome to Firefox', 3287, 983, true],
 ];
 
-export default function About({ onBack, onOpen, onPage, onPick }) {
+export default function About({ onOpen, onPage, onPick }) {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = 'About · HNPeek';
@@ -162,11 +162,6 @@ export default function About({ onBack, onOpen, onPage, onPick }) {
   const page = (path, key) => ({ href: path, onClick: go(() => onPage(path, key)) });
   return (
     <section className="about">
-      <div className="disc-top">
-        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
-        <span className="disc-title">About</span>
-      </div>
-
       <div className="ab-hero">
         <h1>Same comments. Finally readable.</h1>
         <Compare />

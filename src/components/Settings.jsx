@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FEEDS, siteColor } from '../hn.js';
-import { Icon, Logo, BACK, CLOSE, DX, HIDE } from './ui.jsx';
+import { Icon, Logo, CLOSE, DX, HIDE } from './ui.jsx';
 import { InstallRow } from './InstallBar.jsx';
 
 const STARTS = [['last', 'Where I left off'], ['dissected', 'Dissected', DX], ...FEEDS.map((f) => [f.key, f.label, f.icon])];
@@ -42,7 +42,7 @@ const Clear = () => {
 };
 
 // /settings: everything is saved in this browser's localStorage, nowhere else. counts: { saved, read }.
-export default function Settings({ start, setStart, compact, setDensity, themePref, setTheme, hidden, setHidden, counts, onBack }) {
+export default function Settings({ start, setStart, compact, setDensity, themePref, setTheme, hidden, setHidden, counts }) {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = 'Settings · HNPeek';
@@ -50,10 +50,7 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
   }, []);
   return (
     <section className="about">
-      <div className="disc-top">
-        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
-        <h1>Settings</h1>
-      </div>
+      <div className="about-hero"><h1>Settings</h1></div>
       <div className="settings">
         <Pick title="Stories" name="layout" className="tiles two" value={compact ? 'compact' : 'cards'} set={(v) => setDensity(v === 'compact')}>
           {[['compact', <><Rows /><b>Compact</b><small>More stories at a glance</small></>], ['cards', <><Card /><b>Cards</b><small>Covers and top comments</small></>]]}

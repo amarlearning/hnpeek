@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icon, BACK, Logo, LINK, DOWN } from './ui.jsx';
+import { Icon, Logo, LINK, DOWN } from './ui.jsx';
 import { useInstall, standalone } from './InstallBar.jsx';
 
 const DESK_ICO = 'M3 4.5h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM8.5 20h7M12 16.5V20';
@@ -140,7 +140,7 @@ const GUIDES = {
 };
 
 // /install: compact platform switcher at top, with the installation steps as the hero.
-export default function GetApp({ onBack }) {
+export default function GetApp() {
   const [can, ask] = useInstall();
   const [done, setDone] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -170,13 +170,7 @@ export default function GetApp({ onBack }) {
 
   return (
     <section className="about ga-page">
-      <div className="disc-top">
-        <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
-        <span className="disc-title">Get the app</span>
-      </div>
-
       <div className="about-hero">
-        <Logo />
         <div className="about-hero-copy">
           <h1>HNPeek for desktop and mobile</h1>
           <p>HNPeek is not on the App Store or Google Play. You install it straight from your browser onto your computer or phone as a web app.</p>
