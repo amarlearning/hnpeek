@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, getJSON, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, getJSON, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid, sharedFrom, samePage, findThread } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -338,4 +338,25 @@ test('getJSON uses an answer index.html already asked for, once', async (t) => {
   assert.equal(await getJSON('a'), 'early');
   assert.equal(await getJSON('a'), 'network');
   assert.equal(await getJSON('b'), 'network');
+});
+
+test('shared links lead to their thread', async () => {
+  const q = (o) => `?${new URLSearchParams(o)}`;
+  assert.equal(sharedFrom(q({ url: 'https://news.ycombinator.com/item?id=8863' })).id, 8863);
+  assert.equal(sharedFrom(q({ text: 'My YC app https://news.ycombinator.com/item?p=2&id=8863' })).id, 8863); // Android puts links in text
+  assert.equal(sharedFrom(q({ url: 'https://hnpeek.com/item/8863#c1' })).id, 8863);
+  assert.equal(sharedFrom(q({ url: 'web+hn://8863' })).id, 8863);
+  assert.deepEqual(sharedFrom(q({ title: 'A post', text: 'https://example.com/a?b=1' })), { id: 0, url: 'https://example.com/a?b=1', title: 'A post' });
+  assert.deepEqual(sharedFrom(q({ url: 'javascript:alert(1)' })), { id: 0, url: '', title: '' });
+  assert.equal(samePage('http://www.example.com/a/?utm_source=x#y'), samePage('https://example.com/a'));
+  assert.notEqual(samePage('https://example.com/a?id=1'), samePage('https://example.com/a?id=2'));
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => ({ ok: true, json: async () => (String(u).includes('/search?') ? { hits: [
+    { objectID: '1', url: 'https://example.com/a', num_comments: 2 }, { objectID: '2', url: 'http://www.example.com/a/', num_comments: 90 }, { objectID: '3', url: 'https://example.com/a/b', num_comments: 500 }] }
+    : String(u).includes('/items/') ? { story_id: 77 } : { id: 78, type: 'comment' }) });
+  try {
+    assert.deepEqual(await findThread({ url: 'https://example.com/a?utm_medium=y' }), { id: 2 }); // most discussed post of that very page
+    assert.equal(await findThread({ url: 'https://example.com/zzz' }), null);
+    assert.deepEqual(await findThread({ id: 78 }), { id: 77, focus: 78 });
+  } finally { globalThis.fetch = real; }
 });

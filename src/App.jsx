@@ -8,6 +8,7 @@ import Menu from './components/Menu.jsx';
 import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
+import { addSplash } from './splash.js';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -26,9 +27,10 @@ const Settings = page(() => import('./components/Settings.jsx'));
 const Rewind = page(() => import('./components/Rewind.jsx'));
 const Dissected = page(() => import('./components/Dissected.jsx'));
 const DissectedItem = page(() => import('./components/Dissected.jsx'), 'DissectedItem');
+const Shared = page(() => import('./components/Shared.jsx'));
 const NotFound = page(() => import('./components/NotFound.jsx'));
 // A deploy removes the old page files, so a window left open fetches them all early and never needs them again.
-const loadPages = () => [Discussion, About, GetApp, Settings, Rewind, Dissected, DissectedItem, NotFound].forEach((p) => p.load());
+const loadPages = () => [Discussion, About, GetApp, Settings, Rewind, Dissected, DissectedItem, Shared, NotFound].forEach((p) => p.load());
 
 // The page this address opens: main.jsx waits for its file when the server already sent the page's text, and prerender.mjs draws it.
 export const loadOpened = () => {
@@ -40,8 +42,9 @@ export const loadOpened = () => {
 const HEAD = 5, FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
-const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
-const DESK = APP || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
+// It can change while open: installing moves the tab into the app's window without a reload, and "Open in Chrome" moves it back.
+const APP_WINDOW = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)');
+const DESK = APP_WINDOW.matches || matchMedia('(hover: hover) and (pointer: fine)').matches; // a computer, in the app or a browser: gets the reading pane
 // A story's place on screen (the first one in view if that one isn't), and keeping it there while the feed changes width.
 const holdRow = (i) => {
   if (scrollY < 200) return null; // at the top the feed's own header stays put instead
@@ -66,7 +69,7 @@ const rowOf = (id) => document.querySelector(`main:not([hidden]):not(.pane) .tit
 const ROOMY = matchMedia('(min-width: 1360px)'); // enough width for the feed plus a reading pane
 const LOOK = lookOf(new Date(), Math.random()); // the logo's holiday dress: a new pick on every load
 const STALE = 600_000; // coming back to the window after this long checks for new stories
-const BUILD = APP || standalone() ? buildOf(document.head.innerHTML) : ''; // the version this window is running; installed apps only, phones included
+const BUILD = buildOf(document.head?.innerHTML || ''); // the version this window is running; only installed apps check for a newer one, phones included
 const readSwr = (k) => {
   try {
     const v = JSON.parse(sessionStorage.getItem('swr:' + k) || 'null');
@@ -80,7 +83,7 @@ const writeSwr = (k, list) => {
 const KEYS = [['j', 'Next story'], ['k', 'Previous story'], ['o', 'Open the link'], ['c', 'Open the comments'], ['s', 'Save or unsave'], ['/', 'Search'], ['Esc', 'Go back'], ['?', 'Show or hide this list']];
 
 // /item/<id> is the discussion page, /about, /install, /settings and /rewind their pages; / is the feed, /dissected the feed with Dissected open; anything else is 404.
-const PAGES = ['/about', '/install', '/settings', '/rewind'];
+const PAGES = ['/about', '/install', '/settings', '/rewind', '/share'];
 const pathNow = () => location.pathname.replace(/\/+$/, '') || '/';
 const itemFromPath = () => {
   const p = pathNow();
@@ -122,12 +125,18 @@ export default function App() {
     setThemePref(p);
   };
   const dark = document.documentElement.dataset.theme === 'dark';
+  const [APP, setApp] = useState(APP_WINDOW.matches);
+  useEffect(() => {
+    const on = () => setApp(APP_WINDOW.matches);
+    APP_WINDOW.addEventListener('change', on);
+    return () => APP_WINDOW.removeEventListener('change', on);
+  }, []);
   // App only: the title bar takes the page color, so it follows the reader's choice and not just the system's.
   useEffect(() => {
     if (!APP) return;
     const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
     document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = page; });
-  }, [dark]);
+  }, [dark, APP]);
   // App only: on System, follow the computer when it switches (the window can stay open for days).
   const [, repaint] = useState(0);
   useEffect(() => {
@@ -136,7 +145,7 @@ export default function App() {
     const on = () => { setTheme('system'); repaint((n) => n + 1); };
     m.addEventListener('change', on);
     return () => m.removeEventListener('change', on);
-  }, [themePref]);
+  }, [themePref, APP]);
   const [hidden, setHiddenS] = useState(() => readList('hidden'));
   const [saved, setSavedS] = useState(() => readList('saved')); // newest first
   const [savedFilter, setSavedFilter] = useState('all'); // 'all' | 'unread' on Saved
@@ -254,6 +263,24 @@ export default function App() {
     addEventListener('popstate', sync);
     return () => removeEventListener('popstate', sync);
   }, []);
+  // Installed app already open: an icon shortcut or a link from another app opens in this window, without a reload.
+  // Starting it from its plain icon only brings the window forward, where the reader left it.
+  const [launches, setLaunches] = useState(0);
+  useEffect(() => window.launchQueue?.setConsumer(({ targetURL }) => {
+    const to = targetURL && new URL(targetURL);
+    if (!to || to.origin !== location.origin || to.href === location.href || (to.pathname === '/' && !to.search)) return;
+    feedScroll.current = splitRef.current || itemFromPath() === null ? window.scrollY : feedScroll.current;
+    history.pushState({ inApp: true }, '', to.pathname + to.search + to.hash);
+    const next = itemFromPath();
+    if (next === null) {
+      const s = searchFromQuery(to.search);
+      feedScroll.current = 0;
+      setF(s); setQ(s); setFeed(pathNow() === '/dissected' ? 'dissected' : feedFromQuery(to.search));
+      window.scrollTo(0, 0);
+    }
+    setOpenId(next);
+    setLaunches((n) => n + 1); // Rewind and /share read the address when they open, so they open anew
+  }), []);
   // Keep settled search/filters in the URL so searches can be refreshed or shared.
   useEffect(() => {
     if (openId !== null || feed === 'dissected') return;
@@ -327,7 +354,7 @@ export default function App() {
     if (DESK) history.scrollRestoration = 'auto'; // there is an HNPeek page behind this one
     setOpenId(page);
   };
-  useEffect(() => { const t = setTimeout(loadPages, 3000); return () => clearTimeout(t); }, []); // after the feed is up
+  useEffect(() => { const t = setTimeout(() => { loadPages(); addSplash(); }, 3000); return () => clearTimeout(t); }, []); // after the feed is up
   const openThread = (id, focus) => {
     Discussion.load(); tree(id).catch(() => {}); markRead([id]);
     const path = `/item/${id}${focus ? `#c${focus}` : ''}`;
@@ -471,7 +498,7 @@ export default function App() {
   const [update, setUpdate] = useState(false);
   const checkUpdate = useRef(() => {});
   useEffect(() => {
-    if (!BUILD || update) return;
+    if (!BUILD || !(APP || standalone()) || update) return;
     let last = Date.now(), busy = false;
     const check = async () => {
       if (document.hidden || busy || Date.now() - last < 60_000) return;
@@ -490,7 +517,7 @@ export default function App() {
     checkUpdate.current = check;
     addEventListener('focus', check); addEventListener('online', check); document.addEventListener('visibilitychange', check);
     return () => { checkUpdate.current = () => {}; removeEventListener('focus', check); removeEventListener('online', check); document.removeEventListener('visibilitychange', check); };
-  }, [update]);
+  }, [update, APP]);
   useEffect(() => { checkUpdate.current(); }, [feed, openId]);
   // The new stories fold open at the top one after another, tinted orange for a moment so they stand out from the ones already seen.
   const knew = useRef(null);
@@ -672,7 +699,7 @@ export default function App() {
 
       {openId === 'about' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><About onBack={closeThread} onOpen={openThread} onPage={openPage} onPick={openPick} /></Suspense></ErrorBoundary></main>}
       {openId === 'install' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><GetApp onBack={closeThread} /></Suspense></ErrorBoundary></main>}
-      {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
+      {openId === 'rewind' && <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}><Rewind key={launches} onBack={closeThread} onOpen={openThread} read={read} /></Suspense></ErrorBoundary></main>}
       {openId === 'settings' && (
         <main className="panel">
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
@@ -691,6 +718,12 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         </main>
+      )}
+
+      {openId === 'share' && (
+        <main className="panel"><ErrorBoundary resetKey={openId} onReset={closeThread}><Suspense fallback={<Skel kind="op" />}>
+          <Shared key={launches} onBack={closeThread} onFound={(id, focus) => { history.replaceState(history.state, '', `/item/${id}${focus ? `#c${focus}` : ''}`); markRead([id]); setOpenId(id); }} />
+        </Suspense></ErrorBoundary></main>
       )}
 
       {openId === '404' && (

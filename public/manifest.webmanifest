@@ -1,16 +1,98 @@
 {
+  "id": "/",
   "name": "HNPeek",
   "short_name": "HNPeek",
-  "description": "Hacker News for people who go straight to the comments.",
+  "description": "Hacker News for people who go straight to the comments. Follow every reply, see the big arguments on one map, and find out which old predictions came true. No account, no app store.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "news",
+    "social"
+  ],
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay"],
+  "display_override": [
+    "window-controls-overlay"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "background_color": "#F6F6EF",
   "theme_color": "#F6F6EF",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-mono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dissected",
+      "short_name": "Dissected",
+      "description": "The biggest threads, mapped",
+      "url": "/dissected",
+      "icons": [
+        { "src": "/shortcut-dissected.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Predictions",
+      "short_name": "Predictions",
+      "description": "Right or wrong? Old calls from Hacker News",
+      "url": "/rewind/predictions",
+      "icons": [
+        { "src": "/shortcut-predictions.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Rewind",
+      "short_name": "Rewind",
+      "description": "The threads that made Hacker News",
+      "url": "/rewind",
+      "icons": [
+        { "src": "/shortcut-rewind.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Big arguments",
+      "short_name": "Arguments",
+      "description": "This week's most argued-over stories",
+      "url": "/?pick=arguments",
+      "icons": [
+        { "src": "/shortcut-arguments.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+hn",
+      "url": "/share?url=%s"
+    }
+  ],
+  "edge_side_panel": {
+    "preferred_width": 420
+  },
+  "screenshots": [
+    { "src": "/install/wide-1-comments.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Your feed and the open thread, side by side" },
+    { "src": "/install/wide-2-map.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "1,664 comments on one map, with the big arguments named" },
+    { "src": "/install/wide-3-threads.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Nested replies you can follow and fold" },
+    { "src": "/install/wide-4-rewind.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Rewind: a drawer for every year of Hacker News" },
+    { "src": "/install/wide-5-predictions.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Predictions: did that old comment get it right?" },
+    { "src": "/install/narrow-1-comments.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Top comments right under every story" },
+    { "src": "/install/narrow-2-map.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "1,664 comments on one map" },
+    { "src": "/install/narrow-3-threads.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Threads you can follow, one reply at a time" },
+    { "src": "/install/narrow-4-rewind.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "A drawer for every year of Hacker News" },
+    { "src": "/install/narrow-5-predictions.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Guess which old predictions came true" }
   ]
 }

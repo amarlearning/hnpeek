@@ -317,3 +317,30 @@ export const nextArgument = async (id, read, hidden) => {
   } catch {}
   return null;
 };
+
+// Something shared to HNPeek from another app (?url=, ?text= or ?title=, whichever that app fills in): an HN thread's id, or a link to look up.
+export const sharedFrom = (qs = '') => {
+  const p = new URLSearchParams(qs), all = ['url', 'text', 'title'].map((k) => p.get(k) || '').join(' ');
+  const id = all.match(/(?:news\.ycombinator\.com\/item\?(?:\S*&)?id=|hnpeek\.com\/item\/|web\+hn:\/*)(\d+)/i)?.[1];
+  return { id: id ? Number(id) : 0, url: httpUrl(all.match(/https?:\/\/[^\s<>"]+/i)?.[0]) || '', title: p.get('title') || '' };
+};
+// The same page whatever the link carries along: no protocol, www, #part, trailing slash or tracking.
+export const samePage = (u) => {
+  try {
+    const x = new URL(u);
+    [...x.searchParams.keys()].filter((k) => /^(utm_|fbclid$|gclid$|ref$)/.test(k)).forEach((k) => x.searchParams.delete(k));
+    return (domainOf(u) + x.pathname.replace(/\/+$/, '') + x.search).toLowerCase();
+  } catch { return ''; }
+};
+// Where a shared link leads: { id, focus } (focus: a comment in it), or null when HN has never had it.
+export const findThread = async ({ id, url }) => {
+  if (id) {
+    const s = await item(id);
+    return !s ? null : s.type === 'comment' ? { id: (await tree(id)).story_id, focus: id } : { id };
+  }
+  if (!url) return null;
+  const want = samePage(url);
+  const p = new URLSearchParams({ tags: 'story', hitsPerPage: '50', query: want.split('?')[0].slice(0, 300), restrictSearchableAttributes: 'url', typoTolerance: 'false', attributesToRetrieve: 'url,num_comments' });
+  const hits = (await getJSON(`${AL}/search?${p}`)).hits.filter((h) => samePage(h.url) === want).sort((a, b) => (b.num_comments || 0) - (a.num_comments || 0));
+  return hits[0] ? { id: Number(hits[0].objectID) } : null;
+};
