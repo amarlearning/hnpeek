@@ -6,9 +6,7 @@ Didn’t read the article, went straight to the comments? Same. Readable threads
 
 Live at **https://hnpeek.com**. Unofficial, not affiliated with Hacker News or Y Combinator.
 
-[<img src="https://i.ytimg.com/vi/gSFyEhrf6zU/maxresdefault.jpg" width="100%" alt="Watch the HNPeek video on YouTube">](https://www.youtube.com/watch?v=gSFyEhrf6zU)
-
-**[▶ Watch the video](https://www.youtube.com/watch?v=gSFyEhrf6zU)** (1 min 18 s, with sound)
+https://github.com/user-attachments/assets/8229d5cc-da82-4070-925c-0089b6c2b870
 
 ## What's inside
 
