@@ -228,7 +228,7 @@ export default function About({ onOpen, onPage, onPick }) {
           <dt>No account</dt><dd>HNPeek is read-only. To vote or reply, every story and comment links to Hacker News.</dd>
           <dt>Stays in your browser</dt><dd>Saved stories, what you’ve read, hidden sites and settings. They don’t sync between devices.</dd>
           <dt>Stories and search</dt><dd>Straight from the <a href="https://github.com/HackerNews/API" target="_blank" rel="noopener">Hacker News API</a> and <a href="https://hn.algolia.com/api" target="_blank" rel="noopener">Algolia</a>, which also gets your searches and any link you share to the app.</dd>
-          <dt>Visit counts</dt><dd>Umami, which sets no cookies and doesn’t see what you search for or share.</dd>
+          <dt>Visit counts</dt><dd>Umami counts page views, which features get used, how far down a thread people read, and when something fails to load. It sets no cookies and doesn’t see what you search for, share or hide.</dd>
           <dt>AI</dt><dd>Only in Dissected: it writes the short intro, picks the arguments and names them. HNPeek’s server sends the public thread to Cloudflare’s AI service, never anything about you.</dd>
           <dt>Unofficial</dt><dd>Independent, not affiliated with Y Combinator.</dd>
         </dl>

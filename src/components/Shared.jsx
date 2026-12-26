@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon, BACK, Face, State } from './ui.jsx';
 import { findThread, sharedFrom } from '../hn.js';
+import { track } from '../track.js';
 
 // /share: what the installed app opens when a link is shared to it (share_target and web+hn: in the manifest).
 // Goes straight on to the link's thread; stays only when there is none.
@@ -9,7 +10,7 @@ export default function Shared({ onFound, onBack }) {
   const [state, setState] = useState('looking');
   const look = () => {
     setState('looking');
-    findThread(link).then((t) => (t ? onFound(t.id, t.focus) : setState('none')), () => setState('failed'));
+    findThread(link).then((t) => { track('Link shared to HNPeek', { found: t ? 'yes' : 'no' }); return t; }).then((t) => (t ? onFound(t.id, t.focus) : setState('none')), () => setState('failed'));
   };
   useEffect(look, []);
   return (

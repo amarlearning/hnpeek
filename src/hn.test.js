@@ -385,3 +385,21 @@ test('hnLink finds the thread or comment behind a link', () => {
   assert.equal(hnLink('https://example.com/item?id=5'), 0);
   assert.equal(hnLink('not a link'), 0);
 });
+
+test('links that leave are counted by kind, never by address', async () => {
+  const { leaving } = await import('./track.js');
+  assert.equal(leaving('https://x.com/intent/tweet?text=a', null, true), 'Shared on X');
+  assert.equal(leaving('https://x.com/a/status/1', null, true), 'Article opened');
+  assert.equal(leaving('https://a.com/', true, true), 'Comment link opened');
+  assert.equal(leaving('https://news.ycombinator.com/item?id=1', null, true), 'Opened on HN');
+  assert.equal(leaving('https://github.com/sponsors/a', null, null), 'Other link opened');
+  assert.equal(leaving('mailto:a@b.c', null, null), undefined);
+});
+
+test('read depth counts from where the reader started, each step once', async () => {
+  const { passed } = await import('./track.js');
+  assert.deepEqual(passed(0, 4, 0), []);
+  assert.deepEqual(passed(0, 16, 0), [5, 15]);
+  assert.deepEqual(passed(0, 31, 16), [30]);
+  assert.deepEqual(passed(40, 46, 0), [5]);
+});

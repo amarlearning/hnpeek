@@ -3,6 +3,7 @@ import { httpUrl } from '../hn.js';
 import { Vote, XMark, RowName } from './ui.jsx';
 import Hint from './Hint.jsx';
 import ARCHIVES from '../archives.json';
+import { track } from '../track.js';
 
 // HN Rewind's Predictions tab: Play is a guessing game, one old prediction at a time; Read is the plain list (children).
 // Computers get two halves with the eyes watching (Split), phones a deck to swipe (Deck).
@@ -235,15 +236,17 @@ export default function Predict({ open, children }) {
     const dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(24, d / 5);
     look((dx / d) * m, (dy / d) * m);
   };
-  const setMode = (m) => { localStorage.predictions = m; setModeS(m); setPhase('ask'); setLanded(true); window.scrollTo(0, 0); };
+  const setMode = (m) => { track('Predictions mode', { mode: m }); localStorage.predictions = m; setModeS(m); setPhase('ask'); setLanded(true); window.scrollTo(0, 0); };
   const advance = () => { moved.current = true; setLanded(true); setPhase('ask'); };
-  const again = () => { setList(deal()); moved.current = false; setSaid(''); setPhase('ask'); setLanded(true); setRound(round + 1); };
+  const again = () => { track('Predictions restarted', { after: String(said.length) }); setList(deal()); moved.current = false; setSaid(''); setPhase('ask'); setLanded(true); setRound(round + 1); };
 
   // A guess: the colour lands at once, the year counts to when it was settled, then the answer.
   const answer = async (g) => {
     if (mode !== 'play' || phase !== 'ask' || !p) return;
     const gap = p.settled - p.year, card = $('.g-now');
     localStorage.guesses = said + g;
+    track('Prediction guessed', { card: String(n + 1) });
+    if (n + 1 === P.length) track('Predictions finished', { score: String(scoreOf(list, said + g)) });
     setSaid(said + g); setLanded(false); setPhase('run');
     const count = (k, el) => { el.textContent = Math.round(p.year + gap * k); };
     if (small) {

@@ -4,6 +4,7 @@ import { still } from './ui.jsx';
 import { Title, navClick } from './Post.jsx';
 import Sticker, { STICKERS } from './Sticker.jsx';
 import STORIES from '../rewind.json';
+import { track } from '../track.js';
 
 // Rewind's Classics as an old chest of drawers: one drawer a year, all on one screen, one open at a time.
 // src/rewind.json: threads picked by hand (counts as of 2026-12-21), each with one of its comments, word for word.
@@ -52,7 +53,7 @@ export default function Cabinet({ open, read }) {
   const box = useRef(null);
   const was = useRef(year);
   const drawer = (y) => box.current.querySelector(`[data-y='${y}']`);
-  const pull = (y) => { last = y === year ? null : y; setYear(last); };
+  const pull = (y) => { last = y === year ? null : y; if (last) track('Rewind year opened', { year: String(y) }); setYear(last); };
   // Once it has slid open (and the one before it shut), bring the drawer up under the top bar if its threads run off the screen.
   useEffect(() => {
     if (!year || year === was.current) { was.current = year; return; }
@@ -94,7 +95,7 @@ export default function Cabinet({ open, read }) {
               <span className="dr-front"><span className="dr-year">{y}</span><i className="dr-pull" data-kind={i * 3 % 4} /><Sticker id={sticker} /></span>
             </button>,
             <div key={`t${y}`} id={`y${y}`} className="tray" data-open={year === y || undefined}>
-              <ol aria-label={`${y}`}>{list.map((s, k) => <Thread key={s.id} s={s} k={k} open={open} read={read.has(s.id)} />)}</ol>
+              <ol aria-label={`${y}`}>{list.map((s, k) => <Thread key={s.id} s={s} k={k} open={(id, focus) => open(id, focus, y)} read={read.has(s.id)} />)}</ol>
             </div>,
           ];
         })}

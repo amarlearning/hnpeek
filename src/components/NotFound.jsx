@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Avatar, Icon, BACK } from './ui.jsx';
+import { track } from '../track.js';
 
 // Classic HN/dev 2-comment mini-threads; picked deterministically from the missing path.
 const THREADS = [
@@ -25,6 +26,7 @@ const pick = (s) => THREADS[[...String(s)].reduce((h, c) => (h * 31 + c.charCode
 
 export default function NotFound({ path = location.pathname, onHome, onRewind }) {
   useEffect(() => {
+    track('Dead end', { what: 'no such page' });
     window.scrollTo(0, 0);
     document.title = '404 · HNPeek';
     // Unknown paths answer 200 (single-page fallback), so this keeps them out of search results.

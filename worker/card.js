@@ -29,7 +29,7 @@ export const cardOf = (d, inFeed) => {
   const dom = domainOf(d.url || '');
   const kind = /^(Ask|Show|Tell|Launch) HN:/.exec(d.title)?.[0] || '';
   const words = d.title.slice(kind.length).trim().split(' ');
-  const tweet = `https://x.com/intent/tweet?text=${encodeURIComponent(`${d.title} — Dissected on HNPeek`)}&url=${encodeURIComponent(`https://hnpeek.com/dissected/${d.id}`)}`;
+  const tweet = `https://x.com/intent/tweet?text=${encodeURIComponent(`${d.title} — Dissected on HNPeek`)}&url=${encodeURIComponent(`https://hnpeek.com/dissected/${d.id}?via=share`)}`;
   return `<article class="dpost"><div class="dm"><h2><a href="/item/${d.id}">${kind && `<i>${kind} </i>`}${esc(words.slice(0, -1).join(' '))} <span class="dm-last">${esc(words.at(-1))}<span class="ai" title="AI picked and named these arguments">AI</span></span></a></h2>`
     + `<div class="dm-by">${dom && `<a class="pill"${httpUrl(d.url) ? ` href="${esc(d.url)}"` : ''} target="_blank" rel="noopener">${esc(dom)}</a>`}${by ? `<b>${esc(by)}</b>` : ''}${!time ? '' : inFeed ? `<a class="dm-link" href="/dissected/${d.id}" aria-label="${ago(time)}, open this map on its own page">${ago(time)}</a>` : `<span>${ago(time)}</span>`}</div>`
     + `<p class="dm-about">${esc(about)}</p><div class="dm-map"><div class="dm-dots" style="height:236px"></div><small>${num(total)} comments, one dot each</small></div>`

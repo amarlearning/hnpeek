@@ -24,7 +24,7 @@
     }).catch(function () {});
   })();
 </script>
-<!-- Umami counts visits, on hnpeek.com only. What people search for stays out of it: the address loses its ?q=… and
+<!-- Umami counts visits and which features get used (src/track.js), on hnpeek.com only. What people search for stays out of it: the address loses its ?q=… and
      search pages, whose title says what was searched, are sent as "Search". async, so a slow Umami never holds up the page. -->
 <script>
   function umamiClean(type, data) { return /[?&]q=/.test(location.search) ? Object.assign({}, data, { title: 'Search' }) : data; }

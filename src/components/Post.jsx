@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ago, color, when, cleanTitle, siteColor, domainOf, httpUrl, kindOf, plain, topComments } from '../hn.js';
 import { Avatar, Icon, fly, UP, BUBBLE, SHARE, CHECK, HIDE, BOOKMARK } from './ui.jsx';
 import Cover, { Thumb } from './Cover.jsx';
+import { track } from '../track.js';
 
 // Normal click navigates in-app; Cmd/Ctrl/middle click opens the thread in a new tab.
 export const navClick = (fn) => (e) => {
@@ -47,9 +48,9 @@ export const Byline = ({ s, onHide }) => {
 export const Share = ({ id, title }) => {
   const [copied, setCopied] = useState(false);
   const url = `https://news.ycombinator.com/item?id=${id}`;
-  const share = () => navigator.share
+  const share = () => { track('Shared', { what: 'thread' }); return navigator.share
     ? navigator.share({ title, url }).catch(() => {})
-    : navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
+    : navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {}); };
   return (
     <button type="button" className={copied ? 'act done' : 'act'} onClick={share} aria-label={copied ? 'Link copied' : 'Share'}>
       <Icon d={copied ? CHECK : SHARE} />

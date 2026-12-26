@@ -5,6 +5,7 @@ import Cabinet from './Cabinet.jsx';
 import Predict from './Predict.jsx';
 import { markSeen } from './Nudge.jsx';
 import ARCHIVES from '../archives.json';
+import { track } from '../track.js';
 
 // /rewind (HN Rewind): hand-picked HN history in three tabs, each with its own link.
 // Classics: the threads that defined HN, a drawer a year (Cabinet.jsx).
@@ -39,12 +40,13 @@ const Gem = ({ p, n, open, on }) => (
 // Computers show one gem at a time, large, with all of them listed beside it (← → too); everywhere else it's the plain list.
 const Gems = ({ open }) => {
   const [at, setAt] = useState(lastGem);
+  const show = (i) => { if (i !== at) track('Gem picked', { gem: String(i + 1) }); setAt(i); };
   useEffect(() => {
     lastGem = at;
     const keys = (e) => {
       const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!step || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
-      setAt(Math.min(GEMS.length - 1, Math.max(0, at + step)));
+      show(Math.min(GEMS.length - 1, Math.max(0, at + step)));
     };
     addEventListener('keydown', keys);
     return () => removeEventListener('keydown', keys);
@@ -53,7 +55,7 @@ const Gems = ({ open }) => {
     <div className="gems">
       <nav className="gem-nav" aria-label="All gems">
         <Eyes mood="shiny" />
-        {GEMS.map((p, i) => <button key={p.id} type="button" aria-current={i === at || undefined} onClick={() => setAt(i)}><span>{String(i + 1).padStart(2, '0')}</span><b>{p.quote}</b><i>{p.year}</i></button>)}
+        {GEMS.map((p, i) => <button key={p.id} type="button" aria-current={i === at || undefined} onClick={() => show(i)}><span>{String(i + 1).padStart(2, '0')}</span><b>{p.quote}</b><i>{p.year}</i></button>)}
       </nav>
       <ol className="ar-list">{GEMS.map((p, i) => <Gem key={p.id} p={p} n={i + 1} open={open} on={i === at} />)}</ol>
     </div>
@@ -105,7 +107,7 @@ export default function Rewind({ onOpen, read }) {
     document.title = TITLES[tab];
     return () => { document.title = 'HNPeek'; };
   }, [tab]);
-  const open = (id, focus) => { lastY[tab] = window.scrollY; onOpen(id, focus); };
+  const open = (id, focus, year) => { track('Rewind thread opened', { tab: tab || 'classics', ...(year && { year: String(year) }) }); lastY[tab] = window.scrollY; onOpen(id, focus); };
   const pick = (k) => (e) => {
     e.preventDefault();
     if (k === tab) return;

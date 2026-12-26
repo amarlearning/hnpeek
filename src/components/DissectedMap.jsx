@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ago, domainOf, httpUrl } from '../hn.js';
 import { excerpt, layout, pieces, rings, shareLines } from '../map.js';
 import { AiBadge, Avatar, BUBBLE, Icon } from './ui.jsx';
+import { track } from '../track.js';
 
 const DOWN = 'M6 9.5l6 6 6-6';
 const LINE = 22; // a comment line on phones, matches .dm-run
@@ -79,15 +80,20 @@ export default function DissectedMap({ d, s, onOpen, onItem, children }) {
     list.current.scrollTo({ left: stops.current[sel] ?? 0, behavior: 'instant' });
   }, [map]);
 
+  const counted = useRef(false); // one event per teardown, however many arguments are opened
+  const sawArgument = () => { if (!counted.current) track('Argument opened'); counted.current = true; };
   const onScroll = (e) => { // phones: the card nearest the start is the open one
     if (big || !stops.current.length) return;
     const x = e.currentTarget.scrollLeft;
-    setSel(stops.current.reduce((m, at, k, all) => (Math.abs(at - x) < Math.abs(all[m] - x) ? k : m), 0));
+    const near = stops.current.reduce((m, at, k, all) => (Math.abs(at - x) < Math.abs(all[m] - x) ? k : m), 0);
+    if (near !== sel) sawArgument();
+    setSel(near);
   };
 
   const pick = (i, fromMap) => {
     if (!big) return list.current.scrollTo({ left: stops.current[i], behavior: calm() });
     const row = rows()[i];
+    if (sel !== i) sawArgument();
     setSel(!fromMap && sel === i ? -1 : i);
     if (fromMap) {
       setTimeout(() => {
@@ -110,6 +116,7 @@ export default function DissectedMap({ d, s, onOpen, onItem, children }) {
   const open = (comment) => (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
+    track('Teardown thread opened', { from: comment ? 'comment' : 'thread' });
     onOpen(d.id, comment);
   };
 

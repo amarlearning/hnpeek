@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { clean, findThread, hasTeardown, hnLink, item, nextArgument, plain, size, sortComments, tree, valid, SORTS } from '../hn.js';
 import { Avatar, Icon, UP, BUBBLE, BACK, CLOSE, OUT, REPLY, EASE, AiBadge, Logo, Face, State, Skel } from './ui.jsx';
 import { Ago, Byline, Save, Share, Title, Who } from './Post.jsx';
+import { failed, track, watchReading } from '../track.js';
 
 // Indentation stops growing after this depth (fewer levels on phones, in CSS), so deep threads stay readable.
 // Past it replies line up (.flat), so each one names who it answers (.c-to).
@@ -184,13 +185,15 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
 
   // Algolia is sometimes very slow: say so after 8s, give up after 20s (a late answer still lands).
   useEffect(() => {
-    let live = true;
+    let live = true, done = false;
     setT(null); setSlow(false);
-    const s1 = setTimeout(() => live && setSlow(true), 8000);
-    const s2 = setTimeout(() => live && setT((v) => (v === null ? false : v)), 20000);
-    tree(id).then((r) => live && setT(r), () => live && setT(false));
+    const s1 = setTimeout(() => { if (done) return; setSlow(true); track('Comments slow'); }, 8000);
+    const s2 = setTimeout(() => { if (done) return; setT(false); failed('comments', 'timeout'); }, 20000);
+    tree(id).then((r) => { done = true; if (live) setT(r); }, () => { if (live && !done) { setT(false); item(id).then((s) => s && failed('comments'), () => failed('comments')); } done = true; }); // a story that doesn't exist is a dead end, not a failure
     return () => { live = false; clearTimeout(s1); clearTimeout(s2); };
   }, [id, attempt]);
+  useEffect(() => { if (t) return watchReading(root.current); }, [t]);
+  useEffect(() => { if (story === null) track('Dead end', { what: 'missing story' }); }, [story === null]);
   useEffect(() => {
     if (t !== false) return;
     const again = () => setAttempt((a) => a + 1);
@@ -217,15 +220,18 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
   const kids = t ? sortComments(t, story || {}, sort) : [];
   const hasAnyReplies = kids.some((n) => size(n) > 0);
   const isOpen = (cid) => (cid in openMap ? openMap[cid] : expandAll);
-  const toggleOne = (cid) => ease([document.getElementById(`c${cid}`)], () => setOpenMap((m) => ({ ...m, [cid]: !(cid in m ? m[cid] : expandAll) })));
-  const toggleAll = () => ease([...root.current.querySelectorAll('.thread')], () => {
+  const counted = useRef(0); // the thread whose first opened replies were counted
+  const sawReplies = (how) => { if (counted.current !== id) track('Replies opened', { how }); counted.current = id; };
+  const toggleOne = (cid) => { if (!isOpen(cid)) sawReplies('one'); ease([document.getElementById(`c${cid}`)], () => setOpenMap((m) => ({ ...m, [cid]: !(cid in m ? m[cid] : expandAll) }))); };
+  const toggleAll = () => { if (!expandAll) sawReplies('all'); ease([...root.current.querySelectorAll('.thread')], () => {
     folds.clear();
     setExpandAll(!expandAll);
     setOpenMap({});
-  });
+  }); };
   // The white button glides to the new sort and the comments fade in, from the first one if the bar was already stuck.
   const pickSort = (k) => {
     if (k === sort) return;
+    track('Comments sorted', { by: SORTS.find(([x]) => x === k)[1] });
     const pill = () => root.current.querySelector('.seg-pill');
     const was = pill().getBoundingClientRect();
     flushSync(() => setSort(k));
@@ -310,6 +316,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
     const to = a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onLink ? hnLink(a.href) : 0;
     if (!to) return;
     e.preventDefault();
+    track('HN link followed');
     if (to === id) { onLink(id); return box().scrollTo({ top: 0, behavior: 'instant' }); }
     if (hasComment(t, to)) { onLink(id, to); return setTarget(to); }
     a.classList.add('going');
@@ -348,7 +355,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
                 <span className="act pts"><Icon d={UP} /><span className="num">{story.score ?? 0}</span></span>
                 <span className="act"><Icon d={BUBBLE} /><span className="num">{story.descendants ?? 0}</span></span>
                 <Share id={story.id} title={story.title} />
-                {brief && <a className="brief" href={`/dissected/${id}`} onClick={here(onBrief)}><Logo />Short on time?<AiBadge /></a>}
+                {brief && <a className="brief" href={`/dissected/${id}`} onClick={here(() => { track('Short on time opened'); onBrief(); })}><Logo />Short on time?<AiBadge /></a>}
                 {onSave && <Save m={{ saved, onSave }} className="act save" />}
               </div>
             </div>
@@ -386,7 +393,7 @@ export default function Discussion({ id, known, saved = false, onSave, onBack, o
               ? kids.map((n) => <ThreadCard key={`${n.id}-${round}`} folds={folds} n={n} op={story?.by} open={isOpen(n.id)} onToggle={() => toggleOne(n.id)} />)
               : <State title="No comments yet"><span>Be the first: <a href={onHN} target="_blank" rel="noopener">comment on HN ↗</a></span></State>)}
             {t && next && (
-              <a className="upnext" href={`/item/${next.id}`} onClick={here(() => onOpen(next.id))}>
+              <a className="upnext" href={`/item/${next.id}`} onClick={here(() => { track('Next argument opened'); onOpen(next.id); })}>
                 <Face mood="mad" />
                 <span><small>Next big argument · {next.descendants} comments</small><b>{next.title}</b></span>
                 <i aria-hidden="true">→</i>

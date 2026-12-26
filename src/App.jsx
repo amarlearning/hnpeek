@@ -9,6 +9,7 @@ import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
 import { addSplash } from './splash.js';
+import { failed, track, watchLinks } from './track.js';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -110,6 +111,8 @@ const startFeed = () => {
 const NEWCOMER = !localStorage.density && !(+localStorage.visits > 1);
 if (NEWCOMER) localStorage.density = 'cards';
 
+const feedLabel = (k) => FEEDS.find((x) => x.key === k)?.label || k; // for the events
+
 export default function App() {
   const [feed, setFeed] = useState(startFeed);
   const [start, setStartS] = useState(localStorage.start || 'last');
@@ -117,6 +120,7 @@ export default function App() {
   const [themePref, setThemePref] = useState(localStorage.theme || 'system');
   // index.html sets the starting theme; App keeps the choice ('system', 'light' or 'dark').
   const setTheme = (p) => {
+    if (p !== themePref) track('Theme changed', { theme: p });
     if (p === 'system') localStorage.removeItem('theme'); else localStorage.theme = p;
     document.documentElement.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
     setThemePref(p);
@@ -128,6 +132,21 @@ export default function App() {
     APP_WINDOW.addEventListener('change', on);
     return () => APP_WINDOW.removeEventListener('change', on);
   }, []);
+  useEffect(watchLinks, []);
+  // Came in through an icon shortcut or a link shared from HNPeek (?via=, or a shared score). The mark leaves the address at once.
+  const [via] = useState(() => { const p = new URLSearchParams(location.search); return p.get('via') || (p.has('score') ? 'share' : ''); });
+  useEffect(() => {
+    if (!/^(share|shortcut)$/.test(via)) return;
+    track('Arrived', { by: via });
+    const u = new URL(location.href);
+    u.searchParams.delete('via');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  }, []);
+  useEffect(() => { // once per window: how many read in the installed app
+    if (!(APP || standalone()) || sessionStorage.inapp) return;
+    sessionStorage.inapp = '1';
+    track('Opened as an app');
+  }, [APP]);
   // App only: the title bar takes the page color, so it follows the reader's choice and not just the system's.
   useEffect(() => {
     if (!APP) return;
@@ -156,6 +175,7 @@ export default function App() {
     Promise.allSettled(now.map((id) => fold(rowOf(id), true).finished)).then(() => setLeaving((v) => v.filter((id) => !now.includes(id))));
   };
   const toggleSave = (id) => {
+    if (!saved.includes(id)) track('Story saved');
     if (feed === 'saved' && saved.includes(id)) foldAway([id]);
     if (feed === 'saved' && saved.includes(id)) setUndo({ kind: 'unsave', id, idx: Math.max(0, readList('saved').indexOf(id)) });
     // save or unsave by what this window shows, whatever another tab has done since
@@ -176,10 +196,11 @@ export default function App() {
     return () => removeEventListener('storage', on);
   }, []);
   const fromSite = (d) => posts.filter(({ s }) => domainOf(s.url || '') === d).map(({ s }) => s.id);
-  const hide = (d) => { foldAway(fromSite(d)); setHidden((h) => [...new Set([...h, d])]); setUndo({ kind: 'hide', d }); };
+  const hide = (d) => { track('Site hidden'); foldAway(fromSite(d)); setHidden((h) => [...new Set([...h, d])]); setUndo({ kind: 'hide', d }); };
   // Undo: the stories fold open again, and the icon flies back down (hide) or up once more (save).
   const opening = useRef(null);
   const undoIt = () => {
+    track('Undo', { what: undo.kind });
     if (undo.kind === 'hide') {
       opening.current = fromSite(undo.d);
       setHidden((h) => h.filter((x) => x !== undo.d));
@@ -201,6 +222,7 @@ export default function App() {
   }, [hidden, saved]);
   // Mark all read: the orange dots pop one after another, then the titles go grey.
   const readAll = () => {
+    track('Saved marked read');
     const dots = still() ? [] : [...list.current.querySelectorAll('.unread')].filter(inView);
     const done = () => { if (savedFilter === 'unread') foldAway(posts.map(({ s }) => s.id)); markRead(saved); };
     if (!dots.length) return done();
@@ -217,9 +239,19 @@ export default function App() {
   const qKey = JSON.stringify(q);
   const settling = fKey !== qKey;
   const searching = isSearch(q);
+  // Counts that search, a filter or a pick was used, once each until it's cleared. Never the words or the site.
+  const lastQ = useRef(q);
+  useEffect(() => {
+    const was = lastQ.current;
+    lastQ.current = q;
+    if (q.pick) { if (q.pick !== was.pick) track('Pick opened', { pick: q.pick }); return; }
+    if (q.q.trim() && !was.q.trim()) track('Searched');
+    const by = ['site', 'points', 'comments', 'sort', 'days'].find((k) => q[k] !== BLANK[k] && was[k] === BLANK[k]); // days last: the others bring it along
+    if (by) track('Filter used', { filter: by });
+  }, [qKey]);
   const searchRef = useRef(null);
   const [compact, setCompact] = useState(localStorage.density !== 'cards');
-  const setDensity = (c) => { localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
+  const setDensity = (c) => { if (c !== compact) track('Layout changed', { layout: c ? 'compact' : 'cards' }); localStorage.density = c ? 'compact' : 'cards'; setCompact(c); };
   // Switching layout: the new list fades in while the switch glides, instead of popping.
   const list = useRef(null);
   const drawn = useRef(compact);
@@ -283,7 +315,10 @@ export default function App() {
   const [launches, setLaunches] = useState(0);
   useEffect(() => window.launchQueue?.setConsumer(({ targetURL }) => {
     const to = targetURL && new URL(targetURL);
+    const by = to && to.searchParams.get('via');
+    if (by) to.searchParams.delete('via');
     if (!to || to.origin !== location.origin || to.href === location.href || (to.pathname === '/' && !to.search)) return;
+    if (by === 'shortcut') track('Arrived', { by });
     feedScroll.current = splitRef.current || itemFromPath() === null ? window.scrollY : feedScroll.current;
     history.pushState({ inApp: true }, '', to.pathname + to.search + to.hash);
     const next = itemFromPath();
@@ -359,6 +394,7 @@ export default function App() {
   };
   const pickFeed = (k) => {
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    track('Feed opened', { feed: feedLabel(k) });
     localStorage.feed = k;
     goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k); // first: it notes how far down this feed was
     if (feed !== k) { feedScroll.current = 0; if (onFeed) window.scrollTo(0, 0); } // the tabs follow down the list, but another feed starts at its first story
@@ -396,7 +432,7 @@ export default function App() {
   useEffect(() => { const t = setTimeout(() => { loadPages(); addSplash(); }, 3000); return () => clearTimeout(t); }, []); // after the feed is up
   // The holiday look: the logo's dress and the snow, by the date and unless switched off in Settings.
   const [festive, setFest] = useState(() => !!LOOK && localStorage.holiday !== 'off');
-  const setFestive = (on) => { if (on) localStorage.removeItem('holiday'); else localStorage.holiday = 'off'; setFest(on); };
+  const setFestive = (on) => { track('Festive mode', { set: on ? 'on' : 'off' }); if (on) localStorage.removeItem('holiday'); else localStorage.holiday = 'off'; setFest(on); };
   const early = useRef(true); // the first snow waits for the feed, switching it on again doesn't
   useEffect(() => {
     const wait = early.current ? 2500 : 0;
@@ -482,7 +518,7 @@ export default function App() {
       setShown(from + n);
       return page;
     } catch {
-      if (t === token.current) setError(true);
+      if (t === token.current) { failed('stories'); setError(true); }
     } finally {
       if (t === token.current) { busy.current = false; setLoading(false); }
     }
@@ -511,7 +547,10 @@ export default function App() {
     (feed === 'saved' ? Promise.resolve(saved) : isSearch(q) ? searchIds(q, feed) : feedIds(feed))
       .then((all) => {
         if (t !== token.current) return;
-        if (!all?.length) return setLoading(false); // shows the empty state
+        if (!all?.length) { // shows the empty state, counted unless it was only on the way to another word
+          setTimeout(() => t === token.current && track('Dead end', { what: feed === 'saved' ? 'nothing saved' : isSearch(q) ? 'no results' : 'empty feed' }), 2000);
+          return setLoading(false);
+        }
         setIds(all);
         busy.current = false;
         if (isSearch(q) || feed === 'saved') return loadPage(all, 0, t, FIRST);
@@ -521,7 +560,7 @@ export default function App() {
           .then(async (p) => (p && head < FIRST ? [p, await loadPage(all, head, t, FIRST - head)] : [p, []]))
           .then(([a, b]) => a && b && writeSwr(feed, [...a, ...b]));
       })
-      .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
+      .catch(() => { if (t === token.current) { failed('stories'); setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
 
   // Coming back to the window after a while: if the top of the feed changed, offer it rather than moving the list under the reader.
@@ -579,7 +618,7 @@ export default function App() {
       el.animate({ backgroundColor: ['color-mix(in srgb, var(--orange) 16%, transparent)', 'color-mix(in srgb, var(--orange) 16%, transparent)', 'transparent'] }, { duration: 2600, easing: 'ease-out' });
     });
   }, [posts]);
-  const showFresh = () => { knew.current = { feed, ids }; setRetry((r) => r + 1); window.scrollTo(0, 0); };
+  const showFresh = () => { track('New stories shown'); knew.current = { feed, ids }; setRetry((r) => r + 1); window.scrollTo(0, 0); };
 
   // A failed first load reloads the feed (no ids yet, even if cached stories are showing); a failed Load more retries just that page.
   const tryAgain = () => {
@@ -654,7 +693,7 @@ export default function App() {
       {update && (
         <div className="getapp pull" role="status">
           <span className="getapp-peek"><Logo /></span>
-          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => location.reload()}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
+          <button type="button" className="getapp-go" aria-label="git pull? New version live, click to reload" data-tip="New version live, click to reload" onClick={() => { track('git pull'); location.reload(); }}><small>New version</small>git pull?<span className="getapp-ic"><Icon d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5" /></span></button>
         </div>
       )}
       {undo && (
@@ -724,7 +763,7 @@ export default function App() {
           ? <State title={<><Face mood="sad" />Nothing to peek at</>}><span>Try fewer words or looser filters.</span><button type="button" className="btn" onClick={() => setF(BLANK)}>Clear search</button></State>
           : <State title="Nothing here right now"><span>Hacker News sent an empty list. Try another feed.</span></State>)}
         {feed !== 'dissected' && !loading && !settling && !error && shown >= AUTO_MAX && shown < ids.length && (
-          <div className="more"><button type="button" className="btn" onClick={() => loadPage(ids, shown, token.current, NEXT)}>Load more stories</button></div>
+          <div className="more"><button type="button" className="btn" onClick={() => { track('Load more', { feed: feedLabel(feed) }); loadPage(ids, shown, token.current, NEXT); }}>Load more stories</button></div>
         )}
         {feed === 'saved' && saved.length > 0 && (
           <div className="saved-foot">
@@ -798,7 +837,7 @@ export default function App() {
             <div className="foot-post">
               <span className="foot-face" aria-hidden="true">{upvoted ? <Face mood="up" /> : <Logo />}</span>
               <p className="foot-title">A readable comment section<small><span>{upvoted ? '1 point · [self-promo]. ' : 'Not rewritten in Rust (yet). '}</span>Not affiliated with YC.</small></p>
-              <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => setUpvoted((v) => !v)}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
+              <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => { if (!upvoted) track('HNPeek upvoted'); setUpvoted((v) => !v); }}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
             </div>
             <div className="foot-two">
               <a href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener"><Icon d={SHARE} /><span>Share on X</span></a>

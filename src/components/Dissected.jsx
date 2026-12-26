@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { getJSON, item } from '../hn.js';
 import { Icon, UP, BUBBLE, OUT, SHARE, CHECK, BACK, AiBadge, State, Skel, XMark } from './ui.jsx';
 import DissectedMap from './DissectedMap.jsx';
+import { failed, track } from '../track.js';
 
 const ORIGIN = 'https://hnpeek.com';
 
 // Copy link / native share + direct X share for a Dissected teardown permalink (/dissected/<id>).
 const TeardownShare = ({ d }) => {
   const [copied, setCopied] = useState(false);
-  const url = `${ORIGIN}/dissected/${d.id}`;
+  const url = `${ORIGIN}/dissected/${d.id}?via=share`;
   const xText = `${d.title} — Dissected on HNPeek`;
   const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(url)}`;
   const copy = () => {
+    track('Shared', { what: 'teardown' });
     if (navigator.share) return navigator.share({ title: xText, url }).catch(() => {});
     navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
   };
@@ -28,15 +30,24 @@ const TeardownShare = ({ d }) => {
 };
 
 // onItem: in the feed, the age links to the teardown's own page.
-const TeardownCard = ({ d, s, onOpen, onItem }) => (
-  <article className="dpost">
-    <DissectedMap d={d} s={s} onOpen={onOpen} onItem={onItem}>
-      <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{(s?.score ?? d.points).toLocaleString('en-US')}</span></span>
-      <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label={`${d.map.total.toLocaleString('en-US')} comments`}><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
-      <TeardownShare d={d} />
-    </DissectedMap>
-  </article>
-);
+const TeardownCard = ({ d, s, onOpen, onItem }) => {
+  const card = useRef(null);
+  useEffect(() => { // read to the end: its last row stays on screen for two seconds
+    let t;
+    const io = new IntersectionObserver(([e]) => { clearTimeout(t); if (e.isIntersecting) t = setTimeout(() => { io.disconnect(); track('Teardown read'); }, 2000); });
+    io.observe(card.current.querySelector('.dm-end'));
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, [d.id]);
+  return (
+    <article className="dpost" ref={card}>
+      <DissectedMap d={d} s={s} onOpen={onOpen} onItem={onItem}>
+        <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{(s?.score ?? d.points).toLocaleString('en-US')}</span></span>
+        <button type="button" className="act" onClick={() => { track('Teardown thread opened', { from: 'thread' }); onOpen(d.id); }} aria-label={`${d.map.total.toLocaleString('en-US')} comments`}><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
+        <TeardownShare d={d} />
+      </DissectedMap>
+    </article>
+  );
+};
 
 // What the page arrived with, if anything (worker/index.js): one teardown, or the feed's first page as { items, next }. No need to ask for it again.
 const GIVEN = JSON.parse(document.getElementById('teardown')?.textContent || 'null');
@@ -56,12 +67,12 @@ export function DissectedItem({ id, onOpen, onBack }) {
     if (GIVEN?.id === id) return show(GIVEN);
     setState('loading');
     fetch(`/api/dissected/${id}?v=2`).then(async (r) => {
-      if (r.status === 404) return setState('missing');
+      if (r.status === 404) { track('Dead end', { what: 'no teardown' }); return setState('missing'); }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const { item: row } = await r.json();
       if (!row.map) throw new Error('no map'); // an answer from before the map layout
       show(row);
-    }).catch(() => setState('error'));
+    }).catch(() => { failed('teardown'); setState('error'); });
   };
 
   useEffect(() => {
@@ -123,7 +134,7 @@ export default function Dissected({ onOpen, onItem }) {
       setNext(n);
       setState('ready');
       live(items);
-    }, () => setState('error')).finally(() => { busy.current = false; });
+    }, () => { failed('teardown'); setState('error'); }).finally(() => { busy.current = false; });
   };
   useEffect(() => { if (first) live(first.items); else load(); }, []);
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Logo, Icon, CLOSE, DOWN } from './ui.jsx';
+import { track } from '../track.js';
 
 // Phones only: a small bar above the bottom tab bar offering to add HNPeek to the home screen.
 // Chrome on Android hands over its own install prompt; iPhone browsers have no such API, so "How"
@@ -7,7 +8,7 @@ import { Logo, Icon, CLOSE, DOWN } from './ui.jsx';
 // and never again after × or installing (localStorage.install).
 let deferred = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; dispatchEvent(new Event('hnpeek-installable')); });
-addEventListener('appinstalled', () => { localStorage.install = 'done'; deferred = null; dispatchEvent(new Event('hnpeek-installable')); });
+addEventListener('appinstalled', () => { track('App installed'); localStorage.install = 'done'; deferred = null; dispatchEvent(new Event('hnpeek-installable')); });
 if (!sessionStorage.counted) { sessionStorage.counted = '1'; localStorage.visits = String((+localStorage.visits || 0) + 1); }
 
 export const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -29,6 +30,7 @@ export const useInstall = () => {
     if (!e) return false; // already used by the other button
     e.prompt();
     const ok = (await e.userChoice).outcome === 'accepted';
+    track('Install prompt', { answer: ok ? 'yes' : 'no' });
     if (ok) localStorage.install = 'done';
     return ok;
   };
@@ -57,7 +59,7 @@ export const InstallPill = ({ off }) => {
     <div className={off ? 'getapp off' : 'getapp'} role="region" aria-label="Install HNPeek">
       <span className="getapp-peek"><Logo /></span>
       <button type="button" className="getapp-go" onClick={ask}>Get the app<span className="getapp-ic"><Icon d={DOWN} /></span></button>
-      <button type="button" className="getapp-x" aria-label="Don’t show this again" onClick={() => { localStorage.install = 'dismissed'; setGone(true); }}><Icon d={CLOSE} /></button>
+      <button type="button" className="getapp-x" aria-label="Don’t show this again" onClick={() => { track('Install offer closed'); localStorage.install = 'dismissed'; setGone(true); }}><Icon d={CLOSE} /></button>
     </div>
   );
 };
@@ -68,9 +70,9 @@ export default function InstallBar() {
   const [gone, setGone] = useState(!!localStorage.install);
   if (gone || standalone() || +localStorage.visits < 2 || !matchMedia('(max-width: 700px)').matches || !(can || iphone())) return null;
 
-  const close = () => { localStorage.install = 'dismissed'; setGone(true); };
+  const close = () => { track('Install offer closed'); localStorage.install = 'dismissed'; setGone(true); };
   const install = async () => {
-    if (!can) return setHow(true);
+    if (!can) { track('Install steps opened'); return setHow(true); }
     if (await ask()) setGone(true);
   };
 

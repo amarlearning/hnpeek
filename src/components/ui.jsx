@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { BEHIND, FRONT } from './Holiday.jsx';
 import { color } from '../hn.js';
+import { track } from '../track.js';
 
 // The glide of every switch, and of replies opening. Also in style.css (.seg).
 export const EASE = 'cubic-bezier(.35, .1, .15, 1)';
@@ -152,6 +153,7 @@ export const AiBadge = ({ title = 'Written by AI' }) => <span className="ai" tit
 export class ErrorBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { track('Page crashed'); }
   componentDidUpdate(prev) {
     if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
   }

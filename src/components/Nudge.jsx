@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, Eyes, CLOSE } from './ui.jsx';
+import { track } from '../track.js';
 
 // A pill in the corner of the feeds pointing at one part of HN Rewind, so more people find it. After 20 s there, for 20 s,
 // each at most once; parts the reader has already opened are skipped. A click means they like it: the next comes once they
@@ -33,6 +34,7 @@ export default function Nudge({ on, onOpen }) {
       sessionStorage.nudged = '1';
       n.current = 0;
       setNudge(next);
+      track('Nudge shown', { to: next[0] });
     }, 1000);
     return () => clearInterval(t);
   }, [on, nudge]);
@@ -50,7 +52,7 @@ export default function Nudge({ on, onOpen }) {
   return (
     <div className="getapp nudge" role="region" aria-label="From HN Rewind" ref={box}>
       <span className="getapp-peek"><Eyes mood={mood} /></span>
-      <button type="button" className="getapp-go" onClick={() => { answer(true); onOpen(key === 'classics' ? '/rewind' : `/rewind/${key}`); }}>
+      <button type="button" className="getapp-go" onClick={() => { track('Nudge opened', { to: key }); answer(true); onOpen(key === 'classics' ? '/rewind' : `/rewind/${key}`); }}>
         <span><small>{small}</small>{text}</span><span className="getapp-ic"><Icon d="M5 12h14M13 6l6 6-6 6" /></span>
       </button>
       <button type="button" className="getapp-x" aria-label="Close" onClick={() => answer(false)}><Icon d={CLOSE} /></button>
