@@ -1,4 +1,4 @@
-// Runs only for /api/* (see run_worker_first in wrangler.jsonc) and for the 15-minute cron. Everything else is static assets.
+// Runs for the paths in run_worker_first (wrangler.jsonc), for addresses that aren't a file in dist/, and for the 15-minute cron. Everything else is static assets.
 import { BEST_TOP, MIN_COMMENTS } from '../src/dissected.js';
 import { cardOf, feedOf } from './card.js';
 import { checkPicks, mapOf, promptOf, readThread } from './dissect.js';
@@ -290,8 +290,10 @@ export default {
       if (dm) return one(Number(dm[1]), env);
       return Response.json({ error: 'not found' }, { status: 404 });
     }
+    // Another version's file (just after a deploy): a plain miss that nothing keeps, never the app's page under a script's name.
+    if (url.pathname.startsWith('/assets/')) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
     if (req.method === 'GET' && env.ASSETS) return renderMeta(req, env, url);
-    return env.ASSETS ? env.ASSETS.fetch(req) : Response.json({ error: 'not found' }, { status: 404 });
+    return env.ASSETS ? env.ASSETS.fetch(new Request(new URL('/', url), req)) : Response.json({ error: 'not found' }, { status: 404 });
   },
   scheduled: (_event, env, ctx) => ctx.waitUntil(cron(env)),
 };

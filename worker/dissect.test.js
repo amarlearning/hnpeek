@@ -146,3 +146,14 @@ test('a teardown page carries its own text, safely, and never an etag', async (t
   assert.equal(inner.split('</script>').length, 2); // only the one that closes the data
   assert.deepEqual(JSON.parse(inner.match(/id="teardown">(.*)<\/script>/)[1]).map, map);
 });
+
+test('a missing /assets/ file is a 404 nothing keeps; any other unknown path gets the app', async () => {
+  const env = { ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname, { headers: { 'content-type': 'text/plain' } }) } };
+  const ask = (path) => worker.fetch(new Request(`https://hnpeek.com${path}`), env);
+  const gone = await ask('/assets/index-old.js');
+  assert.equal(gone.status, 404);
+  assert.equal(gone.headers.get('cache-control'), 'no-store');
+  const page = await ask('/settings');
+  assert.equal(page.status, 200);
+  assert.equal(await page.text(), '/');
+});

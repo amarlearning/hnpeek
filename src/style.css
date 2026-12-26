@@ -6,7 +6,7 @@
   --page: #F6F6EF;       /* HN's beige */
   --panel: #FFFFFF;
   --ink: #121211;
-  --mute: #6B6B66;
+  --mute: #5F5F5B;       /* 4.5:1 or better on every tinted bubble too */
   --line: #E8E8E0;
   --soft: #F4F4EE;
   --orange: #FF6600;     /* HN's orange: fills, rings, icons */
@@ -744,7 +744,7 @@ time[data-tip]::after { left: 0; }
 .cv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; }
 /* A. domain poster */
 .cv-domain { background: var(--c); color: #F2F1E8; }
-.cv-path { font: 12px var(--mono); opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%; }
+.cv-path { font: 12px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%; }
 .cv-big { position: absolute; right: -1cqi; bottom: -10cqi; font-size: 40cqi; font-weight: 700; line-height: 1; opacity: .13; pointer-events: none; }
 .cv-dom { position: relative; font-size: clamp(20px, 5.2cqi, 32px); letter-spacing: -.035em; line-height: 1.08; overflow-wrap: anywhere; }
 /* B. repo card */
@@ -759,7 +759,7 @@ time[data-tip]::after { left: 0; }
 .cv-bars i:nth-child(3) { flex: 1; background: #1F6B47; }
 /* C. launch card */
 .cv-launch { background: var(--orange); color: #121211; }
-.cv-site { opacity: .7; font-family: var(--mono); font-size: 12px; }
+.cv-site { font-family: var(--mono); font-size: 12px; }
 .cv-tag { padding: 3px 8px; border-radius: 6px; background: #121211; color: var(--orange); font-weight: 600; font-size: 12px; }
 .cv-name { display: block; font-size: clamp(22px, 5.8cqi, 34px); letter-spacing: -.035em; line-height: 1.04; text-wrap: balance; }
 .cv-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font-size: clamp(13px, 2.6cqi, 15px); opacity: .82; text-wrap: balance; }
@@ -1198,7 +1198,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 /* ---------- Discussion page (/item/<id>) ---------- */
 .disc-top { display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 14px 0 8px; border-bottom: 1px solid var(--line); }
 .disc-top h1, .disc-top .disc-title { font-size: 15px; font-weight: 620; }
-.disc-hn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--orange); color: #fff; font: 600 12px var(--sans); text-decoration: none; transition: background .15s; }
+.disc-hn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--orange); color: #121211; font: 600 12px var(--sans); text-decoration: none; transition: background .15s; }
 .disc-hn:hover { background: color-mix(in srgb, var(--orange) 86%, #000); }
 .disc-hn .ico { width: 14px; height: 14px; }
 .x { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; transition: background .15s; }
@@ -1222,7 +1222,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .sorts-all:hover { background: var(--line); color: var(--ink); }
 /* Narrow phones: one row, even with the longer "Collapse all" */
 @media (max-width: 400px) { .sorts { padding-inline: 12px; } .sorts .seg button { padding: 0 8px; } .sorts-all { padding: 0 10px; } }
-@media (max-width: 350px) { .sorts .seg button { padding: 0 5px; } }
+@media (max-width: 374px) { .sorts .seg button { padding: 0 6px; font-size: 12px; } .sorts-all { font-size: 12px; } }
+@media (max-width: 350px) { .sorts { padding-inline: 8px; gap: 4px; } .sorts .seg button { padding: 0 4px; font-size: 11.5px; letter-spacing: -.01em; } .sorts-all { padding: 0 7px; font-size: 11.5px; } }
 .loading { padding: 20px; color: var(--mute); font-size: 14px; }
 .threads .loading { padding: 12px 4px 0; }
 .upnext { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 16px 20px; border: 1px solid var(--thread-border); border-radius: 18px; background: var(--thread-card); text-decoration: none; transition: border-color .15s; }
@@ -1274,6 +1275,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
 .c .text code { font-family: var(--mono); font-size: 13px; }
 .c .text a { color: var(--orange-ink); }
 .c .text a.url-chip { display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); font: 12px/1.7 var(--mono); text-decoration: none; vertical-align: baseline; }
+.text a.going, .body-text a.going { opacity: .5; cursor: progress; }
 .c .text a.url-chip:hover { border-color: var(--orange); text-decoration: underline; }
 
 /* Inset 1-line top-reply preview under collapsed top-level comments */
@@ -1461,6 +1463,8 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .replies-drawer { margin-left: 0; }
   .replies-list { --rail: 12px; }
   .c-reply span { display: none; }
+  .c-reply { justify-content: center; width: 36px; height: 36px; margin: -9px -6px; }
+  .c-reply .ico { width: 16px; height: 16px; }
   .to-top { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .saved-bar { padding: 10px 14px; }

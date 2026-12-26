@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, getJSON, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid, sharedFrom, samePage, findThread } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, getJSON, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid, sharedFrom, samePage, findThread, readList, editList, hnLink } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -359,4 +359,29 @@ test('shared links lead to their thread', async () => {
     assert.equal(await findThread({ url: 'https://example.com/zzz' }), null);
     assert.deepEqual(await findThread({ id: 78 }), { id: 77, focus: 78 });
   } finally { globalThis.fetch = real; }
+});
+
+test('a list changed in another tab keeps those changes', () => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { value: { saved: '[1]' }, configurable: true, writable: true });
+  try {
+    localStorage.saved = '[2,1]'; // the other tab saved 2
+    assert.deepEqual(editList('saved', (v) => [3, ...v]), [3, 2, 1]);
+    assert.deepEqual(readList('saved'), [3, 2, 1]);
+    localStorage.saved = 'broken';
+    assert.deepEqual(readList('saved'), []);
+  } finally {
+    if (was) Object.defineProperty(globalThis, 'localStorage', was); else delete globalThis.localStorage;
+  }
+});
+
+test('hnLink finds the thread or comment behind a link', () => {
+  assert.equal(hnLink('https://news.ycombinator.com/item?id=8863'), 8863);
+  assert.equal(hnLink('http://news.ycombinator.com/item?id=8863#9224'), 9224);
+  assert.equal(hnLink('https://hnpeek.com/item/8863#c9224'), 9224);
+  assert.equal(hnLink('https://news.ycombinator.com/user?id=dhouston'), 0);
+  assert.equal(hnLink('https://news.ycombinator.com/item?id=abc'), 0);
+  assert.equal(hnLink('https://web.archive.org/web/2010/https://news.ycombinator.com/item?id=8863'), 0);
+  assert.equal(hnLink('https://example.com/item?id=5'), 0);
+  assert.equal(hnLink('not a link'), 0);
 });

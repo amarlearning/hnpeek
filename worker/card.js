@@ -34,7 +34,7 @@ export const cardOf = (d, inFeed) => {
     + `<div class="dm-by">${dom && `<a class="pill"${httpUrl(d.url) ? ` href="${esc(d.url)}"` : ''} target="_blank" rel="noopener">${esc(dom)}</a>`}${by ? `<b>${esc(by)}</b>` : ''}${!time ? '' : inFeed ? `<a class="dm-link" href="/dissected/${d.id}" aria-label="${ago(time)}, open this map on its own page">${ago(time)}</a>` : `<span>${ago(time)}</span>`}</div>`
     + `<p class="dm-about">${esc(about)}</p><div class="dm-map"><div class="dm-dots" style="height:236px"></div><small>${num(total)} comments, one dot each</small></div>`
     + `<div class="dm-ls">${parts.map((p, i) => part(p, i, d)).join('')}</div>`
-    + `<div class="dm-end"><span class="act pts" title="Points">${UP}<span class="num">${num(d.points)}</span></span><button type="button" class="act" aria-label="Open the comments">${BUBBLE}<span class="num">${num(total)}</span></button>`
+    + `<div class="dm-end"><span class="act pts" title="Points">${UP}<span class="num">${num(d.points)}</span></span><button type="button" class="act" aria-label="${num(total)} comments">${BUBBLE}<span class="num">${num(total)}</span></button>`
     + `<button type="button" class="act dx-share" aria-label="Copy Dissected link" data-tip="Copy Dissected link">${SHARE}</button><a class="act dx-x" href="${esc(tweet)}" target="_blank" rel="noopener" aria-label="Share on X" data-tip="Share on X">${X}</a>`
     + `<a class="dm-main" href="/item/${d.id}">${BUBBLE}Read the thread</a></div></div></article>`;
 };

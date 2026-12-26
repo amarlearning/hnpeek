@@ -73,6 +73,15 @@ export const when = (t) => new Date(t * 1000).toLocaleString(undefined, { dateSt
 export const plain = (html) => new DOMParser().parseFromString(String(html ?? '').replace(/<p>/g, ' '), 'text/html').body.textContent;
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// The HN story or comment a link points to (item?id=1, or the comment in item?id=1#2), or 0. Also HNPeek's own links.
+export const hnLink = (href) => {
+  try {
+    const u = new URL(href);
+    const id = u.hostname === 'news.ycombinator.com' && u.pathname === '/item' ? u.searchParams.get('id') : u.hostname === 'hnpeek.com' && u.pathname.match(/^\/item\/(\d+)\/?$/)?.[1];
+    return Number(u.hash.match(/^#c?(\d+)$/)?.[1] || (/^\d+$/.test(id) && id)) * (id ? 1 : 0) || 0;
+  } catch { return 0; }
+};
+
 // Shorten bare URLs into readable domain/path chips ("worrydream.com/refs/Licklider…").
 const shortUrl = (u) => {
   try {
@@ -104,7 +113,7 @@ export const clean = (html) => {
         if (!httpUrl(h)) return inner;
         const bare = /^https?:\/\//i.test((n.textContent || '').trim());
         return bare
-          ? `<a class="url-chip" href="${esc(h)}" target="_blank" rel="noopener nofollow" title="${esc(h)}">↗ ${esc(shortUrl(h))}</a>`
+          ? `<a class="url-chip" href="${esc(h)}" target="_blank" rel="noopener nofollow" title="${esc(h)}">${hnLink(h) ? '' : '↗ '}${esc(shortUrl(h))}</a>`
           : `<a href="${esc(h)}" target="_blank" rel="noopener nofollow">${inner}</a>`;
       }
       default: return inner;
@@ -151,7 +160,7 @@ export const fetchPosts = async (ids) =>
 export const size = (n) => (n.children || []).reduce((a, c) => a + 1 + size(c), 0);
 export const valid = (n) => n && n.author && n.text;
 
-export const SORTS = [['top', 'Top'], ['discussed', 'Most discussed'], ['new', 'Newest']];
+export const SORTS = [['top', 'HN order'], ['discussed', 'Most discussed'], ['new', 'Newest']];
 export const sortComments = (t, story, how) => {
   const kids = (t.children || []).filter(valid);
   if (how === 'discussed') return [...kids].sort((a, b) => size(b) - size(a));
@@ -343,4 +352,13 @@ export const findThread = async ({ id, url }) => {
   const p = new URLSearchParams({ tags: 'story', hitsPerPage: '50', query: want.split('?')[0].slice(0, 300), restrictSearchableAttributes: 'url', typoTolerance: 'false', attributesToRetrieve: 'url,num_comments' });
   const hits = (await getJSON(`${AL}/search?${p}`)).hits.filter((h) => samePage(h.url) === want).sort((a, b) => (b.num_comments || 0) - (a.num_comments || 0));
   return hits[0] ? { id: Number(hits[0].objectID) } : null;
+};
+
+// Saved, read and hidden lists. Every change starts from what is stored now, not from what this tab loaded:
+// another tab may have changed the list since.
+export const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
+export const editList = (k, change) => {
+  const next = change(readList(k));
+  localStorage[k] = JSON.stringify(next);
+  return next;
 };

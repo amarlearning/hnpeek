@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery } from './hn.js';
+import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery, readList, editList } from './hn.js';
 import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, BOOKMARK, SHARE, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
 import { lookOf } from './components/Holiday.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
@@ -111,7 +111,6 @@ const startFeed = () => {
 // never touched the switch stay on Compact. (InstallBar.jsx has already counted this visit.)
 const NEWCOMER = !localStorage.density && !(+localStorage.visits > 1);
 if (NEWCOMER) localStorage.density = 'cards';
-const readList = (k) => { try { return JSON.parse(localStorage[k] || '[]'); } catch { return []; } };
 
 export default function App() {
   const [feed, setFeed] = useState(startFeed);
@@ -160,29 +159,35 @@ export default function App() {
   };
   const toggleSave = (id) => {
     if (feed === 'saved' && saved.includes(id)) foldAway([id]);
-    setSavedS((v) => {
-      const idx = v.indexOf(id);
-      const next = idx >= 0 ? v.filter((x) => x !== id) : [id, ...v];
-      if (idx >= 0 && feed === 'saved') setUndo({ kind: 'unsave', id, idx });
-      localStorage.saved = JSON.stringify(next);
-      return next;
-    });
+    if (feed === 'saved' && saved.includes(id)) setUndo({ kind: 'unsave', id, idx: Math.max(0, readList('saved').indexOf(id)) });
+    // save or unsave by what this window shows, whatever another tab has done since
+    setSavedS(editList('saved', (v) => (saved.includes(id) ? v.filter((x) => x !== id) : [id, ...v.filter((x) => x !== id)])));
   };
   const [read, setReadS] = useState(() => new Set(readList('read')));
   // ponytail: keeps the last 2000 read ids; older stories just stop looking read.
-  const markRead = (more) => setReadS((r) => { const all = [...new Set([...r, ...more])].slice(-2000); localStorage.read = JSON.stringify(all); return new Set(all); });
-  const setHidden = (h) => { localStorage.hidden = JSON.stringify(h); setHiddenS(h); };
+  const markRead = (more) => setReadS(new Set(editList('read', (r) => [...new Set([...r, ...more])].slice(-2000))));
+  const setHidden = (change) => setHiddenS(editList('hidden', change));
+  // Another tab changed a list (key null: it cleared everything): show the same here.
+  useEffect(() => {
+    const on = ({ key }) => {
+      if (key === 'saved' || key === null) setSavedS(readList('saved'));
+      if (key === 'read' || key === null) setReadS(new Set(readList('read')));
+      if (key === 'hidden' || key === null) setHiddenS(readList('hidden'));
+    };
+    addEventListener('storage', on);
+    return () => removeEventListener('storage', on);
+  }, []);
   const fromSite = (d) => posts.filter(({ s }) => domainOf(s.url || '') === d).map(({ s }) => s.id);
-  const hide = (d) => { foldAway(fromSite(d)); setHidden([...hidden, d]); setUndo({ kind: 'hide', d }); };
+  const hide = (d) => { foldAway(fromSite(d)); setHidden((h) => [...new Set([...h, d])]); setUndo({ kind: 'hide', d }); };
   // Undo: the stories fold open again, and the icon flies back down (hide) or up once more (save).
   const opening = useRef(null);
   const undoIt = () => {
     if (undo.kind === 'hide') {
       opening.current = fromSite(undo.d);
-      setHidden(hidden.filter((x) => x !== undo.d));
+      setHidden((h) => h.filter((x) => x !== undo.d));
     } else {
       opening.current = [undo.id];
-      setSavedS((v) => { if (v.includes(undo.id)) return v; const next = [...v]; next.splice(Math.min(undo.idx, next.length), 0, undo.id); localStorage.saved = JSON.stringify(next); return next; });
+      setSavedS(editList('saved', (v) => (v.includes(undo.id) ? v : [...v.slice(0, undo.idx), undo.id, ...v.slice(undo.idx)])));
     }
     setUndo(null);
   };
@@ -249,6 +254,9 @@ export default function App() {
   const [showTop, setShowTop] = useState(false);
   const [upvoted, setUpvoted] = useState(false);
   const feedScroll = useRef(0);
+  const feedNow = useRef(feed);
+  feedNow.current = feed;
+  const backTo = useRef(0); // how far down the feed that Back returns to was
 
   useEffect(() => {
     const sync = () => {
@@ -257,7 +265,16 @@ export default function App() {
       if (next === null && !splitRef.current) { // closing the pane keeps the search as it is now
         const s = searchFromQuery(location.search);
         setF(s); setQ(s);
-        if (isSearch(s)) setFeed(feedFromQuery(location.search));
+      }
+      // Each history entry remembers its feed, so Back and Forward go between feeds too.
+      const s = searchFromQuery(location.search);
+      const k = history.state?.feed || (next !== null ? '' : pathNow() === '/dissected' ? 'dissected' : isSearch(s) ? feedFromQuery(location.search) : '');
+      if (k && k !== feedNow.current) {
+        localStorage.feed = k;
+        backTo.current = history.state?.y || 0;
+        feedScroll.current = 0;
+        setFeed(k);
+        if (next === null) window.scrollTo(0, 0);
       }
     };
     addEventListener('popstate', sync);
@@ -283,6 +300,7 @@ export default function App() {
   }), []);
   // Keep settled search/filters in the URL so searches can be refreshed or shared.
   useEffect(() => {
+    if (onFeed && history.state?.feed !== feed) history.replaceState({ ...history.state, feed }, '');
     if (openId !== null || feed === 'dissected') return;
     const next = '/' + (feed === 'saved' ? '' : searchToQuery(q, feed));
     if (location.pathname + location.search !== next) history.replaceState(history.state, '', next);
@@ -292,6 +310,12 @@ export default function App() {
     addEventListener('scroll', onScroll, { passive: true });
     return () => removeEventListener('scroll', onScroll);
   }, []);
+  useLayoutEffect(() => { // back on an earlier feed: down to where it was, if the stories already here reach that far
+    const y = backTo.current;
+    if (!y || !posts.length) return;
+    backTo.current = 0;
+    if (document.documentElement.scrollHeight - innerHeight >= y) { feedScroll.current = y; if (onFeed) window.scrollTo(0, y); }
+  }, [posts]);
   // Coming back to the feed restores where the reader was.
   useEffect(() => { if (onFeed) window.scrollTo(0, feedScroll.current); }, [onFeed]);
 
@@ -311,17 +335,19 @@ export default function App() {
   }, [feed, onFeed]);
 
   const goFeed = (query = q, to = feed) => {
-    if (openId === null) return;
-    history.pushState(null, '', '/' + searchToQuery(query, to));
+    if (openId === null && to === feed) return;
+    if (openId === null) history.replaceState({ ...history.state, y: window.scrollY }, '');
+    backTo.current = 0;
+    history.pushState({ feed: to }, '', to === 'dissected' ? '/dissected' : '/' + searchToQuery(query, to));
     setOpenId(null);
   };
   const pickFeed = (k) => {
     if (onFeed && feed === k) return window.scrollTo({ top: 0, behavior: 'smooth' });
     localStorage.feed = k;
+    goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k); // first: it notes how far down this feed was
     if (feed !== k) { feedScroll.current = 0; if (onFeed) window.scrollTo(0, 0); } // the tabs follow down the list, but another feed starts at its first story
     setFeed(k);
     if (f.pick && k !== 'topstories') { setF(BLANK); setQ(BLANK); } // the picks live on Home
-    goFeed(k === 'dissected' || k === 'saved' || f.pick ? BLANK : q, k);
   };
   // A pick opened from About: Home, showing that pick.
   const openPick = (key) => {
@@ -334,16 +360,13 @@ export default function App() {
   // The logo always lands on Home: top of the feed, no search, whatever page or feed was open.
   const goHome = (e) => {
     e.preventDefault();
+    if (openId !== null || feed !== 'topstories') goFeed(BLANK, 'topstories');
+    else if (location.search) history.replaceState(history.state, '', '/');
     feedScroll.current = 0;
     setF(BLANK); setQ(BLANK);
     localStorage.feed = 'topstories';
     setFeed('topstories');
-    if (split) window.scrollTo(0, 0);
-    if (openId !== null) goFeed(BLANK);
-    else {
-      if (location.search) history.replaceState(history.state, '', '/');
-      window.scrollTo(0, 0);
-    }
+    if (onFeed) window.scrollTo(0, 0);
   };
   // Saved, Rewind and the menu's pages: picking the open one again always goes Home, wherever it was opened from.
   const toggleSaved = (e) => (onFeed && feed === 'saved' ? goHome(e) : pickFeed('saved'));
@@ -362,6 +385,15 @@ export default function App() {
     history.replaceState(history.state, '', path); // another story in the open pane: one Back still closes it
     setOpenId(id);
   };
+  // An HN link in a comment: Back returns to the comment it was in, in the pane too (deep: how many links in).
+  const followLink = (id, focus) => {
+    if (!split) return openThread(id, focus);
+    tree(id).catch(() => {}); markRead([id]);
+    history.scrollRestoration = 'manual'; // the feed beside it stays where it is
+    history.pushState({ inApp: true, pane: true, deep: (history.state.deep || 0) + 1 }, '', `/item/${id}${focus ? `#c${focus}` : ''}`);
+    history.scrollRestoration = 'auto';
+    setOpenId(id);
+  };
   // Clicking or tapping anywhere on a story opens its thread; its links and buttons keep their own job.
   const openRow = (e) => {
     const link = e.target.closest('article')?.querySelector('.title-link');
@@ -372,7 +404,7 @@ export default function App() {
   const wide = typeof openId === 'number' && !split; // the discussion page uses the wider column
   const toPage = (p) => (e) => { e.preventDefault(); if (openId === p) goHome(e); else openPage('/' + p, p); };
   const closeThread = () => {
-    if (history.state?.inApp) return history.back(); // popstate syncs the state
+    if (history.state?.inApp) return history.go(split ? -1 - (history.state.deep || 0) : -1); // popstate syncs the state; closing the pane skips the links followed in it
     history.pushState(null, '', '/');
     setOpenId(null);
   };
@@ -455,6 +487,15 @@ export default function App() {
   const freshAt = useRef(null); // the story on screen when the button's row came in above it
   useLayoutEffect(() => (fresh && freshAt.current ? keepRow(freshAt.current) : undefined), [fresh]);
   const checkedAt = useRef(0);
+  // Saved is open and another tab saved a story: it joins the top of the list. (Before the effect that loads a feed, whose reset must win.)
+  useEffect(() => {
+    const more = feed === 'saved' && !loading && !error ? saved.filter((id) => !ids.includes(id)) : [];
+    if (!more.length) return;
+    const t = token.current;
+    setIds((v) => [...more, ...v]);
+    setShown((n) => n + more.length);
+    fetchPosts(more).then((page) => t === token.current && setPosts((p) => [...page, ...p]), () => {});
+  }, [saved, loading]);
   useEffect(() => {
     const t = ++token.current;
     setFresh(0);
@@ -741,7 +782,7 @@ export default function App() {
           <ErrorBoundary resetKey={openId} onReset={closeThread}>
             <Suspense fallback={<Skel kind="op" />}>
               <Discussion key={openId} id={openId} pane={split} known={stories.find((s) => s.id === openId)} saved={saved.includes(openId)} onSave={() => toggleSave(openId)} onBack={closeThread}
-                onBrief={() => openPage(`/dissected/${openId}`, `dissected:${openId}`)} onOpen={openThread} read={read} hidden={hidden} />
+                onBrief={() => openPage(`/dissected/${openId}`, `dissected:${openId}`)} onOpen={openThread} onLink={followLink} read={read} hidden={hidden} />
             </Suspense>
           </ErrorBoundary>
         </main>

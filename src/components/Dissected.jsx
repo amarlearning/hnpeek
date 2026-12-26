@@ -32,7 +32,7 @@ const TeardownCard = ({ d, s, onOpen, onItem }) => (
   <article className="dpost">
     <DissectedMap d={d} s={s} onOpen={onOpen} onItem={onItem}>
       <span className="act pts" title="Points"><Icon d={UP} /><span className="num">{(s?.score ?? d.points).toLocaleString('en-US')}</span></span>
-      <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label="Open the comments"><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
+      <button type="button" className="act" onClick={() => onOpen(d.id)} aria-label={`${d.map.total.toLocaleString('en-US')} comments`}><Icon d={BUBBLE} /><span className="num">{d.map.total.toLocaleString('en-US')}</span></button>
       <TeardownShare d={d} />
     </DissectedMap>
   </article>
@@ -79,7 +79,7 @@ export function DissectedItem({ id, onOpen, onBack }) {
       <div className="disc-top">
         <button type="button" className="x" aria-label="Back" onClick={onBack}><Icon d={BACK} /></button>
         <h1>Dissected <AiBadge /></h1>
-        <a className="disc-hn" href={`https://news.ycombinator.com/item?id=${id}`} target="_blank" rel="noopener" aria-label="View on Hacker News">
+        <a className="disc-hn" href={`https://news.ycombinator.com/item?id=${id}`} target="_blank" rel="noopener" aria-label="View on HN">
           <Icon d={OUT} /><span>HN</span>
         </a>
       </div>

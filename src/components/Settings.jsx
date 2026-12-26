@@ -71,7 +71,7 @@ export default function Settings({ start, setStart, compact, setDensity, themePr
             <ul className="hidden-list">
               {hidden.map((d) => (
                 <li key={d}><i style={{ background: siteColor(d) }} aria-hidden="true">{d[0].toUpperCase()}</i><span>{d}</span>
-                  <button type="button" aria-label={`Show stories from ${d} again`} data-tip="Show again" onClick={() => setHidden(hidden.filter((x) => x !== d))}><Icon d={CLOSE} /></button></li>
+                  <button type="button" aria-label={`Show stories from ${d} again`} data-tip="Show again" onClick={() => setHidden((h) => h.filter((x) => x !== d))}><Icon d={CLOSE} /></button></li>
               ))}
             </ul>
           )}

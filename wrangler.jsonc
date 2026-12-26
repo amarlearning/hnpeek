@@ -16,7 +16,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/item/*", "/dissected", "/dissected/*", "/rewind", "/rewind/*", "/about", "/install", "/sitemap.xml"],
-    "not_found_handling": "single-page-application"
+    "run_worker_first": ["/api/*", "/item/*", "/dissected", "/dissected/*", "/rewind", "/rewind/*", "/about", "/install", "/sitemap.xml"]
+    // No not_found_handling: a path with no file goes to the Worker, which sends the app, or a real 404 under /assets/.
+    // Those files are kept by browsers for a year (public/_headers), so a web page must never be served in their place.
   } // / and static files never run the Worker; shared routes inject per-page OG/title tags
 }
