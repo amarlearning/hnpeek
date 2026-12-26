@@ -37,7 +37,7 @@ export const loadOpened = () => {
 };
 
 // Feed paging: show 15 fast, auto-load up to 30 (1 full HN page) on scroll, then let the reader reach the footer with a "Load more stories" button.
-const FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
+const HEAD = 5, FIRST = 15, NEXT = 20, AHEAD = 10, AUTO_MAX = 30;
 const SWR_MAX = 600_000;
 // The installed app on a computer (its own window, with a mouse). Browser tabs, phones and tablets are never "the app" here.
 const APP = matchMedia('(display-mode: standalone) and (hover: hover) and (pointer: fine), (display-mode: window-controls-overlay)').matches;
@@ -441,7 +441,12 @@ export default function App() {
         if (!all?.length) return setLoading(false); // shows the empty state
         setIds(all);
         busy.current = false;
-        return loadPage(all, 0, t, FIRST).then((p) => p && !isSearch(q) && feed !== 'saved' && writeSwr(feed, p));
+        if (isSearch(q) || feed === 'saved') return loadPage(all, 0, t, FIRST);
+        // Nothing on screen yet: show the first 5 as soon as they're here, then the rest. HN's API answers about six requests at a time.
+        const head = swr || knew.current ? FIRST : HEAD;
+        return loadPage(all, 0, t, head)
+          .then(async (p) => (p && head < FIRST ? [p, await loadPage(all, head, t, FIRST - head)] : [p, []]))
+          .then(([a, b]) => a && b && writeSwr(feed, [...a, ...b]));
       })
       .catch(() => { if (t === token.current) { setError(true); setLoading(false); } });
   }, [feed, retry, qKey]);
@@ -634,7 +639,8 @@ export default function App() {
         {visible.map(({ s }, i) => compact
           ? <CompactPost key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={feed === 'saved' ? undefined : hide} onPrefetch={prefetch} />
           : <Post key={s.id} s={s} m={marks(s)} sel={i === at} onOpen={() => openThread(s.id)} onHide={feed === 'saved' ? undefined : hide} onPrefetch={prefetch} />)}
-        {(loading || (isSearch(f) && settling)) && Array.from({ length: 3 }, (_, i) => <Skel key={i} kind={compact ? 'row' : 'card'} />)}
+        {/* new placeholders for every batch: the old ones pushed down by the stories would count as a layout shift */}
+        {(loading || (isSearch(f) && settling)) && Array.from({ length: 3 }, (_, i) => <Skel key={`${posts.length}-${i}`} kind={compact ? 'row' : 'card'} />)}
         {error && (online
           ? <State title="Couldn’t reach Hacker News"><span>The HN API didn’t answer. Your connection may be down, or HN is having a moment.</span><button type="button" className="btn" onClick={tryAgain}>Try again</button></State>
           : <State title="You’re offline"><span>{posts.length ? 'Stories you already loaded stay here. ' : ''}HNPeek tries again when you’re back online.</span></State>)}
@@ -715,7 +721,7 @@ export default function App() {
         </button>
       )}
 
-      {!(onFeed && feed !== 'dissected' && loading && !posts.length) && (
+      {!(onFeed && feed !== 'dissected' && loading && posts.length < FIRST) && (
         <footer className={wide ? 'foot wide' : 'foot'}>
           {/* An HN post about HNPeek itself, then the two things worth asking for at the end of a page. The upvote counts nothing. */}
           <div className="foot-card">

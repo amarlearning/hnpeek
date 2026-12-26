@@ -1,7 +1,7 @@
 // Run with `npm test` (Node's built-in runner, no dependencies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid } from './hn.js';
+import { splitName, firstLine, coverOf, searchUrl, rankHits, isSearch, searchFromQuery, searchToQuery, feedFromQuery, BLANK, change, withPick, PICKS, ago, cached, item, tree, feedIds, newCount, buildOf, getJSON, PALETTE, siteColor, hasTeardown, nextArgument, clean, size, sortComments, topComments, valid } from './hn.js';
 import { FIRST_ID } from './dissected.js';
 
 test('splitName', () => {
@@ -329,4 +329,13 @@ test('topComments keeps HN order, looks at four and skips the dead', async (t) =
   assert.deepEqual((await topComments({ id: 1, kids: [7004, 7002, 7003, 7001, 7005] })).map((x) => x.id), [7004, 7001]);
   t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
   assert.deepEqual(await topComments({ id: 1, kids: [7999] }), []);
+});
+
+test('getJSON uses an answer index.html already asked for, once', async (t) => {
+  t.after(() => { delete globalThis.early; });
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => 'network' }));
+  globalThis.early = { a: Promise.resolve('early') };
+  assert.equal(await getJSON('a'), 'early');
+  assert.equal(await getJSON('a'), 'network');
+  assert.equal(await getJSON('b'), 'network');
 });

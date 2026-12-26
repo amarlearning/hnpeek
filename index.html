@@ -4,16 +4,25 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://hacker-news.firebaseio.com" crossorigin>
 <link rel="preconnect" href="https://hn.algolia.com" crossorigin>
+<!-- Home: ask HN for the first stories while the app's own files are still downloading. getJSON in src/hn.js picks the answers up. -->
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  addEventListener('load', function () {
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K9QPPDCH';
-    document.head.appendChild(s);
-  });
+  (function () {
+    var start = localStorage.start, feed = start && start !== 'last' ? start : localStorage.feed;
+    if (location.pathname !== '/' || (feed && feed !== 'topstories')) return;
+    var FB = 'https://hacker-news.firebaseio.com/v0/', early = window.early = {};
+    function get(path) {
+      var p = early[FB + path] = fetch(FB + path).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); });
+      p.catch(function () {}); // the app sees the failure too, and shows it
+      return p;
+    }
+    function item(id) { return get('item/' + id + '.json'); }
+    // The first 5 stories (HEAD in App.jsx), then the first one's top comments: the biggest text on a phone's first screen.
+    get('topstories.json').then(function (ids) {
+      return ids.slice(0, 5).map(item)[0];
+    }).then(function (s) {
+      if (localStorage.density === 'cards' || !localStorage.visits) ((s && s.kids) || []).slice(0, 4).forEach(item);
+    }).catch(function () {});
+  })();
 </script>
 <!-- Umami counts visits, on hnpeek.com only. What people search for stays out of it: the address loses its ?q=… and
      search pages, whose title says what was searched, are sent as "Search". async, so a slow Umami never holds up the page. -->

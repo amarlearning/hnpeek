@@ -17,7 +17,12 @@ export const PALETTE = [
   '#9B2C7E', '#6D3FC0', '#B81D3C', '#0F766E', '#4F5B6B', '#5B3A29', '#1B2A5C', '#1D6FA5', '#66690F', '#4A1D3F',
 ];
 
-export const getJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+// index.html may have asked already, before this file was here (window.early). Each of those answers is used once, so a retry asks again.
+export const getJSON = (u) => {
+  const early = globalThis.early?.[u];
+  if (early) { delete globalThis.early[u]; return early; }
+  return fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+};
 
 // In-memory TTL cache for in-flight and recent responses; failures evict so retries hit the network.
 export const cached = (fn, max, ttl = 120_000) => {
