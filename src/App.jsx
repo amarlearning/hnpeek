@@ -433,9 +433,9 @@ export default function App() {
   // The holiday look: the logo's dress and the snow, by the date and unless switched off in Settings.
   const [festive, setFest] = useState(() => !!LOOK && localStorage.holiday !== 'off');
   const setFestive = (on) => { track('Festive mode', { set: on ? 'on' : 'off' }); if (on) localStorage.removeItem('holiday'); else localStorage.holiday = 'off'; setFest(on); };
-  const early = useRef(true); // the first snow waits for the feed, switching it on again doesn't
+  const early = useRef(true); // the first snow lets the page draw first, switching it on again doesn't
   useEffect(() => {
-    const wait = early.current ? 2500 : 0;
+    const wait = early.current ? 300 : 0;
     early.current = false;
     if (!festive) return;
     let stop, off = false;
