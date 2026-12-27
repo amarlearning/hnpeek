@@ -5,7 +5,8 @@ import rewind from '../rewind.json';
 import thread from '../demo.json';
 import { ThreadCard } from './Discussion.jsx';
 import Sticker from './Sticker.jsx';
-import { Avatar, Icon, BOOKMARK, Face, Logo, Vote } from './ui.jsx';
+import { Avatar, Icon, BOOKMARK, Face, GitHub, Logo, Vote } from './ui.jsx';
+import { REPO } from '../track.js';
 
 // /about: shown, not told, in the order someone would use HNPeek: read a thread, get the gist of a big one, find a good one,
 // dig in the archive, play, save, install. One idea and one picture per section; then your data, in plain text.
@@ -151,6 +152,17 @@ const SAVED = [
   ['mozilla.org', 'Switch from Chrome to Firefox', 3287, 983, true],
 ];
 
+// The page's last corner folds back to the code under it: these lines draw the logo.
+const Peel = () => (
+  <a className="ab-peel" href={REPO} target="_blank" rel="noopener">
+    <span className="ab-under">
+      <code aria-hidden="true">{'<svg viewBox="0 0 32 32">\n<rect rx="8" fill="#FF6600" />\n<circle r="5.2" fill="#fff" />\n<circle r="5.2" fill="#fff" />\n<circle r="2.5" />\n<circle r="2.5" />'}</code>
+      <GitHub /><b>Read the code</b>
+    </span>
+    <span className="ab-flap" />
+  </a>
+);
+
 export default function About({ onOpen, onPage, onPick }) {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -232,6 +244,7 @@ export default function About({ onOpen, onPage, onPick }) {
           <dt>AI</dt><dd>Only in Dissected: it writes the short intro, picks the arguments and names them. HNPeek’s server sends the public thread to Cloudflare’s AI service, never anything about you.</dd>
           <dt>Unofficial</dt><dd>Independent, not affiliated with Y Combinator.</dd>
         </dl>
+        <Peel />
       </div>
     </section>
   );

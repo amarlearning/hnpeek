@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FEEDS, PICKS, withPick, buildOf, feedIds, fetchPosts, newCount, tree, httpUrl, domainOf, BLANK, isSearch, searchIds, searchFromQuery, searchToQuery, feedFromQuery, readList, editList } from './hn.js';
-import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, BOOKMARK, SHARE, Vote, AiBadge, ErrorBoundary, Face, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
+import { Logo, RewindEyes, Eyes, Icon, ROWS, CARDS, CLOSE, DX, BOOKMARK, SHARE, Vote, AiBadge, ErrorBoundary, Face, GitHub, State, Skel, fly, fold, inView, still } from './components/ui.jsx';
 import { lookOf } from './components/Holiday.jsx';
 import Post, { CompactPost } from './components/Post.jsx';
 import Search from './components/Search.jsx';
@@ -9,7 +9,7 @@ import Hint from './components/Hint.jsx';
 import InstallBar, { InstallPill, standalone } from './components/InstallBar.jsx';
 import Nudge from './components/Nudge.jsx';
 import { addSplash } from './splash.js';
-import { failed, track, watchLinks } from './track.js';
+import { REPO, failed, track, watchLinks } from './track.js';
 
 // A page in its own file. Once that file is here the page opens at once; going through lazy() even then
 // makes React hold the placeholder for 300 ms. The choice is kept per mount so a page never remounts mid-read.
@@ -832,16 +832,17 @@ export default function App() {
 
       {!(onFeed && feed !== 'dissected' && loading && posts.length < FIRST) && (
         <footer className={wide ? 'foot wide' : 'foot'}>
-          {/* An HN post about HNPeek itself, then the two things worth asking for at the end of a page. The upvote counts nothing. */}
+          {/* An HN post about HNPeek itself, then the two things worth asking for at the end of a page and the code. The upvote counts nothing. */}
           <div className="foot-card">
             <div className="foot-post">
               <span className="foot-face" aria-hidden="true">{upvoted ? <Face mood="up" /> : <Logo />}</span>
               <p className="foot-title">A readable comment section<small><span>{upvoted ? '1 point · [self-promo]. ' : 'Not rewritten in Rust (yet). '}</span>Not affiliated with YC.</small></p>
               <button type="button" className="foot-up" aria-label="Upvote HNPeek" aria-pressed={upvoted} onClick={() => { if (!upvoted) track('HNPeek upvoted'); setUpvoted((v) => !v); }}><Vote up />{upvoted ? 'Upvoted' : 'Upvote'}</button>
             </div>
-            <div className="foot-two">
+            <div className="foot-links">
               <a href={`https://x.com/intent/tweet?text=${encodeURIComponent('A Hacker News reader that puts the comments first (not rewritten in Rust yet). HNPeek by @iamarpandey — https://hnpeek.com')}`} target="_blank" rel="noopener"><Icon d={SHARE} /><span>Share on X</span></a>
               <a href="https://github.com/sponsors/amarlearning" target="_blank" rel="noopener"><Icon d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /><span>Sponsor<small>Free, with no ads</small></span></a>
+              <a href={REPO} target="_blank" rel="noopener"><GitHub /><span>GitHub<small>Read the code</small></span></a>
             </div>
           </div>
         </footer>

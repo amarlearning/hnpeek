@@ -88,6 +88,7 @@ h1, h2, h3, p { margin: 0; }
 .mm-pop > :is(a, button), .mm-theme { width: 100%; height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 11px; border-radius: 10px; font-size: 15px; font-weight: 520; color: var(--ink); text-decoration: none; }
 .mm-pop > :is(a, button):is(:hover, :focus-visible, [aria-current='page']) { background: var(--soft); }
 .mm-pop .ico { flex: none; width: 18px; height: 18px; color: var(--mute); }
+.mm-pop .gh { flex: none; width: 18px; height: 18px; }
 .mm-pop hr { margin: 6px 10px; border: 0; border-top: 1px solid var(--line); }
 .mm-theme { padding-right: 5px; }
 .mm-set { --w: 32px; --h: 26px; position: relative; display: flex; margin-left: auto; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
@@ -534,9 +535,9 @@ time[data-tip]::after { left: 0; }
 .panel { width: min(var(--col), calc(100% - 32px)); margin: 0 auto 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 28px; overflow: clip; } /* clip, not hidden: keeps position: sticky working inside */
 .panel.wide { --col: 880px; } /* the discussion page: text-heavy and nested, so it gets more room */
 
-/* The footer: HNPeek as an HN post, then share and sponsor as two equal halves */
+/* The footer: HNPeek as an HN post, then share, sponsor and the code in equal thirds */
 .foot { width: min(var(--col), calc(100% - 32px)); margin: auto auto 48px; }
-.foot-card { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); overflow: clip; }
+.foot-card { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); overflow: clip; container-type: inline-size; }
 .foot.wide { --col: 880px; }
 /* The predictions list is in the page for search engines; whoever plays the game sees nothing until the game is there. */
 .pre-play :is(.g, .foot) { display: none; }
@@ -555,13 +556,15 @@ time[data-tip]::after { left: 0; }
 .foot-up:active { transform: scale(.94); }
 .foot-up[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); }
 .foot-up[aria-pressed='true'], .foot-up[aria-pressed='true'] svg { color: #121211; }
-.foot-two { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
-.foot-two a { display: flex; align-items: center; gap: 13px; padding: 14px 22px; font-size: 14.5px; font-weight: 580; line-height: 1.35; color: var(--ink); text-decoration: none; transition: background .15s; }
-.foot-two span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; min-width: 0; }
-.foot-two a + a { border-left: 1px solid var(--line); }
-.foot-two a:hover { background: var(--soft); }
-.foot-two a:focus-visible { outline-offset: -3px; }
-.foot-two .ico { flex: none; width: 19px; height: 19px; color: var(--orange-ink); }
+.foot-links { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.foot-links a { display: flex; align-items: center; gap: 13px; padding: 14px 22px; font-size: 14.5px; font-weight: 580; line-height: 1.35; color: var(--ink); text-decoration: none; transition: background .15s; }
+.foot-links span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; min-width: 0; }
+.foot-links a + a { border-left: 1px solid var(--line); }
+.foot-links a:hover { background: var(--soft); }
+.foot-links a:focus-visible { outline-offset: -3px; }
+.foot-links .ico { flex: none; width: 19px; height: 19px; color: var(--orange-ink); }
+.foot-links .gh { flex: none; width: 19px; height: 19px; }
+@container (max-width: 740px) { .foot-links a { justify-content: center; gap: 9px; padding-inline: 8px; } .foot-links small { display: none; } } /* tablets, phones, beside the pane */
 @media (max-width: 1023px), (hover: none) { .foot { margin-bottom: 78px; } } /* room for the back-to-top button */
 
 /* AI pill: marks everything machine-written */
@@ -955,6 +958,28 @@ time[data-tip]::after { left: 0; }
 .ab-data :is(dt, dd) { margin: 0; padding: 15px 0; border-top: 1px solid var(--thread-border); }
 .ab-data dt { font-weight: 630; letter-spacing: -.01em; }
 .ab-data dd { color: var(--ink-2); text-wrap: pretty; }
+.ab-sec.ab-data { --fold: 212px; position: relative; padding-bottom: calc(var(--fold) - 40px); } /* room for the fold: it never covers the text */
+.ab-peel { position: absolute; right: 0; bottom: 0; width: 112px; height: 112px; color: #fff; text-decoration: none; transition: width .5s var(--ease), height .5s var(--ease); }
+.ab-peel:is(:hover, :focus-visible) { width: var(--fold); height: var(--fold); }
+.ab-peel:focus-visible { outline-offset: -3px; }
+.ab-under { position: absolute; inset: 0; overflow: hidden; background: #24241F; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.ab-under :is(code, b) { position: absolute; right: 20px; white-space: pre; text-align: right; opacity: 0; transition: opacity .25s; }
+.ab-under code { bottom: 84px; font: 9.5px/1.7 var(--mono); color: #8F8F86; }
+.ab-under b { bottom: 16px; font-size: 15px; font-weight: 640; line-height: 20px; }
+.ab-under .gh { position: absolute; right: 20px; bottom: 18px; width: 30px; height: 30px; transition: translate .5s var(--ease); }
+.ab-peel:is(:hover, :focus-visible) :is(code, b) { opacity: 1; }
+.ab-peel:is(:hover, :focus-visible) .gh { translate: 0 -26px; }
+.ab-flap { position: absolute; inset: 0; filter: drop-shadow(-3px -3px 7px rgb(40 30 10 / .2)); }
+.ab-flap::before { content: ''; position: absolute; inset: 0; border-radius: 16px 0 0; background: linear-gradient(135deg, #FFF 12%, #EDEDE2 34%, #CFCFC2 46%, #F4F4EC 50%); clip-path: polygon(0 0, 100% 0, 0 100%); }
+[data-theme='dark'] .ab-under { background: #0C0C0A; }
+[data-theme='dark'] .ab-flap::before { background: linear-gradient(135deg, #45453D 12%, #38382F 34%, #23231E 46%, #4A4A41 50%); }
+@media (hover: none), (max-width: 700px) { /* nothing to hover: it lies open, with its words */
+  .ab-sec.ab-data { --fold: 168px; padding-bottom: calc(var(--fold) + 12px); }
+  .ab-peel { width: var(--fold); height: var(--fold); }
+  .ab-under b { opacity: 1; }
+  .ab-under .gh, .ab-peel:is(:hover, :focus-visible) .gh { translate: 0 -26px; }
+  .ab-under code { display: none; }
+}
 
 @media (max-width: 700px) {
   .ab-cmp { height: 520px; }
@@ -1429,7 +1454,7 @@ button.act:hover, a.act:hover { background: var(--soft); }
   .foot-title { font-size: 15.5px; line-height: 1.25; }
   .foot-title small span { display: none; } /* the pill needs the room */
   .foot-up { min-width: 100px; height: 40px; border-radius: 20px; }
-  .foot-two a { gap: 10px; padding: 12px 14px; }
+  .foot-links a { gap: 8px; padding: 14px 6px; font-size: 14px; white-space: nowrap; }
   .foot-card small { font-size: 12.5px; }
   .post { padding: 14px 14px 12px; }
   /* Comments as a strip of cards to swipe, each in its commenter's colour, ending in an orange "View all" card */

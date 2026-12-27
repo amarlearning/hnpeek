@@ -42,12 +42,15 @@ export const watchReading = (root) => {
 };
 
 // Links that leave HNPeek, by kind. The address itself is never sent.
+// The public code: the footer and the folded corner on About link to it.
+export const REPO = 'https://github.com/amarlearning/hnpeek';
 export const leaving = (href, inComment, onStory) => {
   const { protocol, hostname, pathname } = new URL(href);
   if (!/^https?:$/.test(protocol)) return;
   if (/^(x|twitter)\.com$/.test(hostname) && pathname.startsWith('/intent/')) return 'Shared on X';
   if (inComment) return 'Comment link opened';
   if (hostname === 'news.ycombinator.com') return 'Opened on HN';
+  if (!onStory && href.startsWith(REPO)) return 'Code opened';
   return onStory ? 'Article opened' : 'Other link opened';
 };
 export const watchLinks = () => {

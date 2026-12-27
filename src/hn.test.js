@@ -393,6 +393,7 @@ test('links that leave are counted by kind, never by address', async () => {
   assert.equal(leaving('https://a.com/', true, true), 'Comment link opened');
   assert.equal(leaving('https://news.ycombinator.com/item?id=1', null, true), 'Opened on HN');
   assert.equal(leaving('https://github.com/sponsors/a', null, null), 'Other link opened');
+  assert.equal(leaving('https://github.com/amarlearning/hnpeek', null, null), 'Code opened');
   assert.equal(leaving('mailto:a@b.c', null, null), undefined);
 });
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, PREFS, BUBBLE } from './ui.jsx';
+import { GitHub, Icon, PREFS, BUBBLE } from './ui.jsx';
+import { REPO } from '../track.js';
 import { standalone } from './InstallBar.jsx';
 
 const THEMES = [
@@ -42,6 +43,7 @@ export default function Menu({ openId, toPage, themePref, setTheme, festive, set
         {!standalone() && <a {...page('install')}><Icon d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" />Get the app</a>}
         <hr />
         <a {...page('about')}><Icon d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" />About HNPeek</a>
+        <a href={REPO} target="_blank" rel="noopener" onClick={() => setOpen(false)}><GitHub />Read the code</a>
         <a href="mailto:hi@hnpeek.com?subject=HNPeek%20feedback" onClick={() => setOpen(false)}><Icon d={BUBBLE} />Send feedback</a>
       </div>
     </div>
