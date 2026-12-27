@@ -23,7 +23,7 @@ export default function Menu({ openId, toPage, themePref, setTheme, festive, set
     document.addEventListener('keydown', esc); // before App's own keys, which listen on the window
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('focusin', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const page = (name) => ({ href: `/${name}`, 'aria-current': openId === name ? 'page' : undefined, onClick: (e) => { setOpen(false); toPage(name)(e); } });
+  const page = (name) => ({ href: `/${name}`, 'aria-current': openId === name ? 'page' : undefined, onClick: (e) => { setOpen(false); if (openId === name) e.preventDefault(); else toPage(name)(e); } }); // already there: only the menu shuts
   return (
     <div className="mm" ref={box}>
       <button type="button" className="tool to-hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon d="M4 8h16M4 16h16" /></button>
